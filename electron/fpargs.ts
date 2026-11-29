@@ -455,6 +455,27 @@ export function defaultBrowserArgs(extraArgs: string[] = []): string[] {
   return extraArgs.includes(NO_DEFAULT_BROWSER_CHECK_SWITCH) ? [] : [NO_DEFAULT_BROWSER_CHECK_SWITCH];
 }
 
+/**
+ * FedCM (the browser's own "Sign in with ..." prompt) back on, as in stock Chrome. The de-Googled base
+ * the engine is built on switches the `FedCm` feature off, so a page's passive
+ * `navigator.credentials.get({identity})` fetched nothing from the identity provider and logged "FedCM
+ * was disabled in flags." Page JavaScript cannot tell (same rejection as a dismissed prompt), but the
+ * provider's server can: stock Chrome fetches /.well-known/web-identity, the config, the accounts and the
+ * client metadata, the engine fetched none of them, on every profile and every site. Measured on r68:
+ * with this switch the same four requests go out and the account chooser opens, as in Chrome 158.
+ * Nothing when the profile's own extra flags switch the feature off (`--disable-features=FedCm`): the
+ * profile's switch wins. Measured on r68, that switch makes the call reject at once with
+ * NotSupportedError ("FedCM is not supported."), which no stock Chrome does, so it is not a way to
+ * look like a Chrome whose user blocked "Third-party sign-in".
+ */
+export const FEDCM_FEATURE = "FedCm";
+export function fedcmArgs(extraArgs: string[] = []): string[] {
+  const off = extraArgs.some(
+    (a) => a.startsWith("--disable-features=") && a.slice("--disable-features=".length).split(",").some((f) => f.trim() === FEDCM_FEATURE),
+  );
+  return off ? [] : [`--enable-features=${FEDCM_FEATURE}`];
+}
+
 export const MOCK_KEYCHAIN_SWITCH = "--use-mock-keychain";
 
 /**
@@ -559,9 +580,12 @@ export function fingerprintArgs(input: FpInput, opts: FpArgsOptions = {}): strin
   // own default, a Linux binary with a Windows persona lacks it and a Windows binary with a Linux
   // persona has it — either way the real OS shows through.
   const claimed = String(p.platform ?? opts.hostPlatform ?? "windows").toLowerCase();
-  args.push(
-    WEB_BLUETOOTH_PLATFORMS.includes(claimed) ? "--enable-features=WebBluetooth" : "--disable-features=WebBluetooth",
-  );
+  const bluetooth = WEB_BLUETOOTH_PLATFORMS.includes(claimed);
+  // The browser's own sign-in prompt, on as in stock Chrome (the base build switches it off). It
+  // shares the one --enable-features with Web Bluetooth: every switch goes out once.
+  const enable = [...(bluetooth ? ["WebBluetooth"] : []), ...(fedcmArgs(p.extraArgs).length ? [FEDCM_FEATURE] : [])];
+  if (enable.length) args.push(`--enable-features=${enable.join(",")}`);
+  if (!bluetooth) args.push("--disable-features=WebBluetooth");
   // What Google's servers switch off in every Chrome after its first session.
   args.push(...chromeSeedArgs(p.extraArgs));
 
