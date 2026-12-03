@@ -264,6 +264,22 @@ describe.skipIf(!READY)("editor UI — the category rail in a real browser", () 
     await until(() => textOf("pre"), /--fingerprint-noise-per-profile/, "the switch back in the preview");
   }, 20000);
 
+  it("WebGL noise (0.44.0) is ticked by default, sits after Canvas 2D noise, and unticking it puts its switch in the preview", async () => {
+    await rail("Rendering").click();
+    await untilHeading(/^Rendering$/);
+    const box = page.locator('[data-field="webglNoise"] input[type=checkbox]');
+    expect(await box.isChecked(), "on by default").toBe(true);
+    expect(await textOf("pre")).not.toContain("--disable-webgl-noise");
+    const order = await page.locator("[data-field]").evaluateAll((els) => els.map((e) => e.getAttribute("data-field")));
+    expect(order.indexOf("webglNoise")).toBe(order.indexOf("canvasNoise") + 1);
+    await box.uncheck();
+    await until(() => textOf("pre"), /--disable-webgl-noise/, "the switch in the preview");
+    expect(await textOf("pre")).not.toContain("--disable-canvas-noise");
+    if (process.env.CLEARCOTE_UI_SHOT) await page.locator('[data-field="webglNoise"]').screenshot({ path: process.env.CLEARCOTE_UI_SHOT });
+    await box.check();
+    await until(() => textOf("pre"), /^(?![\s\S]*--disable-webgl-noise)/, "the switch gone from the preview");
+  }, 20000);
+
   it("Save is reachable without scrolling, and gated on the seed", async () => {
     const save = page.getByRole("button", { name: "Save profile" });
     expect(await save.isVisible()).toBe(true);
