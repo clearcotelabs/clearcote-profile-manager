@@ -289,6 +289,7 @@ export interface FpInput {
   fingerprintNoise?: boolean;
   gpuStringSpoof?: boolean;
   canvasNoise?: boolean;
+  webglNoise?: boolean;
   flatAreaNoise?: boolean;
   webglReadMargin?: boolean;
   noisePerProfile?: boolean;
@@ -376,20 +377,31 @@ export const NOISE_STYLE_SWITCHES = ["fingerprint-noise-flat-areas", "fingerprin
 export const NOISE_PER_PROFILE_SWITCH = "fingerprint-noise-per-profile";
 export const NOISE_PER_PROFILE_WARNING =
   "Noise per profile needs engine r60 or newer; this engine ignores it, so it was not applied and the noise stays per site.";
+/** r70: WebGL readback noise off on its own (canvas 2D noise stays). Dropped on an older engine WITH a
+ *  warning: that engine would quietly keep the WebGL noise. */
+export const WEBGL_NOISE_OFF_SWITCH = "disable-webgl-noise";
+export const WEBGL_NOISE_OFF_WARNING =
+  "WebGL noise off needs engine r70 or newer; this engine ignores it, so it was not applied and WebGL readback keeps its noise.";
+/** The noise switches that are dropped with a warning on an engine without them. */
+const WARNED_NOISE_SWITCHES: Record<string, string> = {
+  [NOISE_PER_PROFILE_SWITCH]: NOISE_PER_PROFILE_WARNING,
+  [WEBGL_NOISE_OFF_SWITCH]: WEBGL_NOISE_OFF_WARNING,
+};
 
 /**
  * Drop the version-dependent noise switches the engine that will run does not carry (`supports` is
  * the engine probe). The r57 noise style switches go quietly; noise per profile goes with
- * {@link NOISE_PER_PROFILE_WARNING}.
+ * {@link NOISE_PER_PROFILE_WARNING}, WebGL noise off (r70) with {@link WEBGL_NOISE_OFF_WARNING}.
  */
 export function gateNoiseSwitches(argv: string[], supports: (name: string) => boolean): { argv: string[]; warnings: string[] } {
   const warnings: string[] = [];
   const out = argv.filter((a) => {
     const name = a.slice(2);
     if ((NOISE_STYLE_SWITCHES as readonly string[]).includes(name)) return supports(name);
-    if (name !== NOISE_PER_PROFILE_SWITCH) return true;
+    const warning = Object.prototype.hasOwnProperty.call(WARNED_NOISE_SWITCHES, name) ? WARNED_NOISE_SWITCHES[name] : undefined;
+    if (warning === undefined) return true;
     if (supports(name)) return true;
-    warnings.push(NOISE_PER_PROFILE_WARNING);
+    if (!warnings.includes(warning)) warnings.push(warning);
     return false;
   });
   return { argv: out, warnings };
@@ -598,6 +610,10 @@ export function fingerprintArgs(input: FpInput, opts: FpArgsOptions = {}): strin
   //   canvasNoise:false     unfarbles 2D canvas readback only, leaving WebGL and audio noised.
   if (p.gpuStringSpoof === false) args.push("--disable-gpu-string-spoof");
   if (p.canvasNoise === false) args.push("--disable-canvas-noise");
+  // r70, as the SDK's webglNoise: false unfarbles WebGL readback only (readPixels, a WebGL canvas's exports, a
+  // WebGL canvas copied into a 2D canvas); canvas 2D keeps its noise. Gated on the engine in the launcher, with a
+  // warning (gateNoiseSwitches): an older engine would quietly keep the WebGL noise.
+  if (p.webglNoise === false) args.push(`--${WEBGL_NOISE_OFF_SWITCH}`);
   // r57 noise style, as the SDK's flatAreaNoise / webglReadMargin. flatAreaNoise:true brings back the
   // r56 readback noise (flat areas noised too); webglReadMargin:false skips the extra one-pixel margin
   // read of a partial WebGL readPixels. Gated on the engine in the launcher (NOISE_STYLE_SWITCHES).

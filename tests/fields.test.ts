@@ -292,6 +292,27 @@ describe("Noise per profile: on for new profiles, left alone on saved ones", () 
   });
 });
 
+describe("WebGL noise (r70): the other half of Canvas 2D noise", () => {
+  it("is a default-on tick box in Rendering, right after Canvas 2D noise, found by its switch name", () => {
+    const f = fieldByKey("webglNoise")!;
+    expect(f).toMatchObject({ cat: "rendering", type: "check", defaultOn: true, onValue: true, offValue: false });
+    const rendering = fieldsIn("rendering").map((x) => x.key);
+    expect(rendering.indexOf("webglNoise")).toBe(rendering.indexOf("canvasNoise") + 1);
+    expect(searchFields("disable-webgl-noise").map((x) => x.key)).toContain("webglNoise");
+    expect(isFieldSet({}, f)).toBe(false);
+    expect(isFieldSet({ webglNoise: true }, f)).toBe(false);
+    expect(isFieldSet({ webglNoise: false }, f)).toBe(true);
+  });
+
+  it("says what it needs and never promises audio noise", () => {
+    const f = fieldByKey("webglNoise")!;
+    const text = [f.label, f.desc, f.hint, f.why].join(" ");
+    expect(text).toContain("Needs engine r70");
+    expect(text).toContain("canvas 2D");
+    expect(text).not.toMatch(/audio/i);
+  });
+});
+
 describe("Simple view: settings set outside the essentials", () => {
   it("counts what you chose, not what every new profile starts with", async () => {
     const { setOutsideEssentials, essentialFields, ESSENTIAL_KEYS } = await import("../src/lib/fields");

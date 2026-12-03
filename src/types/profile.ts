@@ -149,6 +149,10 @@ export interface Profile {
    *  noised, unlike `fingerprintNoise: false` which is the process-wide off switch. Inert before
    *  150 r12. */
   canvasNoise?: boolean;
+  /** r70: `false` → `--disable-webgl-noise`. Unfarbles WebGL readback (`readPixels`, a WebGL canvas's
+   *  exports, a WebGL canvas copied into a 2D canvas) ONLY; canvas 2D keeps its noise. The other half of
+   *  `canvasNoise: false`. An engine before r70 ignores it; the launch says so. */
+  webglNoise?: boolean;
   /** r57 noise style: true = --fingerprint-noise-flat-areas (flat areas noised too, as before r57). */
   flatAreaNoise?: boolean;
   /** false = --fingerprint-webgl-no-read-margin (no extra margin read for a partial WebGL readPixels). */

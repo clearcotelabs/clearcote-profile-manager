@@ -1724,5 +1724,11 @@
   "{n} set": "{n} 件設定済み",
   "This browser build could not be verified": "このブラウザビルドを検証できませんでした",
   "It was not used. Update the Profile Manager: a newer version knows the key this build is signed with.": "使用されませんでした。Profile Manager を更新してください。新しいバージョンは、このビルドの署名に使われた鍵を認識します。",
-  "It was not used. Try again; if this keeps happening, report it to Clearcote support.": "使用されませんでした。もう一度お試しください。繰り返し発生する場合は、Clearcote サポートにご報告ください。"
+  "It was not used. Try again; if this keeps happening, report it to Clearcote support.": "使用されませんでした。もう一度お試しください。繰り返し発生する場合は、Clearcote サポートにご報告ください。",
+  "WebGL noise": "WebGL ノイズ",
+  "Noise on what a page reads back from WebGL. On by default.": "ページが WebGL から読み出す内容にノイズを加えます。デフォルトはオンです。",
+  "Turning this off leaves canvas 2D noised — narrower than switching farbling off entirely. Needs engine r70. An older engine ignores it and keeps the WebGL noise; the launch says so.": "これをオフにしても Canvas 2D のノイズは残ります — farbling 全体をオフにするより範囲が狭くなります。エンジン r70 が必要です。古いエンジンはこれを無視して WebGL ノイズのままにします。その場合は起動時に通知されます。",
+  "Off, a page reads back exactly what this computer's graphics card rendered, as Chrome does on the same card, while canvas 2D keeps its noise. Use it for a profile that shows this computer's own graphics card, on a site that compares the WebGL image with that card.": "オフにすると、ページはこのコンピューターのグラフィックカードが描画した内容をそのまま読み出します。同じカードの Chrome と同じです。Canvas 2D のノイズは残ります。このコンピューター自身のグラフィックカードを表示するプロファイルで、WebGL の画像をそのカードと照合するサイトに使ってください。",
+  "Farbling is already off process-wide, so switching WebGL noise off as well changes nothing.": "Farbling はプロセス全体で既にオフのため、WebGL ノイズもオフにしても何も変わりません。",
+  "Turn farbling back on if you only wanted WebGL unfarbled.": "WebGL だけ farble を外したかった場合は、farbling をオンに戻してください。"
 }

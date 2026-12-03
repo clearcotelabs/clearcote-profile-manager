@@ -98,6 +98,25 @@ const STEPS: Record<string, string> = {
     g.readPixels(0, 0, 8, 8, g.RGBA, g.UNSIGNED_BYTE, px);
     return h(Array.from(px).join(","));
   })()`,
+  // A drawn gradient, not a flat clear: from r57 the noise leaves flat areas alone, so only a scene
+  // like this one can show whether WebGL readback is noised.
+  webglGradient: `(() => {
+    const h = (s) => { let n = 0; for (let i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) | 0; return String(n); };
+    const c = document.createElement("canvas"); c.width = c.height = 64;
+    const g = c.getContext("webgl", { preserveDrawingBuffer: true });
+    const sh = (t, src) => { const x = g.createShader(t); g.shaderSource(x, src); g.compileShader(x); return x; };
+    const pr = g.createProgram();
+    g.attachShader(pr, sh(g.VERTEX_SHADER, "attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}"));
+    g.attachShader(pr, sh(g.FRAGMENT_SHADER, "precision mediump float;varying vec2 v;void main(){gl_FragColor=vec4(sin(v.x*9.)*.5+.5,cos(v.y*7.)*.5+.5,fract(v.x*v.y*13.),1.);}"));
+    g.linkProgram(pr); g.useProgram(pr);
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
+    g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
+    const l = g.getAttribLocation(pr, "p"); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 2, g.FLOAT, false, 0, 0);
+    g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+    const px = new Uint8Array(4 * 64 * 64);
+    g.readPixels(0, 0, 64, 64, g.RGBA, g.UNSIGNED_BYTE, px);
+    return h(Array.from(px).join(","));
+  })()`,
   geo: `new Promise((res) => navigator.geolocation.getCurrentPosition(
     (p) => res({ lat: p.coords.latitude, lon: p.coords.longitude }),
     (e) => res({ error: e.code + " " + e.message }), { timeout: 8000 }))`,
@@ -110,7 +129,7 @@ interface Probe {
   uaPlatform?: string; uaPlatformVersion?: string; uaFullVersion?: string;
   quota: number | null;
   glVendor: string | null; glRenderer: string | null;
-  canvas2d: string; webglPixels: string;
+  canvas2d: string; webglPixels: string; webglGradient: string;
   geo: { lat?: number; lon?: number; error?: string } | null;
 }
 
@@ -167,6 +186,7 @@ async function measure(over: Partial<Profile>, id: string): Promise<Probe> {
       glRenderer: gl?.renderer ?? null,
       canvas2d: String(out.canvas2d),
       webglPixels: String(out.webglPixels),
+      webglGradient: typeof out.webglGradient === "string" ? out.webglGradient : `error: ${JSON.stringify(out.webglGradient)}`,
       geo: out.geo as Probe["geo"],
     };
   } finally {
@@ -204,6 +224,7 @@ describe.skipIf(!READY)("does the engine honour what the editor emits?", () => {
   let realStrings: Probe;
   let canvasOff: Probe;
   let noiseOff: Probe;
+  let webglOff: Probe;
 
   beforeAll(async () => {
     full = await measure(SET, "full");
@@ -213,6 +234,8 @@ describe.skipIf(!READY)("does the engine honour what the editor emits?", () => {
     canvasOff = await measure({ ...SET, canvasNoise: false } as Partial<Profile>, "canvasoff");
     // Same persona, farbling off process-wide.
     noiseOff = await measure({ ...SET, fingerprintNoise: false } as Partial<Profile>, "noiseoff");
+    // Same persona, WebGL readback noise off only (engine r70+) — the 2D canvas must stay noised.
+    webglOff = await measure({ ...SET, webglNoise: false } as Partial<Profile>, "webgloff");
   }, 400000);
 
   afterAll(() => {
@@ -295,6 +318,14 @@ describe.skipIf(!READY)("does the engine honour what the editor emits?", () => {
   it("canvasNoise:false changes the 2D canvas, and leaves WebGL readback noised", () => {
     expect(canvasOff.canvas2d).not.toBe(full.canvas2d);
     expect(canvasOff.webglPixels).toBe(full.webglPixels);
+  });
+
+  it("webglNoise:false (engine r70+) unfarbles WebGL readback, and leaves the 2D canvas noised", () => {
+    expect(webglOff.webglGradient).not.toBe(full.webglGradient);
+    expect(webglOff.webglGradient).toBe(noiseOff.webglGradient);
+    expect(webglOff.canvas2d).toBe(full.canvas2d);
+    // The other half keeps the WebGL noise: with canvas 2D noise off, a drawn WebGL scene reads as with all noise on.
+    expect(canvasOff.webglGradient).toBe(full.webglGradient);
   });
 
   it("fingerprintNoise:false turns farbling off process-wide", () => {

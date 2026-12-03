@@ -578,6 +578,21 @@ export const FIELDS: FieldDef[] = [
     why:
       tx("Some sites hash a 2D canvas and reject anything perturbed, while still wanting the other surfaces noised. This unfarbles that one surface rather than the whole process."),
   },
+  // r70: the other half of canvasNoise, WebGL readback only.
+  {
+    key: "webglNoise",
+    cat: "rendering",
+    label: tx("WebGL noise"),
+    type: "check",
+    defaultOn: true,
+    onValue: true,
+    offValue: false,
+    desc: tx("Noise on what a page reads back from WebGL. On by default."),
+    hint: tx("Turning this off leaves canvas 2D noised — narrower than switching farbling off entirely. Needs engine r70. An older engine ignores it and keeps the WebGL noise; the launch says so."),
+    keywords: "--disable-webgl-noise readPixels toDataURL farble webgl real gpu r70",
+    why:
+      tx("Off, a page reads back exactly what this computer's graphics card rendered, as Chrome does on the same card, while canvas 2D keeps its noise. Use it for a profile that shows this computer's own graphics card, on a site that compares the WebGL image with that card."),
+  },
   // The r57 noise style: how the noise is placed, not whether there is any.
   {
     key: "flatAreaNoise",

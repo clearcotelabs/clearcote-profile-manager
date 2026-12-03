@@ -343,6 +343,15 @@ export function coherenceIssues(
       fix: t("Turn farbling back on if you only wanted the 2D canvas unfarbled."),
     });
   }
+  if (profile.fingerprintNoise === false && profile.webglNoise === false) {
+    out.push({
+      id: "webgl-noise-under-noise-off",
+      severity: "warn",
+      field: "webglNoise",
+      message: t("Farbling is already off process-wide, so switching WebGL noise off as well changes nothing."),
+      fix: t("Turn farbling back on if you only wanted WebGL unfarbled."),
+    });
+  }
 
   // ── Options that will silently do nothing ─────────────────────────────────
   if (profile.shaderDialect && ctx.hostPlatform === "windows") {

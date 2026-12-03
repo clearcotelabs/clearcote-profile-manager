@@ -1724,5 +1724,11 @@
   "{n} set": "{n} definidos",
   "This browser build could not be verified": "Não foi possível verificar esta versão do navegador",
   "It was not used. Update the Profile Manager: a newer version knows the key this build is signed with.": "Ela não foi usada. Atualize o Profile Manager: uma versão mais nova conhece a chave com que esta versão foi assinada.",
-  "It was not used. Try again; if this keeps happening, report it to Clearcote support.": "Ela não foi usada. Tente de novo; se continuar acontecendo, avise o suporte da Clearcote."
+  "It was not used. Try again; if this keeps happening, report it to Clearcote support.": "Ela não foi usada. Tente de novo; se continuar acontecendo, avise o suporte da Clearcote.",
+  "WebGL noise": "Ruído do WebGL",
+  "Noise on what a page reads back from WebGL. On by default.": "Ruído no que uma página lê de volta do WebGL. Ativado por padrão.",
+  "Turning this off leaves canvas 2D noised — narrower than switching farbling off entirely. Needs engine r70. An older engine ignores it and keeps the WebGL noise; the launch says so.": "Desativar isto mantém ruído no canvas 2D — mais estreito do que desativar o farbling por completo. Precisa do motor r70. Um motor mais antigo o ignora e mantém o ruído do WebGL; a inicialização avisa.",
+  "Off, a page reads back exactly what this computer's graphics card rendered, as Chrome does on the same card, while canvas 2D keeps its noise. Use it for a profile that shows this computer's own graphics card, on a site that compares the WebGL image with that card.": "Desativado, uma página lê exatamente o que a placa de vídeo deste computador renderizou, como o Chrome na mesma placa, enquanto o canvas 2D mantém seu ruído. Use em um perfil que mostra a placa de vídeo deste computador, em um site que compara a imagem do WebGL com essa placa.",
+  "Farbling is already off process-wide, so switching WebGL noise off as well changes nothing.": "O farbling já está desativado para todo o processo, então desativar também o ruído do WebGL não muda nada.",
+  "Turn farbling back on if you only wanted WebGL unfarbled.": "Reative o farbling se você só queria o WebGL sem farble."
 }

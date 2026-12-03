@@ -267,6 +267,7 @@ describe("settings that stay on this PC", () => {
       fingerprintNoise: false,
       gpuStringSpoof: false,
       canvasNoise: false,
+      webglNoise: false,
       noisePerProfile: true,
       storageQuota: 250000,
       canvasBridgeUrl: "ws://bridge",
@@ -297,6 +298,7 @@ describe("settings that stay on this PC", () => {
       "Noise off",
       "Real GPU strings",
       "Canvas noise off",
+      "WebGL noise off",
       "Noise per profile",
       "Storage quota",
       "Canvas bridge",
@@ -324,7 +326,7 @@ describe("settings that stay on this PC", () => {
   });
 
   it("does not count defaults: noise on, mDNS on, touch points unset", () => {
-    expect(localOnlySettings(base({ fingerprintNoise: true, webrtcMdns: "on", gpuStringSpoof: true, canvasNoise: true, extraArgs: [] }))).toEqual([]);
+    expect(localOnlySettings(base({ fingerprintNoise: true, webrtcMdns: "on", gpuStringSpoof: true, canvasNoise: true, webglNoise: true, extraArgs: [] }))).toEqual([]);
   });
 
   it("never puts a local-only value into the body", () => {

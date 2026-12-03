@@ -312,6 +312,37 @@ describe("launch() — noise switches the engine may not have", () => {
     ]);
   });
 
+  it("r70 and later: WebGL noise off reaches the command line, without a warning", async () => {
+    engine("fingerprint-noise-per-profile", "disable-webgl-noise");
+    leaseMock.mockResolvedValue(lease("pro"));
+    const r = await launcher.launch(profile("wgl-r70", { webglNoise: false, widevine: false, brand: "Edge" }));
+    expect(r.ok).toBe(true);
+    const args = spawnMock.mock.calls[0][1] as string[];
+    expect(args).toContain("--disable-webgl-noise");
+    expect(args).not.toContain("--disable-canvas-noise");
+    expect(r.warnings).toBeUndefined();
+  });
+
+  it("before r70: WebGL noise off is not sent, and the launch says WebGL keeps its noise", async () => {
+    engine("fingerprint-noise-flat-areas", "fingerprint-webgl-no-read-margin", "fingerprint-noise-per-profile"); // r60 to r69
+    leaseMock.mockResolvedValue(lease("pro"));
+    const r = await launcher.launch(profile("wgl-r69", { webglNoise: false, noisePerProfile: true, widevine: false, brand: "Edge" }));
+    expect(r.ok).toBe(true);
+    const args = spawnMock.mock.calls[0][1] as string[];
+    expect(args).not.toContain("--disable-webgl-noise");
+    expect(args).toContain(NPP); // the switch this engine does have stays
+    expect(r.warnings).toEqual([
+      "WebGL noise off needs engine r70 or newer; this engine ignores it, so it was not applied and WebGL readback keeps its noise.",
+    ]);
+  });
+
+  it("WebGL noise on, the default: never sent and never warned about, on any engine", async () => {
+    leaseMock.mockResolvedValue(lease("pro"));
+    const r = await launcher.launch(profile("wgl-default", { webglNoise: true, widevine: false, brand: "Edge" }));
+    expect(spawnMock.mock.calls[0][1] as string[]).not.toContain("--disable-webgl-noise");
+    expect(r.warnings).toBeUndefined();
+  });
+
   it("off, the default: never sent and never warned about, on any engine", async () => {
     leaseMock.mockResolvedValue(lease("pro"));
     engine("fingerprint-noise-per-profile");

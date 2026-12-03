@@ -1724,5 +1724,11 @@
   "{n} set": "Đã đặt {n}",
   "This browser build could not be verified": "Không thể xác minh bản dựng trình duyệt này",
   "It was not used. Update the Profile Manager: a newer version knows the key this build is signed with.": "Nó đã không được dùng. Hãy cập nhật Profile Manager: phiên bản mới hơn biết khóa đã ký bản dựng này.",
-  "It was not used. Try again; if this keeps happening, report it to Clearcote support.": "Nó đã không được dùng. Hãy thử lại; nếu vẫn tiếp diễn, hãy báo cho bộ phận hỗ trợ Clearcote."
+  "It was not used. Try again; if this keeps happening, report it to Clearcote support.": "Nó đã không được dùng. Hãy thử lại; nếu vẫn tiếp diễn, hãy báo cho bộ phận hỗ trợ Clearcote.",
+  "WebGL noise": "Nhiễu WebGL",
+  "Noise on what a page reads back from WebGL. On by default.": "Nhiễu trên những gì một trang đọc lại từ WebGL. Bật theo mặc định.",
+  "Turning this off leaves canvas 2D noised — narrower than switching farbling off entirely. Needs engine r70. An older engine ignores it and keeps the WebGL noise; the launch says so.": "Tắt tùy chọn này vẫn để canvas 2D có nhiễu — hẹp hơn so với tắt hẳn farbling. Cần engine r70. Engine cũ hơn bỏ qua tùy chọn này và giữ nhiễu WebGL; khi khởi chạy sẽ có thông báo.",
+  "Off, a page reads back exactly what this computer's graphics card rendered, as Chrome does on the same card, while canvas 2D keeps its noise. Use it for a profile that shows this computer's own graphics card, on a site that compares the WebGL image with that card.": "Khi tắt, một trang đọc lại đúng những gì card đồ họa của máy tính này đã vẽ, giống Chrome trên cùng card đó, còn canvas 2D vẫn giữ nhiễu. Dùng cho profile hiển thị chính card đồ họa của máy tính này, trên trang so sánh hình ảnh WebGL với card đó.",
+  "Farbling is already off process-wide, so switching WebGL noise off as well changes nothing.": "Farbling đã tắt cho toàn bộ tiến trình, nên tắt thêm nhiễu WebGL cũng không thay đổi gì.",
+  "Turn farbling back on if you only wanted WebGL unfarbled.": "Bật lại farbling nếu bạn chỉ muốn bỏ farbling cho WebGL."
 }

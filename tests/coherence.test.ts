@@ -14,6 +14,17 @@ const ids = (p: Record<string, unknown>, ctx = {}) => coherenceIssues(p, ctx).ma
 /** A profile with nothing to complain about: Chromium brand, no proxy, current build. */
 const CLEAN = { brand: "Chromium", browserVersion: "151" };
 
+describe("WebGL noise off under farbling off", () => {
+  it("warns that it changes nothing, and stays quiet otherwise", () => {
+    expect(ids({ ...CLEAN, fingerprintNoise: false, webglNoise: false })).toContain("webgl-noise-under-noise-off");
+    expect(ids({ ...CLEAN, webglNoise: false })).not.toContain("webgl-noise-under-noise-off");
+    expect(ids({ ...CLEAN, fingerprintNoise: false })).not.toContain("webgl-noise-under-noise-off");
+    const issue = coherenceIssues({ ...CLEAN, fingerprintNoise: false, webglNoise: false }, {}).find((i) => i.id === "webgl-noise-under-noise-off")!;
+    expect(issue.field).toBe("webglNoise");
+    expect(fieldByKey(issue.field)).toBeDefined();
+  });
+});
+
 describe("every issue can be navigated to", () => {
   it("names a field that exists in the schema", () => {
     // Exercise a profile that trips as many rules at once as possible.

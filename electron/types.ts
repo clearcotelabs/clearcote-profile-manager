@@ -83,6 +83,8 @@ export interface Profile {
   /** false → --disable-canvas-noise: unfarble 2D canvas readback (getImageData, toDataURL) only,
    *  leaving WebGL readPixels and every other surface noised. Inert before 150 r12. */
   canvasNoise?: boolean;
+  /** r70: false → --disable-webgl-noise: unfarble WebGL readback only, canvas 2D stays noised. */
+  webglNoise?: boolean;
   /** r57 noise style: true = --fingerprint-noise-flat-areas (flat areas noised too, as before r57). */
   flatAreaNoise?: boolean;
   /** false = --fingerprint-webgl-no-read-margin (no extra margin read for a partial WebGL readPixels). */

@@ -1724,5 +1724,11 @@
   "{n} set": "{n} festgelegt",
   "This browser build could not be verified": "Dieser Browser-Build konnte nicht verifiziert werden",
   "It was not used. Update the Profile Manager: a newer version knows the key this build is signed with.": "Er wurde nicht verwendet. Aktualisiere den Profile Manager: Eine neuere Version kennt den Schlüssel, mit dem dieser Build signiert ist.",
-  "It was not used. Try again; if this keeps happening, report it to Clearcote support.": "Er wurde nicht verwendet. Versuche es erneut; wenn das weiter passiert, melde es dem Clearcote-Support."
+  "It was not used. Try again; if this keeps happening, report it to Clearcote support.": "Er wurde nicht verwendet. Versuche es erneut; wenn das weiter passiert, melde es dem Clearcote-Support.",
+  "WebGL noise": "WebGL-Rauschen",
+  "Noise on what a page reads back from WebGL. On by default.": "Rauschen auf dem, was eine Seite aus WebGL ausliest. Standardmäßig an.",
+  "Turning this off leaves canvas 2D noised — narrower than switching farbling off entirely. Needs engine r70. An older engine ignores it and keeps the WebGL noise; the launch says so.": "Dies abzuschalten lässt Canvas 2D verrauscht – schmaler, als Farbling ganz abzuschalten. Braucht Engine r70. Eine ältere Engine ignoriert es und behält das WebGL-Rauschen; der Start meldet das.",
+  "Off, a page reads back exactly what this computer's graphics card rendered, as Chrome does on the same card, while canvas 2D keeps its noise. Use it for a profile that shows this computer's own graphics card, on a site that compares the WebGL image with that card.": "Aus liest eine Seite genau das aus, was die Grafikkarte dieses Computers gerendert hat, wie Chrome auf derselben Karte, während Canvas 2D sein Rauschen behält. Verwenden Sie es für ein Profil, das die eigene Grafikkarte dieses Computers zeigt, auf einer Website, die das WebGL-Bild mit dieser Karte vergleicht.",
+  "Farbling is already off process-wide, so switching WebGL noise off as well changes nothing.": "Farbling ist bereits prozessweit aus, daher ändert das Abschalten des WebGL-Rauschens nichts.",
+  "Turn farbling back on if you only wanted WebGL unfarbled.": "Schalten Sie Farbling wieder ein, wenn Sie nur WebGL ohne Farbling wollten."
 }

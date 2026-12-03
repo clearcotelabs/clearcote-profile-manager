@@ -1724,5 +1724,11 @@
   "{n} set": "已设置 {n} 项",
   "This browser build could not be verified": "无法验证此浏览器版本",
   "It was not used. Update the Profile Manager: a newer version knows the key this build is signed with.": "它没有被使用。请更新 Profile Manager：较新的版本认识为此版本签名的密钥。",
-  "It was not used. Try again; if this keeps happening, report it to Clearcote support.": "它没有被使用。请重试；如果一直出现，请向 Clearcote 支持团队报告。"
+  "It was not used. Try again; if this keeps happening, report it to Clearcote support.": "它没有被使用。请重试；如果一直出现，请向 Clearcote 支持团队报告。",
+  "WebGL noise": "WebGL 噪声",
+  "Noise on what a page reads back from WebGL. On by default.": "对页面从 WebGL 回读的内容加噪。默认开启。",
+  "Turning this off leaves canvas 2D noised — narrower than switching farbling off entirely. Needs engine r70. An older engine ignores it and keeps the WebGL noise; the launch says so.": "关闭此项后 canvas 2D 仍带有噪声 — 比完全关闭 farbling 范围更窄。需要引擎 r70。旧引擎会忽略此项并保留 WebGL 噪声；启动时会提示。",
+  "Off, a page reads back exactly what this computer's graphics card rendered, as Chrome does on the same card, while canvas 2D keeps its noise. Use it for a profile that shows this computer's own graphics card, on a site that compares the WebGL image with that card.": "关闭后，页面回读到的正是这台电脑的显卡渲染出的内容，与同一显卡上的 Chrome 相同，而 canvas 2D 仍保留噪声。适用于显示这台电脑自身显卡的配置文件，以及会把 WebGL 图像与该显卡进行比对的站点。",
+  "Farbling is already off process-wide, so switching WebGL noise off as well changes nothing.": "Farbling 已在进程级别关闭，因此再关闭 WebGL 噪声不会有任何变化。",
+  "Turn farbling back on if you only wanted WebGL unfarbled.": "如果你只想取消 WebGL 的 farble，请重新开启 farbling。"
 }

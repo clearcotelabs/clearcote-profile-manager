@@ -64,6 +64,7 @@ export interface CloudInput {
   fingerprintNoise?: boolean;
   gpuStringSpoof?: boolean;
   canvasNoise?: boolean;
+  webglNoise?: boolean;
   flatAreaNoise?: boolean;
   webglReadMargin?: boolean;
   noisePerProfile?: boolean;
@@ -161,6 +162,7 @@ export function localOnlySettings(p: CloudInput): string[] {
   add(p.fingerprintNoise === false, "Noise off");
   add(p.gpuStringSpoof === false, "Real GPU strings");
   add(p.canvasNoise === false, "Canvas noise off");
+  add(p.webglNoise === false, "WebGL noise off");
   add(p.flatAreaNoise === true, "Flat-area noise");
   add(p.webglReadMargin === false, "WebGL read margin off");
   add(p.noisePerProfile === true, "Noise per profile");

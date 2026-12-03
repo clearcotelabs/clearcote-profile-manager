@@ -17,6 +17,8 @@ import {
   NOISE_STYLE_SWITCHES,
   NOISE_PER_PROFILE_SWITCH,
   NOISE_PER_PROFILE_WARNING,
+  WEBGL_NOISE_OFF_SWITCH,
+  WEBGL_NOISE_OFF_WARNING,
   gateNoiseSwitches,
 } from "../electron/fpargs";
 
@@ -424,6 +426,32 @@ describe("narrow rendering switches", () => {
     // r60 keeps everything, without a word; a launch that does not ask for it never warns.
     expect(gateNoiseSwitches(argv, () => true)).toEqual({ argv, warnings: [] });
     expect(gateNoiseSwitches(["--foo", "--fingerprint-noise-flat-areas"], () => false)).toEqual({ argv: ["--foo"], warnings: [] });
+  });
+
+  it("r70 webglNoise:false emits --disable-webgl-noise; unset or true emits nothing, and canvas noise is untouched", () => {
+    const off = args({ webglNoise: false });
+    expect(off).toContain("--disable-webgl-noise");
+    expect(off).not.toContain("--disable-canvas-noise");
+    expect(off).not.toContain("--disable-fingerprint-noise");
+    expect(args({})).not.toContain("--disable-webgl-noise");
+    expect(args({ webglNoise: true })).not.toContain("--disable-webgl-noise");
+    expect(args({ canvasNoise: false })).not.toContain("--disable-webgl-noise");
+    expect(WEBGL_NOISE_OFF_SWITCH).toBe("disable-webgl-noise");
+  });
+
+  it("gateNoiseSwitches: an engine before r70 drops WebGL noise off with a warning; r70 keeps it without a word", () => {
+    const argv = ["--foo", "--disable-canvas-noise", "--disable-webgl-noise", "--fingerprint-noise-per-profile"];
+    const r69 = gateNoiseSwitches(argv, (n) => n !== "disable-webgl-noise");
+    expect(r69.argv).toEqual(["--foo", "--disable-canvas-noise", "--fingerprint-noise-per-profile"]);
+    expect(r69.warnings).toEqual([WEBGL_NOISE_OFF_WARNING]);
+    expect(WEBGL_NOISE_OFF_WARNING).toBe(
+      "WebGL noise off needs engine r70 or newer; this engine ignores it, so it was not applied and WebGL readback keeps its noise.",
+    );
+    expect(gateNoiseSwitches(argv, () => true)).toEqual({ argv, warnings: [] });
+    // An engine with neither: both are dropped, each with its own warning, and nothing else is touched.
+    const old = gateNoiseSwitches(argv, () => false);
+    expect(old.argv).toEqual(["--foo", "--disable-canvas-noise"]);
+    expect(old.warnings).toEqual([WEBGL_NOISE_OFF_WARNING, NOISE_PER_PROFILE_WARNING]);
   });
 
   it("are independent of the broad switches", () => {
