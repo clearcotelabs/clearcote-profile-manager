@@ -149,6 +149,9 @@ export interface Profile {
    *  noised, unlike `fingerprintNoise: false` which is the process-wide off switch. Inert before
    *  150 r12. */
   canvasNoise?: boolean;
+  /** `"on"` / `"off"` → `--fingerprint-bluetooth=`: what `navigator.bluetooth.getAvailability()` answers.
+   *  Unset, the persona decides. A Pro engine switch; another engine ignores it and the launch says so. */
+  bluetooth?: "on" | "off";
   /** r70: `false` → `--disable-webgl-noise`. Unfarbles WebGL readback (`readPixels`, a WebGL canvas's
    *  exports, a WebGL canvas copied into a 2D canvas) ONLY; canvas 2D keeps its noise. The other half of
    *  `canvasNoise: false`. An engine before r70 ignores it; the launch says so. */

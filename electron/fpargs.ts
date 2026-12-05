@@ -290,6 +290,7 @@ export interface FpInput {
   gpuStringSpoof?: boolean;
   canvasNoise?: boolean;
   webglNoise?: boolean;
+  bluetooth?: "on" | "off";
   flatAreaNoise?: boolean;
   webglReadMargin?: boolean;
   noisePerProfile?: boolean;
@@ -382,10 +383,16 @@ export const NOISE_PER_PROFILE_WARNING =
 export const WEBGL_NOISE_OFF_SWITCH = "disable-webgl-noise";
 export const WEBGL_NOISE_OFF_WARNING =
   "WebGL noise off needs engine r70 or newer; this engine ignores it, so it was not applied and WebGL readback keeps its noise.";
-/** The noise switches that are dropped with a warning on an engine without them. */
+/** What navigator.bluetooth.getAvailability() answers, set per profile (`=on` / `=off`). A Pro engine switch:
+ *  dropped on an engine without it WITH a warning, because that engine would quietly keep the persona's answer. */
+export const BLUETOOTH_SWITCH = "fingerprint-bluetooth";
+export const BLUETOOTH_WARNING =
+  "The Bluetooth setting needs a Pro engine; this engine ignores it, so it was not applied and the persona decides what a page reads.";
+/** The switches that are dropped with a warning on an engine without them (the two noise ones, and Bluetooth). */
 const WARNED_NOISE_SWITCHES: Record<string, string> = {
   [NOISE_PER_PROFILE_SWITCH]: NOISE_PER_PROFILE_WARNING,
   [WEBGL_NOISE_OFF_SWITCH]: WEBGL_NOISE_OFF_WARNING,
+  [BLUETOOTH_SWITCH]: BLUETOOTH_WARNING,
 };
 
 /**
@@ -396,7 +403,7 @@ const WARNED_NOISE_SWITCHES: Record<string, string> = {
 export function gateNoiseSwitches(argv: string[], supports: (name: string) => boolean): { argv: string[]; warnings: string[] } {
   const warnings: string[] = [];
   const out = argv.filter((a) => {
-    const name = a.slice(2);
+    const name = a.slice(2).split("=")[0];
     if ((NOISE_STYLE_SWITCHES as readonly string[]).includes(name)) return supports(name);
     const warning = Object.prototype.hasOwnProperty.call(WARNED_NOISE_SWITCHES, name) ? WARNED_NOISE_SWITCHES[name] : undefined;
     if (warning === undefined) return true;
@@ -598,6 +605,10 @@ export function fingerprintArgs(input: FpInput, opts: FpArgsOptions = {}): strin
   const enable = [...(bluetooth ? ["WebBluetooth"] : []), ...(fedcmArgs(p.extraArgs).length ? [FEDCM_FEATURE] : [])];
   if (enable.length) args.push(`--enable-features=${enable.join(",")}`);
   if (!bluetooth) args.push("--disable-features=WebBluetooth");
+  // The per-profile answer of navigator.bluetooth.getAvailability(). Only where the claimed platform has Web
+  // Bluetooth at all: on a Linux persona there is no navigator.bluetooth to answer. Gated on the engine in the
+  // launcher, with a warning (gateNoiseSwitches).
+  if (bluetooth && (p.bluetooth === "on" || p.bluetooth === "off")) args.push(`--${BLUETOOTH_SWITCH}=${p.bluetooth}`);
   // What Google's servers switch off in every Chrome after its first session.
   args.push(...chromeSeedArgs(p.extraArgs));
 
@@ -607,7 +618,7 @@ export function fingerprintArgs(input: FpInput, opts: FpArgsOptions = {}): strin
   // Both are `false`-triggered like fingerprintNoise, and both are inert before 150 r12.
   //   gpuStringSpoof:false  reports the real WebGL vendor/renderer and nothing else — the GPU-string
   //     half of --disable-gpu-fingerprint, for a host that rasterises in software.
-  //   canvasNoise:false     unfarbles 2D canvas readback only, leaving WebGL and audio noised.
+  //   canvasNoise:false     unfarbles 2D canvas readback only, leaving WebGL noised (audio is never noised).
   if (p.gpuStringSpoof === false) args.push("--disable-gpu-string-spoof");
   if (p.canvasNoise === false) args.push("--disable-canvas-noise");
   // r70, as the SDK's webglNoise: false unfarbles WebGL readback only (readPixels, a WebGL canvas's exports, a

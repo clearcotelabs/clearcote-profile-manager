@@ -65,6 +65,7 @@ export interface CloudInput {
   gpuStringSpoof?: boolean;
   canvasNoise?: boolean;
   webglNoise?: boolean;
+  bluetooth?: "on" | "off";
   flatAreaNoise?: boolean;
   webglReadMargin?: boolean;
   noisePerProfile?: boolean;
@@ -152,6 +153,7 @@ export function localOnlySettings(p: CloudInput): string[] {
   add(p.colorDepth != null, "Colour depth");
   add(p.devicePixelRatio != null, "Pixel ratio");
   add(p.maxTouchPoints != null, "Touch points");
+  add(p.bluetooth === "on" || p.bluetooth === "off", "Bluetooth");
   add(p.platformVersion, "Platform version");
   add(p.brandVersion, "Brand version");
   add(p.tlsProfile, "TLS profile");

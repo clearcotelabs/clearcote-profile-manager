@@ -196,6 +196,8 @@ export default function ProfileEditor({
   const [versions, setVersions] = useState<VersionOption[]>([]);
   const [revisions, setRevisions] = useState<string[]>([]);
   const [flash, setFlash] = useState<string | null>(null);
+  /** Folded groups (FieldDef.groupCollapsed) the user opened, by group name. */
+  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(() => new Set());
   /** Set when we turned geoip on for the user, so the editor can say so rather than
    *  silently changing a setting they did not touch. */
   const [autoGeoip, setAutoGeoip] = useState(false);
@@ -285,6 +287,8 @@ export default function ProfileEditor({
     if (!isEssential(f.key)) setSimple(false);
     else if (!isPrimary(f.key) && f.key !== IDENTITY_KEY) setMoreOpen(true);
     setFlash(f.key);
+    // A folded group opens for the field an issue points at, and stays open.
+    if (f.group) setOpenGroups((prev) => new Set(prev).add(f.group as string));
     window.setTimeout(() => {
       const el = panelRef.current?.querySelector<HTMLElement>(`[data-field="${f.key}"]`);
       el?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -1079,10 +1083,44 @@ export default function ProfileEditor({
       const note = f.groupNote;
       while (i < list.length && list[i].group === groupName) members.push(list[i++]);
       i--;
+      // A folded group shows its heading and note only. It is open when the user opened it, during a
+      // search, and whenever a member is set or pointed at, so a fold never hides a choice that was made.
+      const folds = members.some((m) => m.groupCollapsed);
+      const forcedOpen =
+        !!results || members.some((m) => flash === m.key || isFieldSet(profile as unknown as Record<string, unknown>, m));
+      const open = !folds || forcedOpen || openGroups.has(groupName);
       out.push(
-        <div key={"g-" + groupName} className="sm:col-span-2 rounded-lg border border-line/70 bg-ink/30 p-3">
+        <div
+          key={"g-" + groupName}
+          className="sm:col-span-2 rounded-lg border border-line/70 bg-ink/30 p-3"
+          data-field-group={groupName}
+          data-group-open={open ? "1" : "0"}
+        >
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[10px] font-medium uppercase tracking-wider text-fog/40">{t(groupName)}</p>
+            {folds ? (
+              <button
+                type="button"
+                className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-fog/40 hover:text-fog disabled:hover:text-fog/40"
+                aria-expanded={open}
+                disabled={forcedOpen}
+                onClick={() =>
+                  setOpenGroups((prev) => {
+                    const next = new Set(prev);
+                    if (next.has(groupName)) next.delete(groupName);
+                    else next.add(groupName);
+                    return next;
+                  })
+                }
+                data-group-toggle={groupName}
+              >
+                <span aria-hidden className={"inline-block transition-transform " + (open ? "rotate-90" : "")}>
+                  ›
+                </span>
+                {t(groupName)}
+              </button>
+            ) : (
+              <p className="text-[10px] font-medium uppercase tracking-wider text-fog/40">{t(groupName)}</p>
+            )}
             {groupName === "Screen dimensions" && (
               <span className="flex flex-wrap items-center justify-end gap-1.5" data-screen-source={screenFrom}>
                 {screenFrom === "host" && <span className="text-[11px] text-ok">{t("✓ This display")}</span>}
@@ -1116,10 +1154,12 @@ export default function ProfileEditor({
               </span>
             )}
           </div>
-          {note && <p className="mb-3 mt-1 text-[11px] text-fog/40">{t(note)}</p>}
-          <div className={"grid grid-cols-1 gap-3 sm:grid-cols-2 " + (note ? "" : "mt-3")}>
-            {members.map((m) => renderField(m))}
-          </div>
+          {note && <p className={(open ? "mb-3 " : "") + "mt-1 text-[11px] text-fog/40"}>{t(note)}</p>}
+          {open && (
+            <div className={"grid grid-cols-1 gap-3 sm:grid-cols-2 " + (note ? "" : "mt-3")}>
+              {members.map((m) => renderField(m))}
+            </div>
+          )}
         </div>,
       );
     }

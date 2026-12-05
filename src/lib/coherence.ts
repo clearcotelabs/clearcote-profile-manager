@@ -339,8 +339,8 @@ export function coherenceIssues(
       id: "canvas-noise-under-noise-off",
       severity: "warn",
       field: "canvasNoise",
-      message: t("Farbling is already off process-wide, so switching canvas 2D noise off as well changes nothing."),
-      fix: t("Turn farbling back on if you only wanted the 2D canvas unfarbled."),
+      message: t("Noise is already off, so switching canvas 2D noise off as well changes nothing."),
+      fix: t("Turn Noise back on if you only wanted the 2D canvas without noise."),
     });
   }
   if (profile.fingerprintNoise === false && profile.webglNoise === false) {
@@ -348,12 +348,21 @@ export function coherenceIssues(
       id: "webgl-noise-under-noise-off",
       severity: "warn",
       field: "webglNoise",
-      message: t("Farbling is already off process-wide, so switching WebGL noise off as well changes nothing."),
-      fix: t("Turn farbling back on if you only wanted WebGL unfarbled."),
+      message: t("Noise is already off, so switching WebGL noise off as well changes nothing."),
+      fix: t("Turn Noise back on if you only wanted WebGL without noise."),
     });
   }
 
   // ── Options that will silently do nothing ─────────────────────────────────
+  if ((profile.bluetooth === "on" || profile.bluetooth === "off") && String(profile.platform ?? "").toLowerCase() === "linux") {
+    out.push({
+      id: "bluetooth-on-linux",
+      severity: "warn",
+      field: "bluetooth",
+      message: t("The Bluetooth setting has no effect on a Linux profile: Chrome on Linux has no Web Bluetooth, so a page has nothing to ask."),
+      fix: t("Set it back to the persona default."),
+    });
+  }
   if (profile.shaderDialect && ctx.hostPlatform === "windows") {
     out.push({
       id: "shader-dialect-on-windows",

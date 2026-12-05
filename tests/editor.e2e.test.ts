@@ -280,6 +280,43 @@ describe.skipIf(!READY)("editor UI — the category rail in a real browser", () 
     await until(() => textOf("pre"), /^(?![\s\S]*--disable-webgl-noise)/, "the switch gone from the preview");
   }, 20000);
 
+  it("Rendering (0.45.0): card, then noise, and the two expert options folded until opened", async () => {
+    await rail("Rendering").click();
+    await untilHeading(/^Rendering$/);
+    const groups = await page.locator("[data-field-group]").evaluateAll((els) => els.map((e) => [e.getAttribute("data-field-group"), e.getAttribute("data-group-open")]));
+    expect(groups.slice(0, 3)).toEqual([["Graphics card", "1"], ["Noise", "1"], ["Advanced noise", "0"]]);
+    expect(await page.locator('[data-field="flatAreaNoise"]').count(), "folded away").toBe(0);
+    expect(await page.locator('[data-field="webglReadMargin"]').count(), "folded away").toBe(0);
+    const order = await page.locator("[data-field]").evaluateAll((els) => els.map((e) => e.getAttribute("data-field")));
+    expect(order.slice(0, 6)).toEqual(["disableGpuFingerprint", "gpuStringSpoof", "fingerprintNoise", "canvasNoise", "webglNoise", "noisePerProfile"]);
+    const toggle = page.locator('[data-group-toggle="Advanced noise"]');
+    expect(await toggle.getAttribute("aria-expanded")).toBe("false");
+    await toggle.click();
+    await until(async () => String(await page.locator('[data-field="flatAreaNoise"]').count()), /^1$/, "the fold open");
+    expect(await toggle.getAttribute("aria-expanded")).toBe("true");
+    // A setting that is set keeps its group open: the fold never hides a choice that was made.
+    await page.locator('[data-field="flatAreaNoise"] input[type=checkbox]').check();
+    await until(() => textOf("pre"), /--fingerprint-noise-flat-areas/, "the switch in the preview");
+    expect(await toggle.isDisabled(), "cannot fold over a set option").toBe(true);
+    if (process.env.CLEARCOTE_UI_SHOT_RENDERING) await page.screenshot({ path: process.env.CLEARCOTE_UI_SHOT_RENDERING });
+    await page.locator('[data-field="flatAreaNoise"] input[type=checkbox]').uncheck();
+    await until(() => textOf("pre"), /^(?![\s\S]*--fingerprint-noise-flat-areas)/, "the switch gone from the preview");
+    await toggle.click();
+    await until(async () => String(await page.locator('[data-field="flatAreaNoise"]').count()), /^0$/, "folded again");
+  }, 20000);
+
+  it("Bluetooth (0.45.0) sits in Hardware, sends nothing by default and its switch when chosen", async () => {
+    await rail("Hardware").click();
+    await untilHeading(/^Hardware$/);
+    const select = page.locator('[data-field="bluetooth"] select');
+    expect(await select.inputValue()).toBe("");
+    expect(await textOf("pre")).not.toContain("--fingerprint-bluetooth");
+    await select.selectOption("off");
+    await until(() => textOf("pre"), /--fingerprint-bluetooth=off/, "the switch in the preview");
+    await select.selectOption("");
+    await until(() => textOf("pre"), /^(?![\s\S]*--fingerprint-bluetooth)/, "the switch gone from the preview");
+  }, 20000);
+
   it("Save is reachable without scrolling, and gated on the seed", async () => {
     const save = page.getByRole("button", { name: "Save profile" });
     expect(await save.isVisible()).toBe(true);

@@ -19,6 +19,8 @@ import {
   NOISE_PER_PROFILE_WARNING,
   WEBGL_NOISE_OFF_SWITCH,
   WEBGL_NOISE_OFF_WARNING,
+  BLUETOOTH_SWITCH,
+  BLUETOOTH_WARNING,
   gateNoiseSwitches,
 } from "../electron/fpargs";
 
@@ -426,6 +428,32 @@ describe("narrow rendering switches", () => {
     // r60 keeps everything, without a word; a launch that does not ask for it never warns.
     expect(gateNoiseSwitches(argv, () => true)).toEqual({ argv, warnings: [] });
     expect(gateNoiseSwitches(["--foo", "--fingerprint-noise-flat-areas"], () => false)).toEqual({ argv: ["--foo"], warnings: [] });
+  });
+
+  it("bluetooth: on / off emit --fingerprint-bluetooth=<value> on a platform with Web Bluetooth; unset or Linux emits nothing", () => {
+    expect(args({ bluetooth: "off" })).toContain("--fingerprint-bluetooth=off");
+    expect(args({ bluetooth: "on" })).toContain("--fingerprint-bluetooth=on");
+    expect(args({}).filter((a) => a.startsWith("--fingerprint-bluetooth"))).toEqual([]);
+    expect(args({ bluetooth: "bogus" as unknown as "on" }).filter((a) => a.startsWith("--fingerprint-bluetooth"))).toEqual([]);
+    const linux = args({ platform: "linux", bluetooth: "off" });
+    expect(linux.filter((a) => a.startsWith("--fingerprint-bluetooth"))).toEqual([]);
+    expect(linux).toContain("--disable-features=WebBluetooth");
+    expect(BLUETOOTH_SWITCH).toBe("fingerprint-bluetooth");
+  });
+
+  it("bluetooth is dropped with its warning on an engine without the switch, and kept with its value on one that has it", () => {
+    const argv = ["--foo", "--fingerprint-bluetooth=off", "--disable-canvas-noise"];
+    const open = gateNoiseSwitches(argv, (n) => n !== "fingerprint-bluetooth");
+    expect(open.argv).toEqual(["--foo", "--disable-canvas-noise"]);
+    expect(open.warnings).toEqual([BLUETOOTH_WARNING]);
+    expect(BLUETOOTH_WARNING).toBe(
+      "The Bluetooth setting needs a Pro engine; this engine ignores it, so it was not applied and the persona decides what a page reads.",
+    );
+    expect(gateNoiseSwitches(argv, () => true)).toEqual({ argv, warnings: [] });
+    // The probe is asked for the switch NAME, never "name=value".
+    const asked: string[] = [];
+    gateNoiseSwitches(argv, (n) => (asked.push(n), true));
+    expect(asked).toEqual(["fingerprint-bluetooth"]);
   });
 
   it("r70 webglNoise:false emits --disable-webgl-noise; unset or true emits nothing, and canvas noise is untouched", () => {

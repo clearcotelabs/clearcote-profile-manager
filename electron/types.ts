@@ -83,6 +83,8 @@ export interface Profile {
   /** false → --disable-canvas-noise: unfarble 2D canvas readback (getImageData, toDataURL) only,
    *  leaving WebGL readPixels and every other surface noised. Inert before 150 r12. */
   canvasNoise?: boolean;
+  /** "on" / "off" → --fingerprint-bluetooth: what navigator.bluetooth.getAvailability() answers. Unset = the persona decides. */
+  bluetooth?: "on" | "off";
   /** r70: false → --disable-webgl-noise: unfarble WebGL readback only, canvas 2D stays noised. */
   webglNoise?: boolean;
   /** r57 noise style: true = --fingerprint-noise-flat-areas (flat areas noised too, as before r57). */

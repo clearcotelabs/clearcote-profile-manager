@@ -288,7 +288,7 @@ describe("Noise per profile: on for new profiles, left alone on saved ones", () 
   it("is found by its switch name and sits with the other noise settings", () => {
     expect(searchFields("fingerprint-noise-per-profile").map((x) => x.key)).toContain("noisePerProfile");
     const rendering = fieldsIn("rendering").map((x) => x.key);
-    expect(rendering.indexOf("noisePerProfile")).toBe(rendering.indexOf("webglReadMargin") + 1);
+    expect(rendering.indexOf("noisePerProfile")).toBe(rendering.indexOf("webglNoise") + 1);
   });
 });
 
@@ -323,5 +323,74 @@ describe("Simple view: settings set outside the essentials", () => {
     expect(setOutsideEssentials({ ...fresh, deviceMemory: 8, timezone: "Europe/Amsterdam" })).toBe(2);
     expect(setOutsideEssentials({ ...fresh, screenWidth: 1920, name: "x", proxy: "http://h:1" })).toBe(0);
     expect(essentialFields().map((f) => f.key)).toEqual([...ESSENTIAL_KEYS]);
+  });
+});
+
+describe("Rendering reads as three questions: which card, which noise, and (folded) how the noise is placed", () => {
+  const rendering = fieldsIn("rendering");
+  const groupOf = (k: string) => rendering.find((f) => f.key === k)?.group;
+
+  it("orders the section card first, then noise, then the two expert options", () => {
+    expect(rendering.map((f) => f.key).slice(0, 8)).toEqual([
+      "disableGpuFingerprint",
+      "gpuStringSpoof",
+      "fingerprintNoise",
+      "canvasNoise",
+      "webglNoise",
+      "noisePerProfile",
+      "flatAreaNoise",
+      "webglReadMargin",
+    ]);
+    expect(["disableGpuFingerprint", "gpuStringSpoof"].map(groupOf)).toEqual(["Graphics card", "Graphics card"]);
+    expect(["fingerprintNoise", "canvasNoise", "webglNoise", "noisePerProfile"].map(groupOf)).toEqual(["Noise", "Noise", "Noise", "Noise"]);
+    expect(["flatAreaNoise", "webglReadMargin"].map(groupOf)).toEqual(["Advanced noise", "Advanced noise"]);
+  });
+
+  it("folds only the expert group, and each group's members are contiguous", () => {
+    const folded = rendering.filter((f) => f.groupCollapsed).map((f) => f.group);
+    expect(folded).toEqual(["Advanced noise"]);
+    expect(FIELDS.filter((f) => f.groupCollapsed).map((f) => f.key)).toEqual(["flatAreaNoise"]);
+    const groups = rendering.map((f) => f.group ?? "");
+    for (const g of new Set(groups.filter(Boolean))) {
+      expect(groups.lastIndexOf(g) - groups.indexOf(g) + 1, g).toBe(groups.filter((x) => x === g).length);
+    }
+  });
+
+  it("keeps every setting findable by the switch it sends", () => {
+    for (const [sw, key] of [
+      ["disable-fingerprint-noise", "fingerprintNoise"],
+      ["farbling", "fingerprintNoise"],
+      ["disable-gpu-fingerprint", "disableGpuFingerprint"],
+      ["disable-gpu-string-spoof", "gpuStringSpoof"],
+      ["fingerprint-noise-flat-areas", "flatAreaNoise"],
+      ["fingerprint-webgl-no-read-margin", "webglReadMargin"],
+    ]) {
+      expect(searchFields(sw).map((f) => f.key), sw).toContain(key);
+    }
+  });
+
+  it("never says audio is noised, and does not call the noise per-site", () => {
+    for (const f of rendering) {
+      const text = [f.label, f.desc, f.hint, f.why, f.groupNote].filter(Boolean).join(" ");
+      expect(text, f.key).not.toMatch(/audio noised|and audio noised|leaves WebGL and audio/i);
+    }
+    const master = fieldByKey("fingerprintNoise")!;
+    expect(master.label).toBe("Noise");
+    expect([master.desc, master.hint, master.why].join(" ")).not.toMatch(/per-site/i);
+    expect(fieldByKey("canvasNoise")!.hint).toBe("Turning this off leaves WebGL noised. Needs 150 r12 or newer.");
+    expect(fieldByKey("disableGpuFingerprint")!.hint).toBe("The noise stays as set under Noise.");
+  });
+});
+
+describe("Bluetooth: what a page reads when it asks, per profile", () => {
+  it("is a three-way choice in Hardware that counts as set only when chosen", () => {
+    const f = fieldByKey("bluetooth")!;
+    expect(f).toMatchObject({ cat: "hardware", type: "select", defaultOption: "" });
+    expect(f.options!.map((o) => o.value)).toEqual(["", "on", "off"]);
+    expect(isFieldSet({}, f)).toBe(false);
+    expect(isFieldSet({ bluetooth: "off" }, f)).toBe(true);
+    expect(isFieldSet({ bluetooth: "on" }, f)).toBe(true);
+    expect(searchFields("fingerprint-bluetooth").map((x) => x.key)).toContain("bluetooth");
+    expect([f.hint, f.why].join(" ")).toContain("Needs a Pro engine");
   });
 });

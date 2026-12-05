@@ -25,6 +25,19 @@ describe("WebGL noise off under farbling off", () => {
   });
 });
 
+describe("Bluetooth on a Linux profile", () => {
+  it("warns that the setting does nothing there, points at the field, and stays quiet elsewhere", () => {
+    expect(ids({ ...CLEAN, platform: "linux", bluetooth: "off" })).toContain("bluetooth-on-linux");
+    expect(ids({ ...CLEAN, platform: "linux", bluetooth: "on" })).toContain("bluetooth-on-linux");
+    expect(ids({ ...CLEAN, platform: "linux" })).not.toContain("bluetooth-on-linux");
+    expect(ids({ ...CLEAN, platform: "windows", bluetooth: "off" })).not.toContain("bluetooth-on-linux");
+    expect(ids({ ...CLEAN, bluetooth: "off" })).not.toContain("bluetooth-on-linux");
+    const issue = coherenceIssues({ ...CLEAN, platform: "linux", bluetooth: "off" }, {}).find((i) => i.id === "bluetooth-on-linux")!;
+    expect(issue.field).toBe("bluetooth");
+    expect(fieldByKey(issue.field)).toBeDefined();
+  });
+});
+
 describe("every issue can be navigated to", () => {
   it("names a field that exists in the schema", () => {
     // Exercise a profile that trips as many rules at once as possible.
