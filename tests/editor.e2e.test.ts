@@ -340,6 +340,14 @@ describe.skipIf(!READY)("editor UI — the category rail in a real browser", () 
     expect(await toggle.isDisabled(), "cannot fold over a set option").toBe(true);
     await spoof.check();
     await until(() => textOf("pre"), /^(?![\s\S]*--disable-gpu-string-spoof)/, "the switch gone");
+    // With "Use real GPU" on, the narrow box is greyed out and says why; its value is kept.
+    const real = page.locator('[data-field="disableGpuFingerprint"] input[type=checkbox]');
+    await real.check();
+    await until(async () => String(await spoof.isDisabled()), /^true$/, "greyed under Use real GPU");
+    expect(await textOf('[data-field="gpuStringSpoof"]')).toContain("“Use real GPU” is on above");
+    expect(await spoof.isChecked(), "value kept").toBe(true);
+    await real.uncheck();
+    await until(async () => String(await spoof.isDisabled()), /^false$/, "live again");
     await toggle.click();
     await until(async () => String(await page.locator('[data-field="gpuStringSpoof"]').count()), /^0$/, "folded again");
   }, 30000);

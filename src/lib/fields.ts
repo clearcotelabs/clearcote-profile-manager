@@ -80,6 +80,8 @@ export const CATEGORIES: Category[] = [
 /** The "Noise" switch is off (its key absent means on): the tick boxes under it then change nothing. */
 const noiseOff = (p: Record<string, unknown>) => p.fingerprintNoise === false;
 const NOISE_OFF_HINT = tx("Noise is off above, so this box changes nothing.");
+const realGpuOn = (p: Record<string, unknown>) => p.disableGpuFingerprint === true;
+const REAL_GPU_HINT = tx("“Use real GPU” is on above, so this box changes nothing.");
 
 export type FieldType = "text" | "textarea" | "number" | "password" | "select" | "check" | "custom";
 
@@ -301,10 +303,9 @@ export const FIELDS: FieldDef[] = [
     options: [
       { value: "", label: tx("match persona (default)") },
       { value: "native", label: tx("native — the build's own TLS") },
-      { value: "chrome-151", label: "chrome-151" },
-      { value: "chrome-150", label: "chrome-150" },
-      { value: "chrome-149", label: "chrome-149" },
     ],
+    // No numbered choices (chrome-151 …): they named engines that are long gone. A profile saved with
+    // one keeps it, and the editor shows it as "(set before)".
     keywords: "--fingerprint-tls-profile clienthello ja3",
     why:
       tx("Keeps the TLS ClientHello coherent with the Chrome version the persona claims, instead of always emitting the build's native one."),
@@ -584,6 +585,8 @@ export const FIELDS: FieldDef[] = [
     offValue: false,
     desc: tx("Show the profile's graphics card name (WebGL vendor and renderer). On by default. Off shows this computer's real name, while the limits and extensions stay the profile's."),
     hint: tx("Only the name. Off is the narrow half of “Use real GPU”. Needs 150 r12 or newer."),
+    disabledWhen: realGpuOn,
+    disabledHint: REAL_GPU_HINT,
     keywords: "--disable-gpu-string-spoof unmasked vendor renderer real software rasterise swiftshader",
     why:
       tx("Turn off for a host that rasterises in software, where a spoofed GPU string cannot be backed by the render. navigator.gpu still follows the wide switch, so WebGPU keeps describing the persona."),

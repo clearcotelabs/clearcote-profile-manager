@@ -12,6 +12,7 @@ import {
   fieldsIn,
   isFieldSet,
   searchFields,
+  selectOptions,
   type FieldDef,
 } from "../src/lib/fields";
 
@@ -398,7 +399,22 @@ describe("Noise follow-ups (0.46.0)", () => {
       expect(f.disabledWhen!({ fingerprintNoise: false }), k).toBe(true);
       expect(f.disabledHint, k).toBe("Noise is off above, so this box changes nothing.");
     }
-    expect(FIELDS.filter((f) => f.disabledWhen).map((f) => f.key)).toEqual(["canvasNoise", "webglNoise"]);
+    expect(FIELDS.filter((f) => f.disabledWhen).map((f) => f.key)).toEqual(["gpuStringSpoof", "canvasNoise", "webglNoise"]);
+  });
+
+  it("greys out Spoof GPU strings only while Use real GPU is on", () => {
+    const f = fieldByKey("gpuStringSpoof")!;
+    expect(f.disabledWhen!({})).toBe(false);
+    expect(f.disabledWhen!({ disableGpuFingerprint: false })).toBe(false);
+    expect(f.disabledWhen!({ disableGpuFingerprint: true })).toBe(true);
+    expect(f.disabledHint).toBe("“Use real GPU” is on above, so this box changes nothing.");
+  });
+
+  it("TLS profile offers no numbered engines, and still shows one a profile was saved with", () => {
+    const f = fieldByKey("tlsProfile")!;
+    expect(f.options!.map((o) => o.value)).toEqual(["", "native"]);
+    expect(selectOptions(f, {}, "").map((o) => o.value)).toEqual(["", "native"]);
+    expect(selectOptions(f, {}, "chrome-151").map((o) => o.value)).toEqual(["", "native", "chrome-151"]);
   });
 
   it("Spoof GPU strings sits alone in a folded group, still set when off", () => {

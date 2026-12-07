@@ -26,6 +26,7 @@ import { seedWidevine, unseedWidevine, widevineArgs, claimsChromeBrand, widevine
 import { applyRealComputer } from "./realcomputer";
 import { extensionsForLaunch, withExtensionArgs } from "./extensions";
 import { seedAutofillPrefs } from "./autofillpref";
+import { seedSearchSuggestPref } from "./suggestpref";
 import {
   crlsetArgsWarning,
   crlsetEnabled,
@@ -600,6 +601,9 @@ async function launchOnce(
   let probe: ProbeServer | undefined;
   try {
     fs.mkdirSync(userDataDir, { recursive: true });
+    // Address-bar suggestions on in a profile that never started, as Chrome has it (electron/suggestpref.ts).
+    // First, because it only acts while the profile has no Preferences file.
+    seedSearchSuggestPref(userDataDir);
     // Autofill on where the profile has no setting yet, as Chrome has it (electron/autofillpref.ts).
     seedAutofillPrefs(userDataDir);
     // Chrome's revocation list (electron/crlset.ts): seeded into the profile, then the first tab is held on
