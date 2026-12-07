@@ -284,11 +284,12 @@ describe.skipIf(!READY)("editor UI — the category rail in a real browser", () 
     await rail("Rendering").click();
     await untilHeading(/^Rendering$/);
     const groups = await page.locator("[data-field-group]").evaluateAll((els) => els.map((e) => [e.getAttribute("data-field-group"), e.getAttribute("data-group-open")]));
-    expect(groups.slice(0, 3)).toEqual([["Graphics card", "1"], ["Noise", "1"], ["Advanced noise", "0"]]);
+    expect(groups.slice(0, 4)).toEqual([["Graphics card", "1"], ["Advanced graphics card", "0"], ["Noise", "1"], ["Advanced noise", "0"]]);
+    expect(await page.locator('[data-field="gpuStringSpoof"]').count(), "folded away").toBe(0);
     expect(await page.locator('[data-field="flatAreaNoise"]').count(), "folded away").toBe(0);
     expect(await page.locator('[data-field="webglReadMargin"]').count(), "folded away").toBe(0);
     const order = await page.locator("[data-field]").evaluateAll((els) => els.map((e) => e.getAttribute("data-field")));
-    expect(order.slice(0, 6)).toEqual(["disableGpuFingerprint", "gpuStringSpoof", "fingerprintNoise", "canvasNoise", "webglNoise", "noisePerProfile"]);
+    expect(order.slice(0, 5)).toEqual(["disableGpuFingerprint", "fingerprintNoise", "canvasNoise", "webglNoise", "noisePerProfile"]);
     const toggle = page.locator('[data-group-toggle="Advanced noise"]');
     expect(await toggle.getAttribute("aria-expanded")).toBe("false");
     await toggle.click();
@@ -304,6 +305,44 @@ describe.skipIf(!READY)("editor UI — the category rail in a real browser", () 
     await toggle.click();
     await until(async () => String(await page.locator('[data-field="flatAreaNoise"]').count()), /^0$/, "folded again");
   }, 20000);
+
+  it("Noise off greys out the two noise boxes and keeps their values; Spoof GPU strings opens its fold when off", async () => {
+    await rail("Rendering").click();
+    await untilHeading(/^Rendering$/);
+    const master = page.locator('[data-field="fingerprintNoise"] input[type=checkbox]');
+    const canvas = page.locator('[data-field="canvasNoise"] input[type=checkbox]');
+    const webgl = page.locator('[data-field="webglNoise"] input[type=checkbox]');
+    expect(await canvas.isDisabled()).toBe(false);
+    expect(await textOf('[data-field="canvasNoise"]')).toContain("Only canvas 2D.");
+    expect(await textOf('[data-field="webglNoise"]')).toContain("Only WebGL.");
+    await webgl.uncheck();
+    await master.uncheck();
+    await until(() => textOf("pre"), /--disable-fingerprint-noise/, "the master switch in the preview");
+    expect(await canvas.isDisabled(), "canvas greyed").toBe(true);
+    expect(await webgl.isDisabled(), "webgl greyed").toBe(true);
+    expect(await canvas.isChecked(), "value kept").toBe(true);
+    expect(await webgl.isChecked(), "value kept").toBe(false);
+    expect(await textOf('[data-field="canvasNoise"]')).toContain("Noise is off above, so this box changes nothing.");
+    expect(await textOf('[data-field="canvasNoise"]')).not.toContain("Only canvas 2D.");
+    if (process.env.CLEARCOTE_UI_SHOT_NOISE_OFF) await page.screenshot({ path: process.env.CLEARCOTE_UI_SHOT_NOISE_OFF });
+    await master.check();
+    await until(() => textOf("pre"), /^(?![\s\S]*--disable-fingerprint-noise)/, "the master switch gone");
+    expect(await canvas.isDisabled()).toBe(false);
+    expect(await webgl.isChecked(), "value back").toBe(false);
+    await webgl.check();
+    // The folded card option: opened by hand, and held open while it is off.
+    const toggle = page.locator('[data-group-toggle="Advanced graphics card"]');
+    await toggle.click();
+    const spoof = page.locator('[data-field="gpuStringSpoof"] input[type=checkbox]');
+    expect(await spoof.isChecked(), "on by default").toBe(true);
+    await spoof.uncheck();
+    await until(() => textOf("pre"), /--disable-gpu-string-spoof/, "the switch in the preview");
+    expect(await toggle.isDisabled(), "cannot fold over a set option").toBe(true);
+    await spoof.check();
+    await until(() => textOf("pre"), /^(?![\s\S]*--disable-gpu-string-spoof)/, "the switch gone");
+    await toggle.click();
+    await until(async () => String(await page.locator('[data-field="gpuStringSpoof"]').count()), /^0$/, "folded again");
+  }, 30000);
 
   it("Bluetooth (0.45.0) sits in Hardware, sends nothing by default and its switch when chosen", async () => {
     await rail("Hardware").click();

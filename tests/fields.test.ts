@@ -341,15 +341,15 @@ describe("Rendering reads as three questions: which card, which noise, and (fold
       "flatAreaNoise",
       "webglReadMargin",
     ]);
-    expect(["disableGpuFingerprint", "gpuStringSpoof"].map(groupOf)).toEqual(["Graphics card", "Graphics card"]);
+    expect(["disableGpuFingerprint", "gpuStringSpoof"].map(groupOf)).toEqual(["Graphics card", "Advanced graphics card"]);
     expect(["fingerprintNoise", "canvasNoise", "webglNoise", "noisePerProfile"].map(groupOf)).toEqual(["Noise", "Noise", "Noise", "Noise"]);
     expect(["flatAreaNoise", "webglReadMargin"].map(groupOf)).toEqual(["Advanced noise", "Advanced noise"]);
   });
 
-  it("folds only the expert group, and each group's members are contiguous", () => {
+  it("folds only the two expert groups, and each group's members are contiguous", () => {
     const folded = rendering.filter((f) => f.groupCollapsed).map((f) => f.group);
-    expect(folded).toEqual(["Advanced noise"]);
-    expect(FIELDS.filter((f) => f.groupCollapsed).map((f) => f.key)).toEqual(["flatAreaNoise"]);
+    expect(folded).toEqual(["Advanced graphics card", "Advanced noise"]);
+    expect(FIELDS.filter((f) => f.groupCollapsed).map((f) => f.key)).toEqual(["gpuStringSpoof", "flatAreaNoise"]);
     const groups = rendering.map((f) => f.group ?? "");
     for (const g of new Set(groups.filter(Boolean))) {
       expect(groups.lastIndexOf(g) - groups.indexOf(g) + 1, g).toBe(groups.filter((x) => x === g).length);
@@ -377,8 +377,34 @@ describe("Rendering reads as three questions: which card, which noise, and (fold
     const master = fieldByKey("fingerprintNoise")!;
     expect(master.label).toBe("Noise");
     expect([master.desc, master.hint, master.why].join(" ")).not.toMatch(/per-site/i);
-    expect(fieldByKey("canvasNoise")!.hint).toBe("Turning this off leaves WebGL noised. Needs 150 r12 or newer.");
+    expect(fieldByKey("canvasNoise")!.hint).toBe("Only canvas 2D. WebGL noise has its own box below. Needs 150 r12 or newer.");
     expect(fieldByKey("disableGpuFingerprint")!.hint).toBe("The noise stays as set under Noise.");
+  });
+});
+
+describe("Noise follow-ups (0.46.0)", () => {
+  it("the hint under each noise box is about that box, not the other one", () => {
+    expect(fieldByKey("canvasNoise")!.hint).toMatch(/^Only canvas 2D\./);
+    expect(fieldByKey("webglNoise")!.hint).toMatch(/^Only WebGL\./);
+    expect(fieldByKey("canvasNoise")!.hint).not.toMatch(/leaves WebGL noised/);
+    expect(fieldByKey("webglNoise")!.hint).not.toMatch(/leaves canvas 2D noised/);
+  });
+
+  it("greys out the two noise boxes only while the Noise switch is off", () => {
+    for (const k of ["canvasNoise", "webglNoise"]) {
+      const f = fieldByKey(k)!;
+      expect(f.disabledWhen!({}), k + " absent = on").toBe(false);
+      expect(f.disabledWhen!({ fingerprintNoise: true }), k).toBe(false);
+      expect(f.disabledWhen!({ fingerprintNoise: false }), k).toBe(true);
+      expect(f.disabledHint, k).toBe("Noise is off above, so this box changes nothing.");
+    }
+    expect(FIELDS.filter((f) => f.disabledWhen).map((f) => f.key)).toEqual(["canvasNoise", "webglNoise"]);
+  });
+
+  it("Spoof GPU strings sits alone in a folded group, still set when off", () => {
+    const f = fieldByKey("gpuStringSpoof")!;
+    expect(f).toMatchObject({ group: "Advanced graphics card", groupCollapsed: true, defaultOn: true });
+    expect(FIELDS.filter((x) => x.group === "Graphics card").map((x) => x.key)).toEqual(["disableGpuFingerprint"]);
   });
 });
 

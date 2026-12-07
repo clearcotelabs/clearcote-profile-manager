@@ -330,6 +330,9 @@
   "AdsPower, Dolphin Anty, GoLogin, Multilogin, Octo…": [
     "app/page.tsx"
   ],
+  "Advanced graphics card": [
+    "src/lib/fields.ts"
+  ],
   "Advanced noise": [
     "src/lib/fields.ts"
   ],
@@ -1567,6 +1570,9 @@
   "Folder": [
     "src/components/ExtensionsView.tsx"
   ],
+  "For a computer without a graphics card. Leave it as it is otherwise.": [
+    "src/lib/fields.ts"
+  ],
   "For example: the search words": [
     "src/components/TasksView.tsx"
   ],
@@ -2502,6 +2508,9 @@
   "Noise is already off, so switching canvas 2D noise off as well changes nothing.": [
     "src/lib/coherence.ts"
   ],
+  "Noise is off above, so this box changes nothing.": [
+    "src/lib/fields.ts"
+  ],
   "Noise on what a page reads back from WebGL. On by default.": [
     "src/lib/fields.ts"
   ],
@@ -2646,8 +2655,14 @@
   "Online shop — seller account": [
     "src/lib/webPreview.ts"
   ],
+  "Only WebGL. Canvas 2D noise has its own box above. Needs engine r70. An older engine ignores it and keeps the WebGL noise; the launch says so.": [
+    "src/lib/fields.ts"
+  ],
   "Only builds something still uses.": [
     "src/components/StorageSection.tsx"
+  ],
+  "Only canvas 2D. WebGL noise has its own box below. Needs 150 r12 or newer.": [
+    "src/lib/fields.ts"
   ],
   "Only devices that fit this computer": [
     "src/components/DevicesView.tsx"
@@ -4036,7 +4051,7 @@
   "The stronger form of a portable profile: you hold the key, so no key material is stored beside the cookies. It wins when both are set. Redacted in the preview and dropped on export — keep your own copy, because a lost key is a lost cookie jar.": [
     "src/lib/fields.ts"
   ],
-  "The switch for all noise. On by default. Off turns canvas 2D and WebGL noise off together, and the two tick boxes below then change nothing.": [
+  "The switch for all noise. On by default. Off turns canvas 2D and WebGL noise off together, and the two tick boxes below are then greyed out.": [
     "src/lib/fields.ts"
   ],
   "The web version always uses the verified Clearcote download. To run your own browser build, choose it in the desktop app on this computer: the helper uses the same setting.": [
@@ -4303,12 +4318,6 @@
   ],
   "Turning off “Spoof GPU strings” is redundant here — “use real GPU” already reports the real vendor and renderer, along with everything else.": [
     "src/lib/coherence.ts"
-  ],
-  "Turning this off leaves WebGL noised. Needs 150 r12 or newer.": [
-    "src/lib/fields.ts"
-  ],
-  "Turning this off leaves canvas 2D noised. Needs engine r70. An older engine ignores it and keeps the WebGL noise; the launch says so.": [
-    "src/lib/fields.ts"
   ],
   "Two reads of one canvas that disagree prove the pixels were changed. Keep this on; no site is known to time partial WebGL reads.": [
     "src/lib/fields.ts"

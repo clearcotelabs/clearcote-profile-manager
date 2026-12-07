@@ -481,14 +481,19 @@ export default function ProfileEditor({
   }
 
   function renderPlain(f: FieldDef) {
-    const disabled = !!(f.disabledBy && (profile as unknown as Record<string, unknown>)[f.disabledBy]);
+    const greyed = !!f.disabledWhen?.(profile as unknown as Record<string, unknown>);
+    const disabled = greyed || !!(f.disabledBy && (profile as unknown as Record<string, unknown>)[f.disabledBy]);
+    const hint = greyed && f.disabledHint ? f.disabledHint : f.hint;
     const cls = input + (f.mono ? " font-mono" : "") + (disabled ? " opacity-40" : "");
 
     if (f.type === "check") {
       const raw = (profile as unknown as Record<string, unknown>)[f.key];
       const on = f.defaultOn ? raw !== false : f.onValue === "hlsl" ? raw === "hlsl" : !!raw;
       return (
-        <label className="flex items-start gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm text-fog/80">
+        <label
+          className={"flex items-start gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm text-fog/80" + (greyed ? " opacity-50" : "")}
+          data-greyed={greyed ? "1" : undefined}
+        >
           <input
             type="checkbox"
             className="mt-0.5 accent-[#38e0d6]"
@@ -505,7 +510,7 @@ export default function ProfileEditor({
             <span className="font-medium text-fog">{t(f.label)}</span>
             {f.desc ? <> — {t(f.desc)}</> : null}
             {f.why ? why(f) : null}
-            {f.hint ? <span className="mt-1 block text-[11px] text-fog/40">{t(f.hint)}</span> : null}
+            {hint ? <span className={"mt-1 block text-[11px] " + (greyed ? "text-fog/70" : "text-fog/40")}>{t(hint)}</span> : null}
           </span>
         </label>
       );

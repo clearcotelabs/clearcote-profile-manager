@@ -77,6 +77,10 @@ export const CATEGORIES: Category[] = [
   },
 ];
 
+/** The "Noise" switch is off (its key absent means on): the tick boxes under it then change nothing. */
+const noiseOff = (p: Record<string, unknown>) => p.fingerprintNoise === false;
+const NOISE_OFF_HINT = tx("Noise is off above, so this box changes nothing.");
+
 export type FieldType = "text" | "textarea" | "number" | "password" | "select" | "check" | "custom";
 
 export interface FieldDef {
@@ -124,6 +128,11 @@ export interface FieldDef {
   /** Disable this field while the named boolean key is truthy — the app already does this for the
    *  GPU strings under "use real GPU" and the portable toggle under an explicit key. */
   disabledBy?: string;
+  /** Disable this field while the predicate passes, for a dependency `disabledBy` cannot say: the two
+   *  noise tick boxes while the "Noise" switch (absent means on) is off. The stored value is kept. */
+  disabledWhen?: (p: Record<string, unknown>) => boolean;
+  /** Shown in place of `hint` while `disabledWhen` passes: why the control is greyed out. */
+  disabledHint?: string;
   /** Only render when this predicate passes. Keeps the canvas-bridge sub-options hidden until a
    *  bridge URL exists, exactly as before. */
   showWhen?: (p: Record<string, unknown>) => boolean;
@@ -560,8 +569,12 @@ export const FIELDS: FieldDef[] = [
     keywords: "--disable-gpu-fingerprint webgl real",
     why: tx("The name a page reads then belongs to the card that draws the pixels and sets the speed. Every profile on this computer then shows the same card."),
   },
+  // Folded away: the mix of this computer's card name with the profile's limits is only for a host
+  // that has no graphics card. The normal choice is the one tick box above.
   {
-    group: tx("Graphics card"),
+    group: tx("Advanced graphics card"),
+    groupNote: tx("For a computer without a graphics card. Leave it as it is otherwise."),
+    groupCollapsed: true,
     key: "gpuStringSpoof",
     cat: "rendering",
     label: tx("Spoof GPU strings"),
@@ -585,7 +598,7 @@ export const FIELDS: FieldDef[] = [
     label: tx("Noise"),
     type: "check",
     defaultOn: true,
-    desc: tx("The switch for all noise. On by default. Off turns canvas 2D and WebGL noise off together, and the two tick boxes below then change nothing."),
+    desc: tx("The switch for all noise. On by default. Off turns canvas 2D and WebGL noise off together, and the two tick boxes below are then greyed out."),
     keywords: "--disable-fingerprint-noise farble farbling canvas webgl",
     why: tx("With noise, two profiles on one computer give different canvas and WebGL results. Without it, a page reads this computer's real results, the same for every profile on it. The graphics card name, the screen and the rest of the persona stay on either way."),
   },
@@ -599,7 +612,9 @@ export const FIELDS: FieldDef[] = [
     onValue: true,
     offValue: false,
     desc: tx("Noise on what a page reads back from a 2D canvas. On by default."),
-    hint: tx("Turning this off leaves WebGL noised. Needs 150 r12 or newer."),
+    hint: tx("Only canvas 2D. WebGL noise has its own box below. Needs 150 r12 or newer."),
+    disabledWhen: noiseOff,
+    disabledHint: NOISE_OFF_HINT,
     keywords: "--disable-canvas-noise getImageData toDataURL farble 2d",
     why:
       tx("Some sites hash a 2D canvas and treat a result they have never seen as tampering. Off, a page reads this computer's real canvas result, which is the same for every profile on this computer."),
@@ -615,7 +630,9 @@ export const FIELDS: FieldDef[] = [
     onValue: true,
     offValue: false,
     desc: tx("Noise on what a page reads back from WebGL. On by default."),
-    hint: tx("Turning this off leaves canvas 2D noised. Needs engine r70. An older engine ignores it and keeps the WebGL noise; the launch says so."),
+    hint: tx("Only WebGL. Canvas 2D noise has its own box above. Needs engine r70. An older engine ignores it and keeps the WebGL noise; the launch says so."),
+    disabledWhen: noiseOff,
+    disabledHint: NOISE_OFF_HINT,
     keywords: "--disable-webgl-noise readPixels toDataURL farble webgl real gpu r70",
     why:
       tx("A page that uploads its own picture and reads it back through WebGL can see the noise. Off, it reads back exactly what this computer's graphics card rendered, as Chrome does on the same card, while canvas 2D keeps its noise."),
