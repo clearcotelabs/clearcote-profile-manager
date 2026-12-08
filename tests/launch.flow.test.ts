@@ -356,6 +356,84 @@ describe("launch() — noise switches the engine may not have", () => {
   });
 });
 
+describe("launch() — WebRTC without a proxy (--webrtc-direct-stun)", () => {
+  // The address lookup is stubbed (electron/directstun.ts ownIp); the engine is a file holding its switch names.
+  const bin = path.join(ROOT, "fake-chrome.exe");
+  const engine = (...names: string[]) => fs.writeFileSync(bin, Buffer.from(`engine\0${names.join("\0")}\0end-direct-stun`, "latin1"));
+  const OWN = "203.0.113.7";
+  const lookup = vi.fn();
+  let directstun: typeof import("../electron/directstun");
+  let realLookup: (typeof import("../electron/directstun"))["ownIp"]["lookup"];
+  beforeAll(async () => {
+    directstun = await import("../electron/directstun");
+    realLookup = directstun.ownIp.lookup;
+  });
+  beforeEach(() => {
+    directstun.resetOwnIpCache();
+    lookup.mockReset();
+    lookup.mockResolvedValue({ ok: true, ip: OWN });
+    directstun.ownIp.lookup = lookup;
+    leaseMock.mockResolvedValue(lease("pro"));
+  });
+  afterEach(() => {
+    directstun.ownIp.lookup = realLookup;
+    fs.rmSync(bin, { force: true });
+  });
+  const webrtc = (args: string[]) => args.filter((a) => a.startsWith("--webrtc-"));
+
+  it("no proxy, engine r54 or later: this computer's address and real STUN, nothing saved on the profile", async () => {
+    engine("fingerprint-noise-per-profile", "webrtc-direct-stun");
+    const r = await launcher.launch(profile("rtc-direct", { widevine: false, brand: "Edge" }));
+    expect(r.ok).toBe(true);
+    expect(webrtc(spawnMock.mock.calls[0][1] as string[])).toEqual([`--webrtc-ip=${OWN}`, "--webrtc-direct-stun"]);
+    expect(r.warnings).toBeUndefined();
+    expect(lookup).toHaveBeenCalledTimes(1);
+    expect(profiles.getProfile("rtc-direct")?.webrtcIp).toBeUndefined();
+  });
+
+  it("a proxy on the profile: the command line is as before, and nothing is looked up", async () => {
+    engine("fingerprint-noise-per-profile", "webrtc-direct-stun");
+    const r = await launcher.launch(profile("rtc-proxy", { proxy: "http://127.0.0.1:9", geoip: false, widevine: false, brand: "Edge" }));
+    expect(r.ok).toBe(true);
+    const args = spawnMock.mock.calls[0][1] as string[];
+    expect(webrtc(args)).toEqual(["--webrtc-ip-handling-policy=disable_non_proxied_udp"]);
+    expect(args.some((a) => a.startsWith("--proxy-server="))).toBe(true);
+    expect(lookup).not.toHaveBeenCalled();
+  });
+
+  it("a WebRTC IP typed on the profile: kept, without real STUN", async () => {
+    engine("fingerprint-noise-per-profile", "webrtc-direct-stun");
+    await launcher.launch(profile("rtc-typed", { webrtcIp: "198.51.100.9", widevine: false, brand: "Edge" }));
+    expect(webrtc(spawnMock.mock.calls[0][1] as string[])).toEqual(["--webrtc-ip=198.51.100.9"]);
+    expect(lookup).not.toHaveBeenCalled();
+  });
+
+  it("the lookup fails: launched as before, with a warning", async () => {
+    engine("fingerprint-noise-per-profile", "webrtc-direct-stun");
+    lookup.mockResolvedValue({ ok: false, error: "timed out connecting to api.ipify.org:443" });
+    const r = await launcher.launch(profile("rtc-fail", { widevine: false, brand: "Edge" }));
+    expect(r.ok).toBe(true);
+    expect(webrtc(spawnMock.mock.calls[0][1] as string[])).toEqual([]);
+    expect(r.warnings).toEqual([directstun.ownAddressWarning("timed out connecting to api.ipify.org:443")]);
+  });
+
+  it("an engine before r54: launched as before, no lookup, no warning", async () => {
+    engine("fingerprint-noise-per-profile");
+    const r = await launcher.launch(profile("rtc-old", { widevine: false, brand: "Edge" }));
+    expect(r.ok).toBe(true);
+    expect(webrtc(spawnMock.mock.calls[0][1] as string[])).toEqual([]);
+    expect(r.warnings).toBeUndefined();
+    expect(lookup).not.toHaveBeenCalled();
+  });
+
+  it("a proxy in the extra flags: launched as before", async () => {
+    engine("fingerprint-noise-per-profile", "webrtc-direct-stun");
+    await launcher.launch(profile("rtc-extra", { extraArgs: ["--proxy-server=http://127.0.0.1:9"], widevine: false, brand: "Edge" }));
+    expect(webrtc(spawnMock.mock.calls[0][1] as string[])).toEqual([]);
+    expect(lookup).not.toHaveBeenCalled();
+  });
+});
+
 describe("launch() — Widevine Auto / On / Off", () => {
   // Auto holds the CDM back on a Windows/macOS host when the engine lacks CDM host verification (before r63:
   // the licence request carries a clear client id). The launcher reads the binary for VerifyCdmHost_0.

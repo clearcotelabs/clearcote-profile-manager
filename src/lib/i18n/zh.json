@@ -1746,5 +1746,6 @@
   "Which graphics card a page sees, and the noise on what it reads back from canvas and WebGL.": "页面看到哪块显卡，以及对它从 Canvas 和 WebGL 回读的内容所加的噪声。",
   "With noise, two profiles on one computer give different canvas and WebGL results. Without it, a page reads this computer's real results, the same for every profile on it. The graphics card name, the screen and the rest of the persona stay on either way.": "有噪声时，同一台电脑上的两个配置文件会给出不同的 Canvas 和 WebGL 结果。没有噪声时，页面读到的是这台电脑的真实结果，其上的每个配置文件都相同。显卡名称、屏幕和身份画像的其余部分在两种情况下都保持生效。",
   "Without a click a page can only read yes or no. Left on the default, the persona decides: profiles with built-in graphics say yes, and about half of the others do. No effect on a Linux profile, where Chrome has no Web Bluetooth.": "不经点击，页面只能读到是或否。保持默认时由身份画像决定：使用集成显卡的配置文件回答是，其余约有一半回答是。对 Linux 配置文件无效，因为那里的 Chrome 没有 Web Bluetooth。",
-  "“Use real GPU” is on above, so this box changes nothing.": "上方的“使用真实 GPU”已开启，因此此复选框不起作用。"
+  "“Use real GPU” is on above, so this box changes nothing.": "上方的“使用真实 GPU”已开启，因此此复选框不起作用。",
+  "Without a proxy leave it empty: each launch looks up this computer's own public address and WebRTC connects as in Chrome (engine r54 or newer).": "不使用代理时请留空：每次启动都会查询本机的公网地址，WebRTC 会像在 Chrome 中一样连接（引擎 r54 或更新版本）。"
 }

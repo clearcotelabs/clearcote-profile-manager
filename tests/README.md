@@ -201,6 +201,27 @@ Measured 2026-11-19 on Windows, seed 4242: r61 off 1493462469 / -2056195475, on 
 sites; r59 with the setting on 1493462469 / -2056195475, no switch, one warning. The same numbers the
 SDK (0.70.0, `noisePerProfile`) gives for that seed on the same machine.
 
+## WebRTC without a proxy (`directstun.test.ts`, `launch.flow.test.ts`, `webrtcdirect.live.e2e.test.ts`)
+
+A profile without a proxy launches with this computer's own public address in `--webrtc-ip` and
+`--webrtc-direct-stun` (engine r54+), as the SDK does for a launch without a proxy
+(`electron/directstun.ts`). `directstun.test.ts` pins the rules with the lookup stubbed: which
+profiles it applies to (no proxy, no typed WebRTC IP, no proxy or WebRTC flag among the extra flags,
+`CLEARCOTE_GEOIP` not off), no lookup on an engine without the switch, a failed lookup leaving the
+launch as it was plus a warning, the 10-minute reuse of one lookup and its end when the network
+changes, and the switch only next to exactly the looked-up address. `launch.flow.test.ts` pins the
+same four cases on the command line `launch()` really spawns.
+`webrtcdirect.live.e2e.test.ts` launches through the app's own launcher, headless, and gathers ICE
+candidates in a page with a public STUN server: with the change a host and a server-reflexive
+candidate, the server-reflexive address equal to the one the page's HTTP request came from; with the
+lookup off (`CLEARCOTE_GEOIP=0`, the launch as it was) none. Given an engine before r54 as well, it
+checks that nothing is sent there. It writes "matches" / "differs", never an address.
+Run: `CLEARCOTE_E2E=1 CLEARCOTE_BINARY=<r54+ chrome.exe> CLEARCOTE_BINARY_OLD=<older chrome.exe> npx vitest run tests/webrtcdirect.live.e2e.test.ts`
+(the key from `CLEARCOTE_LICENSE_KEY` or `~/.clearcote/license.key`; a connection without a system-wide proxy).
+
+Measured 2026-12-08 on Windows, seed 4242: engine 158 r71 with the change 1 host + 1 server-reflexive,
+address matches; the same engine with the lookup off 0 candidates; 156 r53 no switch, 0 candidates.
+
 ## Historical: the 149-era table
 
 `gpuVendor` / `gpuRenderer` and `location` apply as of **clearcote-browser v0.1.0-pre.10**

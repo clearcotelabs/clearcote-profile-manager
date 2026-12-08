@@ -419,3 +419,25 @@ export async function geoCheck(profile: Profile, timeoutMs = 20000): Promise<Geo
 export function prefetchGeoDb(): void {
   void ensureMmdb((m) => console.log(`[clearcote] ${m}`));
 }
+
+/**
+ * This computer's own public address: the IP echoes asked directly, no proxy and no database (the address is
+ * all a proxy-less launch needs for WebRTC, see ./directstun). Same echoes, order and per-echo limit as
+ * geoCheck; the whole lookup is bounded by `timeoutMs` (10 s, the SDK's default-lookup budget). Never rejects.
+ */
+export async function ownPublicIp(timeoutMs = 10000): Promise<{ ok: boolean; ip?: string; error?: string }> {
+  const deadline = Date.now() + timeoutMs;
+  let error = "";
+  for (const url of echoUrls()) {
+    const left = deadline - Date.now();
+    if (left <= 0) break;
+    try {
+      const got = ipFromEcho(await fetchText(url, null, Math.min(left, 8000)));
+      if (ipBits(got)) return { ok: true, ip: got };
+      error ||= `${new URL(url).hostname} did not answer with an IP address`;
+    } catch (e) {
+      error ||= (e as Error)?.message || String(e);
+    }
+  }
+  return { ok: false, error: error || `timed out after ${Math.round(timeoutMs / 1000)} s` };
+}

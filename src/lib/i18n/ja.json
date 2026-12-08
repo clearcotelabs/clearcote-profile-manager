@@ -1746,5 +1746,6 @@
   "Which graphics card a page sees, and the noise on what it reads back from canvas and WebGL.": "ページから見えるグラフィックカードと、Canvas と WebGL から読み出す内容へのノイズ。",
   "With noise, two profiles on one computer give different canvas and WebGL results. Without it, a page reads this computer's real results, the same for every profile on it. The graphics card name, the screen and the rest of the persona stay on either way.": "ノイズがあると、1 台のコンピューター上の 2 つのプロファイルは異なる Canvas と WebGL の結果を返します。ノイズがないと、ページはこのコンピューターの実際の結果を読み、その上のすべてのプロファイルで同じになります。グラフィックカード名、画面、その他のペルソナはどちらの場合も有効なままです。",
   "Without a click a page can only read yes or no. Left on the default, the persona decides: profiles with built-in graphics say yes, and about half of the others do. No effect on a Linux profile, where Chrome has no Web Bluetooth.": "クリックなしでは、ページは「はい」か「いいえ」しか読めません。既定のままではペルソナが決めます。内蔵グラフィックスのプロファイルは「はい」、それ以外は約半数が「はい」です。Chrome に Web Bluetooth がない Linux プロファイルでは効果がありません。",
-  "“Use real GPU” is on above, so this box changes nothing.": "上で「実機 GPU を使用」がオンのため、このチェックボックスは何も変えません。"
+  "“Use real GPU” is on above, so this box changes nothing.": "上で「実機 GPU を使用」がオンのため、このチェックボックスは何も変えません。",
+  "Without a proxy leave it empty: each launch looks up this computer's own public address and WebRTC connects as in Chrome (engine r54 or newer).": "プロキシなしの場合は空欄のままにしてください。起動のたびにこのコンピューター自身のパブリックアドレスを調べ、WebRTC は Chrome と同じように接続します（エンジン r54 以降）。"
 }

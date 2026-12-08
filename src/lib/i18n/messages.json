@@ -4701,6 +4701,9 @@
   "Without a key": [
     "src/components/SettingsModal.tsx"
   ],
+  "Without a proxy leave it empty: each launch looks up this computer's own public address and WebRTC connects as in Chrome (engine r54 or newer).": [
+    "src/lib/fields.ts"
+  ],
   "Without this, and without a geolocation set, the Geolocation API reports the host's real position — the proxy alone does not move it.": [
     "src/lib/fields.ts"
   ],

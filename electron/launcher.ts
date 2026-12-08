@@ -24,6 +24,7 @@ import { clearPending, injectCookies, readPending } from "./cookiejar";
 import { withShaderDialect, shaderDialectWarning } from "./shaderdialect";
 import { seedWidevine, unseedWidevine, widevineArgs, claimsChromeBrand, widevineDecision, CDM_HOST_VERIFY_SYMBOL, WIDEVINE_HELD_BACK_NOTE } from "./widevine";
 import { applyRealComputer } from "./realcomputer";
+import { applyDirectStun, directStunArgs, DIRECT_STUN_SWITCH } from "./directstun";
 import { extensionsForLaunch, withExtensionArgs } from "./extensions";
 import { seedAutofillPrefs } from "./autofillpref";
 import { seedSearchSuggestPref } from "./suggestpref";
@@ -580,6 +581,13 @@ async function launchOnce(
   if (udpRelay.warning) warnings.push(udpRelay.warning);
   p = udpRelay.profile;
 
+  // No proxy on the profile: this computer's own public address as the WebRTC IP, sent by real STUN on an engine
+  // with --webrtc-direct-stun (r54+), as the SDK does for a launch without a proxy (electron/directstun.ts). For
+  // this launch only; the saved profile is not changed. A failed lookup launches as before, and says so.
+  const direct = await applyDirectStun(p, () => engineSupportsSwitch(bin, DIRECT_STUN_SWITCH));
+  if (direct.warning) warnings.push(direct.warning);
+  p = direct.profile;
+
   // Acquire the concurrency lease BEFORE launching (so an over-limit / revoked license fails
   // fast and never spawns a browser the gate would just refuse) — but ONLY for a gated launch:
   // a resolved PRO build, or an explicit user-supplied binary paired with a license key.
@@ -667,6 +675,8 @@ async function launchOnce(
     // PRO r54+: with Relay UDP on a socks5 proxy, HTTP/3 goes through the relay too, so QUIC stays on.
     const quicRelay = !!proxy && !!p.socks5Udp && proxy.scheme.startsWith("socks5") && engineSupportsSwitch(bin, QUIC_RELAY_SWITCH);
     args.push(...proxyEgressArgs(!!proxy, p.extraArgs, quicRelay));
+    // Real STUN without a proxy: only next to the address looked up above, and never next to a proxy switch.
+    args.push(...directStunArgs(args, direct.ownIp));
     // One --enable-features and one --disable-features: Chromium keeps only the last of each.
     let argv = mergeFeatureFlags(args);
     // r57 noise style: dropped on an older engine, which already behaves the way they would ask for.

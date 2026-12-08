@@ -536,6 +536,7 @@ export const FIELDS: FieldDef[] = [
     label: "WebRTC IP",
     type: "text",
     placeholder: tx("proxy egress IP"),
+    hint: tx("Without a proxy leave it empty: each launch looks up this computer's own public address and WebRTC connects as in Chrome (engine r54 or newer)."),
     keywords: "--webrtc-ip srflx stun leak",
     why: tx("What WebRTC reports as the public address. Behind a proxy leave it empty: no UDP leaves from the proxy's exit unless Relay UDP carries it, so an address there is one that sites running their own STUN servers can prove fake, and with it empty WebRTC gathers no candidates, as Chrome does behind a proxy. With Relay UDP on, “Resolve from proxy” fills it with the exit, and every launch looks that exit up again while the field still holds it."),
   },
