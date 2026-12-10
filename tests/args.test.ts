@@ -82,7 +82,8 @@ describe("profileToArgs — every setting maps to its switch", () => {
     expect(startsWith({ noisePerProfile: false }, "--fingerprint-noise-per-profile")).toBe(false);
   });
   it("personaSchema → --fingerprint-schema; unset emits nothing; Extra flags win; a bad value emits nothing", () => {
-    expect(has({ personaSchema: 8 }, "--fingerprint-schema=8")).toBe(true);
+    expect(has({ personaSchema: 9 }, "--fingerprint-schema=9")).toBe(true);
+    expect(has({ personaSchema: 8 }, "--fingerprint-schema=8")).toBe(true); // a profile made by 0.42.9 to 0.48.x keeps 8
     expect(has({ personaSchema: 7 }, "--fingerprint-schema=7")).toBe(true);
     expect(startsWith({}, "--fingerprint-schema")).toBe(false);
     // the user's own value is the only one (the preview lists Extra flags too)

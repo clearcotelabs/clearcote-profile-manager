@@ -254,16 +254,17 @@ describe("the Cloud section", () => {
   });
 });
 
-describe("Persona schema 8 for new profiles, left alone on saved ones", () => {
-  // 2026-11-23: the persona service's schema 8 (gen-156-s8b) is the machine model re-weighted on real Windows traffic.
-  // A saved profile without the key gets the service default (7), so its screen, memory and touch never change.
-  it("a new profile (editor, bulk create) has 8; a saved profile without the key adds no switch", async () => {
+describe("Persona schema 9 for new profiles, left alone on saved ones", () => {
+  // 2026-12-10: the persona service's schema 9 (gen-156-s9b) is the machine model re-weighted on real Windows, macOS
+  // and Linux traffic. A saved profile keeps its schema (8 from 0.42.9 to 0.48.x; missing = the service default, 7),
+  // so its screen, memory and touch never change.
+  it("a new profile (editor, bulk create) has 9; a saved profile keeps its schema", async () => {
     const { newProfile } = await import("../src/lib/newProfile");
     const fresh = newProfile("seed", "2026-11-23T00:00:00Z") as unknown as Record<string, unknown>;
-    expect(fresh.personaSchema).toBe(8);
+    expect(fresh.personaSchema).toBe(9);
     const { profilesFromProxyList } = await import("../src/lib/bulkCreate");
     const bulk = profilesFromProxyList("h1.example:1", { namePattern: "P {n}", geoip: true }).profiles;
-    expect(bulk.map((p) => p.personaSchema)).toEqual([8]);
+    expect(bulk.map((p) => p.personaSchema)).toEqual([9]);
   });
 });
 

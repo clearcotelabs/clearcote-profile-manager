@@ -93,9 +93,10 @@ export interface Profile {
   webglReadMargin?: boolean;
   /** r60: true = --fingerprint-noise-per-profile (one canvas/WebGL noise seed per profile, not per site). */
   noisePerProfile?: boolean;
-  /** Persona schema (--fingerprint-schema, as the SDK's personaSchema): 8 for a profile made by 0.42.9+ (the machine
-   * model re-weighted on real Windows traffic, persona service gen-156-s8b+); missing = the service default (7), so a
-   * saved profile's screen, memory and touch never change. A --fingerprint-schema in Extra flags wins. */
+  /** Persona schema (--fingerprint-schema, as the SDK's personaSchema): 9 for a profile made after 0.48.x (the machine
+   * model re-weighted on real Windows, macOS and Linux traffic, persona service gen-156-s9b+); 8 for one made by 0.42.9
+   * to 0.48.x (Windows re-weight, gen-156-s8b+); missing = the service default (7). A saved profile keeps what it has,
+   * so its screen, memory and touch never change. A --fingerprint-schema in Extra flags wins. */
   personaSchema?: number;
   /** --fingerprint-storage-quota in MB (navigator.storage.estimate().quota). */
   storageQuota?: number;

@@ -72,7 +72,7 @@ describe("a new profile's persona", () => {
       geoip: true,
       widevine: "auto",
       noisePerProfile: true,
-      personaSchema: 8,
+      personaSchema: 9,
       createdAt: "t",
       updatedAt: "t",
     });
