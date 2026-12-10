@@ -304,7 +304,7 @@ export const SOCKS5_AUTH_MIN_MAJOR = 151;
 
 /** A warning when this profile's proxy needs --socks5-credentials but the resolved build predates
  *  it, or null when the pairing is fine. `major` is the resolved browser major (undefined for an
- *  explicit user-supplied binary, whose version we cannot know — no warning then). */
+ *  explicit binary whose files name no version — no warning then). */
 export function socks5AuthSupportWarning(p: ParsedProxy | null, major?: number): string | null {
   if (!p || !isAuthenticatedSocks(p) || major === undefined) return null;
   if (major >= SOCKS5_AUTH_MIN_MAJOR) return null;

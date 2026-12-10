@@ -347,9 +347,12 @@ export function resolveTlsProfile(p: Profile): string | null {
  * `--fingerprint-platform`) and the donor languages inside a captured profile. Both are cosmetic
  * here; the launcher supplies the real values.
  */
-export function profileToArgs(p: Profile): string[] {
+export function profileToArgs(p: Profile, opts: { engineMajor?: number } = {}): string[] {
   const args = fingerprintArgs(p as FpInput, {
     redactSecrets: true,
+    // The engine major the editor resolved (src/lib/engineBuild.ts engineMajor), for the switches that follow a
+    // Chrome version. Unknown leaves them out, as the launch does.
+    engineMajor: opts.engineMajor,
     // Without a proxy the launcher sends this computer's timezone; the preview runs on the same computer.
     hostTimezone: p.proxy?.trim() ? undefined : hostTimezone(),
     encodeProfile: (ref) => `<gzip+base64 of ${p.fingerprintProfileMeta?.label || ref}>`,

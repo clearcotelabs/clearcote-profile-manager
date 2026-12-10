@@ -322,8 +322,9 @@ export interface FpArgsOptions {
   /** Host OS, used to default `--fingerprint-platform` so the persona is coherent with the binary
    *  actually running. The launcher passes the real one; callers that cannot know it get "windows". */
   hostPlatform?: "windows" | "linux" | "macos";
-  /** The engine's Chromium major, when the caller knows it (the launcher does; the preview does not). Switches that
-   *  follow a Chrome version, such as {@link chromeSeedEnableArgs}, are sent only when it is known. */
+  /** The engine's Chromium major, when the caller knows it: the launcher from the catalog or the binary's own files,
+   *  the preview from the editor's version sources (src/lib/engineBuild.ts engineMajor). Switches that follow a
+   *  Chrome version, such as {@link chromeSeedEnableArgs}, are sent only when it is known. */
   engineMajor?: number;
   /** Turn `fingerprintProfile` (a filename or path) into the `--fingerprint-profile` VALUE.
    *  Return null to omit the switch. The launcher reads + gzip+base64-encodes the file; the

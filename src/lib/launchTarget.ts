@@ -20,6 +20,7 @@ export interface LaunchTarget {
   plan?: string;
   /** The build a profile on "Latest" resolves to, for this licence. */
   version?: string;
+  /** Its major; for "custom", the explicit binary's own, when the files beside it name one. */
   major?: number;
   /** Already in the download cache (so the next launch is instant). */
   downloaded?: boolean;

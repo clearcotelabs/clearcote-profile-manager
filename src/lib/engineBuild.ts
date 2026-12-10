@@ -24,8 +24,9 @@ export interface EngineBuildSources {
   revisions?: readonly string[];
   /** listVersions(): the public catalog for this OS. */
   versions?: readonly { major: number; version: string; tier: "free" | "pro" }[];
-  /** launchTarget(): "custom" means an explicit binary runs whatever the profile asks for. */
-  target?: { mode: string; licensed?: boolean } | null;
+  /** launchTarget(): "custom" means an explicit binary runs whatever the profile asks for. Its major is what
+   *  "Latest" resolves to for this licence (managed), or the explicit binary's own (custom), when known. */
+  target?: { mode: string; licensed?: boolean; major?: number } | null;
 }
 
 interface ListedRevision {
@@ -65,4 +66,37 @@ export function engineBuild(browserVersion: string | undefined, src: EngineBuild
   if (rev) return { revision: rev.revision, tier: "pro" };
   const cat = src.versions?.find((v) => (isMajor ? String(v.major) === raw : v.version.toLowerCase() === raw));
   return cat ? { tier: cat.tier } : {};
+}
+
+/**
+ * The Chromium major a launch of this profile runs, as far as the editor can tell, so the argument preview shows the
+ * version-gated switches the launch sends (electron/fpargs.ts chromeSeedEnableArgs). Mirrors the launcher: an
+ * explicit binary wins with the major read from its files (electron/enginemajor.ts); otherwise the selection
+ * resolves like electron/catalog.ts resolveVersion. Undefined when the editor cannot know: an explicit binary whose
+ * files name no version, "Latest" while the catalog is unreachable (the launch may then fall back to a dev build),
+ * or a bare revision pin with no catalog. The preview then leaves those switches out, as the launch does when it
+ * cannot tell either.
+ */
+export function engineMajor(browserVersion: string | undefined, src: EngineBuildSources = {}): number | undefined {
+  const positive = (n: number | undefined) => (n && n > 0 ? n : undefined);
+  if (src.target?.mode === "custom") return positive(src.target.major);
+
+  const raw = (browserVersion ?? "").trim().toLowerCase();
+  const rev = /^(?:(.*)-)?r\d+$/.exec(raw);
+  const w = rev ? (rev[1] ?? "") : raw;
+
+  if (w === "" || w === "latest" || w === "auto") {
+    // A bare revision pin is the newest PRO build at that revision.
+    if (rev) {
+      const pro = (src.versions ?? []).filter((v) => v.tier === "pro").map((v) => v.major);
+      if (pro.length) return Math.max(...pro);
+      const listed = (src.revisions ?? []).map(parseRevisionSelector).find((r) => r !== null);
+      return listed?.major;
+    }
+    return src.target?.mode === "managed" ? positive(src.target.major) : undefined;
+  }
+
+  // A major ("159") or an exact version ("159.0.8154.59") names its own major.
+  const m = /^(\d+)(?:\.\d+)*$/.exec(w);
+  return m ? positive(Number(m[1])) : undefined;
 }

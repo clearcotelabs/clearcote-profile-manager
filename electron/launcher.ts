@@ -42,6 +42,7 @@ import {
   WAIT_TIMEOUT_MS,
 } from "./crlset";
 import { spawnBrowser } from "./winlaunch";
+import { engineMajorFromExe } from "./enginemajor";
 import { clearActivePort, debugPortArgs, endpointFor, waitForActivePort } from "./devtools";
 import { linuxFontEnv, linuxLocaleEnv } from "./linuxfonts";
 import { bundleExecutable } from "./macos";
@@ -55,15 +56,15 @@ import type { Profile, LaunchResult } from "./types";
  * a sibling dev-build (offline fallback, only when no specific version was pinned).
  * The tier tells the caller whether to take a PRO concurrency lease (FREE builds have no gate).
  */
-async function resolveBrowserBinary(
+export async function resolveBrowserBinary(
   p: Profile,
   s: Settings,
   onProgress?: (pct: number, seenMB: number, totalMB: number, version: string) => void,
 ): Promise<{ path: string; tier: "free" | "pro" | "explicit"; major?: number }> {
   const explicit = explicitBinary(s);
-  // An explicit binary's version is unknowable from the path, so `major` stays undefined and the
-  // version-gated warnings below stay quiet rather than guessing.
-  if (explicit) return { path: explicit, tier: "explicit" };
+  // An explicit binary's major is read from the files beside it (engineMajorFromExe). When they do not
+  // say, it stays undefined: the version-gated switches stay off and the warnings below stay quiet.
+  if (explicit) return { path: explicit, tier: "explicit", major: engineMajorFromExe(explicit) };
 
   try {
     return await ensureBuild(p.browserVersion, s, onProgress);
@@ -76,7 +77,7 @@ async function resolveBrowserBinary(
     const wantsSpecific = w !== "" && w !== "latest" && w !== "auto";
     if (!wantsSpecific) {
       const sibling = resolveBinary();
-      if (sibling) return { path: sibling, tier: "explicit" };
+      if (sibling) return { path: sibling, tier: "explicit", major: engineMajorFromExe(sibling) };
     }
     throw e;
   }

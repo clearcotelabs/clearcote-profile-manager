@@ -88,6 +88,16 @@ describe("launchTarget (main process)", () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
+  it("a custom binary names its major when the files beside it do, so the preview can show the same switches", async () => {
+    const dir = path.join(ROOT, "custom-159");
+    fs.mkdirSync(dir, { recursive: true });
+    const bin = path.join(dir, "chrome.exe");
+    fs.writeFileSync(bin, "");
+    fs.writeFileSync(path.join(dir, "159.0.8154.59.manifest"), "");
+    serveCatalog();
+    expect(await t.launchTarget({ binaryPath: bin })).toEqual({ mode: "custom", path: bin, major: 159 });
+  });
+
   it("a binary path that no longer exists is ignored (falls back to managed)", async () => {
     serveCatalog();
     const r = await t.launchTarget({ binaryPath: path.join(ROOT, "gone.exe") });

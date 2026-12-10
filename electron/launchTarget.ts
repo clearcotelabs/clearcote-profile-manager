@@ -9,6 +9,7 @@ import { fetchCatalog, resolveVersion, MAC_NEEDS_LICENSE, type Catalog } from ".
 import { resolveLicenseKey } from "./license";
 import { listCached } from "./cache";
 import { buildPlatformFor, bundleExecutable } from "./macos";
+import { engineMajorFromExe } from "./enginemajor";
 import type { Settings } from "./types";
 
 export interface LaunchTarget {
@@ -49,7 +50,13 @@ export async function launchTarget(
   opts: { timeoutMs?: number; platform?: NodeJS.Platform; arch?: string } = {},
 ): Promise<LaunchTarget> {
   const explicit = [s.binaryPath, process.env.CLEARCOTE_BINARY].find((c): c is string => !!c && fs.existsSync(c));
-  if (explicit) return { mode: "custom", path: bundleExecutable(explicit) };
+  if (explicit) {
+    // Its major when the files beside it name one, so the editor's argument preview shows the same
+    // version-gated switches the launch sends (electron/enginemajor.ts).
+    const exe = bundleExecutable(explicit);
+    const major = engineMajorFromExe(exe);
+    return { mode: "custom", path: exe, ...(major ? { major } : {}) };
+  }
 
   const licensed = !!resolveLicenseKey(s.licenseKey);
   const plan = licensed ? s.lastPlan : undefined;

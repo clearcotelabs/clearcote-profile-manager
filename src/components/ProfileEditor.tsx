@@ -38,7 +38,7 @@ import {
   type FieldDef,
 } from "@/lib/fields";
 import { coherenceIssues, coherenceSummary, shouldAutoEnableGeoip, type Issue } from "@/lib/coherence";
-import { engineBuild } from "@/lib/engineBuild";
+import { engineBuild, engineMajor } from "@/lib/engineBuild";
 import type { LaunchTarget } from "@/lib/launchTarget";
 import {
   PICKER_CUSTOM,
@@ -409,7 +409,10 @@ export default function ProfileEditor({
     }
   }
 
-  const args = profileToArgs({ ...profile, userDataDir: profile.userDataDir || `profiles/${profile.id || "<id>"}/userdata` });
+  const args = profileToArgs(
+    { ...profile, userDataDir: profile.userDataDir || `profiles/${profile.id || "<id>"}/userdata` },
+    { engineMajor: engineMajor(profile.browserVersion, { revisions, versions, target: launchTarget }) },
+  );
   const envLines = Object.entries(profileToEnv(profile))
     .map(([k, v]) => `${k}=${v} \\\n`)
     .join("");

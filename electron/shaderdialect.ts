@@ -53,7 +53,7 @@ export function withShaderDialect(
 }
 
 /** A warning when the dialect is requested but cannot take effect, or null when it is fine.
- *  `major` is the resolved browser major (undefined for an explicit binary — unknowable, so quiet).
+ *  `major` is the resolved browser major (undefined for an explicit binary whose files name no version, so quiet).
  *  `hostPlatform` is the OS actually running the binary. */
 export function shaderDialectWarning(
   dialect: string | undefined,
