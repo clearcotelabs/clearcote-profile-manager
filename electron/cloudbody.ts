@@ -53,6 +53,7 @@ export interface CloudInput {
   colorDepth?: number;
   devicePixelRatio?: number;
   maxTouchPoints?: number;
+  noPersonaTouch?: boolean;
   lightStealth?: boolean;
   timezone?: string;
   acceptLanguage?: string;
@@ -152,7 +153,11 @@ export function localOnlySettings(p: CloudInput): string[] {
   add(p.screenWidth || p.screenHeight || p.availWidth || p.availHeight, "Screen size");
   add(p.colorDepth != null, "Colour depth");
   add(p.devicePixelRatio != null, "Pixel ratio");
-  add(p.maxTouchPoints != null, "Touch points");
+  // A new Windows profile launches here with 0 touch points (noPersonaTouch, fpargs.ts). The hosted API has no touch
+  // field (clearcote-site lib/hosted/options.ts) and its persona keeps the touch it draws, so that does not carry over.
+  const noPersonaTouch = p.noPersonaTouch === true && !!String(p.fingerprint ?? "").trim() &&
+    String(p.platform ?? "windows").toLowerCase() === "windows";
+  add(p.maxTouchPoints != null || noPersonaTouch, "Touch points");
   add(p.bluetooth === "on" || p.bluetooth === "off", "Bluetooth");
   add(p.platformVersion, "Platform version");
   add(p.brandVersion, "Brand version");

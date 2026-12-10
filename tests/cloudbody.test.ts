@@ -327,6 +327,19 @@ describe("settings that stay on this PC", () => {
     expect(localOnlySettings(base({ geoip: true }))).toEqual([]);
   });
 
+  it("lists Touch points for a new Windows profile: 0 here, the hosted persona's own touch in the cloud", () => {
+    expect(localOnlySettings(base({ noPersonaTouch: true }))).toEqual(["Touch points"]);
+    expect(localOnlySettings(base({ noPersonaTouch: true, platform: "windows" }))).toEqual(["Touch points"]);
+    expect(localOnlySettings(base({ noPersonaTouch: true, maxTouchPoints: 0 }))).toEqual(["Touch points"]);
+    // A saved profile (no marker), a non-Windows claim, or no seed: nothing changes here, nothing to list.
+    expect(localOnlySettings(base({ noPersonaTouch: false }))).toEqual([]);
+    expect(localOnlySettings(base({ noPersonaTouch: true, platform: "macos" }))).toEqual([]);
+    expect(localOnlySettings(base({ noPersonaTouch: true, fingerprint: "" }))).toEqual([]);
+    // The hosted API has no touch field: the body never carries one.
+    expect(plan({ noPersonaTouch: true }).body).not.toHaveProperty("maxTouchPoints");
+    expect(plan({ noPersonaTouch: true }).localOnly).toContain("Touch points");
+  });
+
   it("does not count defaults: noise on, mDNS on, touch points unset", () => {
     expect(localOnlySettings(base({ fingerprintNoise: true, webrtcMdns: "on", gpuStringSpoof: true, canvasNoise: true, webglNoise: true, extraArgs: [] }))).toEqual([]);
   });
