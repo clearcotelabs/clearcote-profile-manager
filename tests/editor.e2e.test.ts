@@ -313,8 +313,17 @@ describe.skipIf(!READY)("editor UI — the category rail in a real browser", () 
     const canvas = page.locator('[data-field="canvasNoise"] input[type=checkbox]');
     const webgl = page.locator('[data-field="webglNoise"] input[type=checkbox]');
     expect(await canvas.isDisabled()).toBe(false);
-    expect(await textOf('[data-field="canvasNoise"]')).toContain("Only canvas 2D.");
+    expect(await textOf('[data-field="canvasNoise"]')).toContain("Turning it off turns WebGL noise off too");
     expect(await textOf('[data-field="webglNoise"]')).toContain("Only WebGL.");
+    // Canvas 2D noise off takes WebGL noise with it (one WebGL read path kept noise otherwise, SC 358); back on
+    // leaves WebGL as it is.
+    await canvas.uncheck();
+    await until(() => textOf("pre"), /--disable-canvas-noise[\s\S]*--disable-webgl-noise|--disable-webgl-noise[\s\S]*--disable-canvas-noise/, "both noise switches in the preview");
+    expect(await webgl.isChecked(), "WebGL noise followed").toBe(false);
+    await canvas.check();
+    await until(() => textOf("pre"), /^(?![\s\S]*--disable-canvas-noise)/, "the canvas switch gone");
+    expect(await webgl.isChecked(), "WebGL noise left off").toBe(false);
+    await webgl.check();
     await webgl.uncheck();
     await master.uncheck();
     await until(() => textOf("pre"), /--disable-fingerprint-noise/, "the master switch in the preview");
@@ -323,7 +332,7 @@ describe.skipIf(!READY)("editor UI — the category rail in a real browser", () 
     expect(await canvas.isChecked(), "value kept").toBe(true);
     expect(await webgl.isChecked(), "value kept").toBe(false);
     expect(await textOf('[data-field="canvasNoise"]')).toContain("Noise is off above, so this box changes nothing.");
-    expect(await textOf('[data-field="canvasNoise"]')).not.toContain("Only canvas 2D.");
+    expect(await textOf('[data-field="canvasNoise"]')).not.toContain("Turning it off turns WebGL noise off too");
     if (process.env.CLEARCOTE_UI_SHOT_NOISE_OFF) await page.screenshot({ path: process.env.CLEARCOTE_UI_SHOT_NOISE_OFF });
     await master.check();
     await until(() => textOf("pre"), /^(?![\s\S]*--disable-fingerprint-noise)/, "the master switch gone");
