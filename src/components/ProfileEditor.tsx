@@ -33,6 +33,7 @@ import {
   isFieldSet,
   searchFields,
   selectOptions,
+  withCheck,
   type CategoryId,
   type FieldDef,
 } from "@/lib/fields";
@@ -500,9 +501,13 @@ export default function ProfileEditor({
             checked={on}
             disabled={disabled}
             onChange={(e) =>
-              set(
-                f.key as keyof Profile,
-                (e.target.checked ? (f.onValue ?? true) : (f.offValue ?? undefined)) as never,
+              // withCheck: boxes that must follow this one (Canvas 2D noise off turns WebGL noise off too).
+              onChange(
+                withCheck(
+                  profile as unknown as Record<string, unknown>,
+                  f.key,
+                  e.target.checked ? (f.onValue ?? true) : (f.offValue ?? undefined),
+                ) as unknown as Profile,
               )
             }
           />

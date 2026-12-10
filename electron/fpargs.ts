@@ -164,6 +164,9 @@ const LOCALE_TZ: Record<string, string> = {
   "ko-KR": "Asia/Seoul", "zh-CN": "Asia/Shanghai", "zh-TW": "Asia/Taipei",
   "ru-RU": "Europe/Moscow", "tr-TR": "Europe/Istanbul", "ar-SA": "Asia/Riyadh",
   "hi-IN": "Asia/Kolkata", "id-ID": "Asia/Jakarta",
+  "cs-CZ": "Europe/Prague", "sk-SK": "Europe/Bratislava", "hu-HU": "Europe/Budapest", "ro-RO": "Europe/Bucharest",
+  "bg-BG": "Europe/Sofia", "el-GR": "Europe/Athens", "et-EE": "Europe/Tallinn", "lv-LV": "Europe/Riga",
+  "lt-LT": "Europe/Vilnius", "sl-SI": "Europe/Ljubljana",
 };
 
 /** A plausible IANA timezone for a primary Accept-Language tag, so the persona's timezone is
@@ -278,6 +281,7 @@ export interface FpInput {
   availHeight?: number;
   colorDepth?: number;
   devicePixelRatio?: number;
+  noPersonaTouch?: boolean;
   maxTouchPoints?: number;
   lightStealth?: boolean;
   timezone?: string;
@@ -318,6 +322,9 @@ export interface FpArgsOptions {
   /** Host OS, used to default `--fingerprint-platform` so the persona is coherent with the binary
    *  actually running. The launcher passes the real one; callers that cannot know it get "windows". */
   hostPlatform?: "windows" | "linux" | "macos";
+  /** The engine's Chromium major, when the caller knows it (the launcher does; the preview does not). Switches that
+   *  follow a Chrome version, such as {@link chromeSeedEnableArgs}, are sent only when it is known. */
+  engineMajor?: number;
   /** Turn `fingerprintProfile` (a filename or path) into the `--fingerprint-profile` VALUE.
    *  Return null to omit the switch. The launcher reads + gzip+base64-encodes the file; the
    *  renderer preview returns a short placeholder. Omitted entirely => no switch. */
@@ -342,10 +349,10 @@ export const WEB_BLUETOOTH_PLATFORMS = ["windows", "macos", "mac", "android", "c
  * do not add up — so the defaults here and a user's own extraArgs would silently cancel each other
  * (an extra `--disable-features=X` dropped WebBluetooth's or mDNS's switch). Collapse each into one
  * switch, de-duplicated, at the position of its first occurrence so a trailing start URL stays last.
- * Mirrors the SDK's mergeFeatureFlags.
+ * The same holds for --enable-blink-features / --disable-blink-features. Mirrors the SDK's mergeFeatureFlags.
  */
 export function mergeFeatureFlags(args: string[]): string[] {
-  const prefixes = ["--enable-features=", "--disable-features="];
+  const prefixes = ["--enable-features=", "--disable-features=", "--enable-blink-features=", "--disable-blink-features="];
   const names = new Map<string, string[]>(); // prefix -> feature names, first occurrence order
   const out: string[] = [];
   for (const a of args) {
@@ -461,6 +468,34 @@ export function chromeSeedArgs(extraArgs: string[] = []): string[] {
   return off.length ? [`--disable-features=${off.join(",")}`] : [];
 }
 
+/**
+ * Web features Google's servers switch ON in Chrome after its first session, which a build that never fetches a
+ * seed keeps off. Measured 2026-12-10 (SC 358) on genuine Chrome 159.0.8154.59 on Windows: a brand-new profile has
+ * 71 navigator properties and no navigator.globalPrivacyControl; after the seed and a restart, 7 of 7 profiles had 72
+ * and globalPrivacyControl === false. r73 with this switch equalled that Chrome name for name (navigator 72, window
+ * 1242, Document 250, permissions-policy features 79), with no warning bar. On Chrome 158 only part of real Chrome had
+ * it, and macOS / Linux Chrome are not measured yet, so it goes out for 159+ and a Windows claim only.
+ * The SDK's CHROME_SEED_ENABLED_BLINK_FEATURES.
+ */
+export const CHROME_SEED_ENABLED_BLINK_FEATURES = ["GlobalPrivacyControl"] as const;
+export const CHROME_SEED_ENABLED_MIN_MAJOR = 159;
+export const CHROME_SEED_ENABLED_PLATFORMS = ["windows"];
+
+/** `--enable-blink-features` for {@link CHROME_SEED_ENABLED_BLINK_FEATURES}: only with a known engine of 159 or newer
+ *  and a claimed platform measured for it. A feature the profile's extra flags already name, in
+ *  `--enable-blink-features` or `--disable-blink-features`, is left to them. */
+export function chromeSeedEnableArgs(engineMajor: number | undefined, platform: string, extraArgs: string[] = []): string[] {
+  if (!engineMajor || engineMajor < CHROME_SEED_ENABLED_MIN_MAJOR) return [];
+  if (!CHROME_SEED_ENABLED_PLATFORMS.includes(platform.toLowerCase())) return [];
+  const named = new Set<string>();
+  for (const a of extraArgs) {
+    const m = /^--(?:enable|disable)-blink-features=(.*)$/.exec(a);
+    if (m) for (const f of m[1].split(",")) named.add(f.trim());
+  }
+  const on = CHROME_SEED_ENABLED_BLINK_FEATURES.filter((f) => !named.has(f));
+  return on.length ? [`--enable-blink-features=${on.join(",")}`] : [];
+}
+
 export const NO_DEFAULT_BROWSER_CHECK_SWITCH = "--no-default-browser-check";
 
 /**
@@ -563,7 +598,14 @@ export function fingerprintArgs(input: FpInput, opts: FpArgsOptions = {}): strin
   set("fingerprint-avail-height", p.availHeight);
   set("fingerprint-color-depth", p.colorDepth);
   set("fingerprint-device-pixel-ratio", p.devicePixelRatio);
-  set("fingerprint-max-touch-points", p.maxTouchPoints);
+  // A new Windows profile with nothing else set for touch gets 0 (see noPersonaTouch). "This computer" has already
+  // filled maxTouchPoints when it was asked for, and a value in Extra flags is the user's.
+  const touchUnset = p.maxTouchPoints === undefined || p.maxTouchPoints === null || (p.maxTouchPoints as unknown) === "";
+  const touchInExtra = (p.extraArgs ?? []).some((a) => a.startsWith("--fingerprint-max-touch-points="));
+  const noTouch = touchUnset && !touchInExtra && p.noPersonaTouch === true && !!p.fingerprint &&
+    String(p.fingerprint).trim().toLowerCase() !== "off" &&
+    String(p.platform ?? opts.hostPlatform ?? "windows").toLowerCase() === "windows";
+  set("fingerprint-max-touch-points", noTouch ? 0 : p.maxTouchPoints);
 
   set("fingerprint-location", p.location);
   set("fingerprint-storage-quota", p.storageQuota);
@@ -611,6 +653,8 @@ export function fingerprintArgs(input: FpInput, opts: FpArgsOptions = {}): strin
   if (bluetooth && (p.bluetooth === "on" || p.bluetooth === "off")) args.push(`--${BLUETOOTH_SWITCH}=${p.bluetooth}`);
   // What Google's servers switch off in every Chrome after its first session.
   args.push(...chromeSeedArgs(p.extraArgs));
+  // ... and what they switch on (Chrome 159+, Windows claim): navigator.globalPrivacyControl.
+  args.push(...chromeSeedEnableArgs(opts.engineMajor, claimed, p.extraArgs));
 
   if (p.disableGpuFingerprint) args.push("--disable-gpu-fingerprint");
   if (p.fingerprintNoise === false) args.push("--disable-fingerprint-noise");

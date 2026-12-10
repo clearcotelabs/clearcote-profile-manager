@@ -51,6 +51,13 @@ const LANG_BY_CC: Record<string, string> = {
   FI: "fi-FI,fi,en-US,en", HR: "hr-HR,hr,en-US,en", JP: "ja,en-US,en", KR: "ko-KR,ko,en-US,en",
   CN: "zh-CN,zh", TW: ZH_TW, HK: ZH_TW,
   TR: "tr-TR,tr,en-US,en", ID: "id-ID,id,en-US,en", TH: "th-TH,th", VN: "vi-VN,vi,fr-FR,fr,en-US,en",
+  // Ten EU countries that fell back to en-US,en. Each list is genuine Chrome 159's own for that interface language
+  // (fresh profile, --lang=<code>, Windows, 2026-12-10, SC 358); they follow no one pattern, so none is guessed.
+  // Still missing, on purpose: CY (Greek or English first: not decided), LU and MT (Chrome has no interface in
+  // Luxembourgish or Maltese), and the countries outside the EU listed in SC 358.
+  CZ: "cs-CZ,cs", SK: "sk-SK,sk,cs,en-US,en", HU: "hu-HU,hu,en-US,en", RO: "ro-RO,ro,en-US,en",
+  BG: "bg-BG,bg", GR: "el-GR,el", EE: "et-EE,et,en-US,en", LV: "lv-LV,lv,en-US,en",
+  LT: "lt,en-US,en,ru,pl", SI: "sl-SI,sl,en-GB,en",
 };
 
 /** Accept-Language for a country code, defaulting to en-US,en. Exported for the launch path. */

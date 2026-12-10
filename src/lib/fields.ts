@@ -419,7 +419,7 @@ export const FIELDS: FieldDef[] = [
     ],
     hint: tx("For one identity per real desktop. Every profile on this computer then shows the same values."),
     keywords: "real computer host screen monitor display touch language real device",
-    why: tx("Shows this computer's own screen (and, if chosen, its touch points and display language) instead of the persona's generated ones, read at launch. Graphics card, processor and memory stay the persona's. Values you type yourself still win, and with a proxy and GeoIP on the proxy's country decides the languages. In tests on a detection service, a profile's tampering score went down with the real monitor in 16 of 16 runs and with the real touch value in 25 of 27."),
+    why: tx("Shows this computer's own screen (and, if chosen, its touch points and display language) instead of the persona's generated ones, read at launch. Graphics card, processor and memory stay the persona's. Values you type yourself still win, and with a proxy and GeoIP on the proxy's country decides the languages. On a detection service the real monitor changed a profile's tampering score in both directions: down in 16 of 16 runs on 29 November, up on 2 of 6 profiles on 10 December, from clean to flagged. Try it on your own sites before you use it on many profiles."),
   },
   { stepAny: true, key: "devicePixelRatio", cat: "hardware", label: tx("Pixel ratio"), type: "number", placeholder: "1", keywords: "--fingerprint-device-pixel-ratio dpr scaling" },
   { stepAny: true, key: "maxTouchPoints", cat: "hardware", label: tx("Touch points"), type: "number", placeholder: "0", keywords: "--fingerprint-max-touch-points touchscreen", why: tx("0 is a real value — a mouse-only desktop — not an empty one.") },
@@ -616,7 +616,7 @@ export const FIELDS: FieldDef[] = [
     onValue: true,
     offValue: false,
     desc: tx("Noise on what a page reads back from a 2D canvas. On by default."),
-    hint: tx("Only canvas 2D. WebGL noise has its own box below. Needs 150 r12 or newer."),
+    hint: tx("Turning it off turns WebGL noise off too: with only this one off, one way of reading a WebGL picture keeps noise and the other has none, which a page can compare. Needs 150 r12 or newer."),
     disabledWhen: noiseOff,
     disabledHint: NOISE_OFF_HINT,
     keywords: "--disable-canvas-noise getImageData toDataURL farble 2d",
@@ -969,4 +969,16 @@ export function setOutsideEssentials(profile: Record<string, unknown>): number {
     (n, f) => n + (isFieldSet(profile, f) && !(start[f.key] !== undefined && profile[f.key] === start[f.key]) ? 1 : 0),
     0,
   );
+}
+
+/**
+ * The profile after a tick box changes, with the boxes that must follow it. Canvas 2D noise off turns WebGL noise off
+ * too: with only canvas 2D off, a WebGL picture read through a canvas export has no noise while the same picture
+ * read with readPixels keeps it, 36 to 40 bytes apart, and ShardX calls that "noise on one read path only" (3 of 3
+ * seeds, r73, SC 358). With both off the two reads are equal. WebGL noise can still be ticked back on by itself.
+ */
+export function withCheck<P extends Record<string, unknown>>(profile: P, key: string, value: unknown): P {
+  const next = { ...profile, [key]: value } as P;
+  if (key === "canvasNoise" && value === false && profile.webglNoise !== false) (next as Record<string, unknown>).webglNoise = false;
+  return next;
 }

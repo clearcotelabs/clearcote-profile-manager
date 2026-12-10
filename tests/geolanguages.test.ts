@@ -14,6 +14,9 @@ const CHROME: Record<string, string> = {
   fi: "fi-FI,fi,en-US,en", hr: "hr-HR,hr,en-US,en", ja: "ja,en-US,en", ko: "ko-KR,ko,en-US,en",
   "zh-CN": "zh-CN,zh", "zh-TW": "zh-TW,zh,en-US,en", tr: "tr-TR,tr,en-US,en", id: "id-ID,id,en-US,en",
   th: "th-TH,th", vi: "vi-VN,vi,fr-FR,fr,en-US,en",
+  // Chrome 159, same method (2026-12-10, SC 358).
+  cs: "cs-CZ,cs", sk: "sk-SK,sk,cs,en-US,en", hu: "hu-HU,hu,en-US,en", ro: "ro-RO,ro,en-US,en", bg: "bg-BG,bg",
+  el: "el-GR,el", et: "et-EE,et,en-US,en", lv: "lv-LV,lv,en-US,en", lt: "lt,en-US,en,ru,pl", sl: "sl-SI,sl,en-GB,en",
 };
 // The interface language Chrome runs in for each country in the table.
 const COUNTRY: Record<string, string> = {
@@ -21,6 +24,7 @@ const COUNTRY: Record<string, string> = {
   DE: "de", AT: "de", CH: "de", FR: "fr", BE: "nl", NL: "nl", ES: "es", MX: "es-419", AR: "es-419", IT: "it",
   PT: "pt-PT", BR: "pt-BR", RU: "ru", UA: "uk", PL: "pl", SE: "sv", NO: "nb", DK: "da", FI: "fi", HR: "hr",
   JP: "ja", KR: "ko", CN: "zh-CN", TW: "zh-TW", HK: "zh-TW", TR: "tr", ID: "id", TH: "th", VN: "vi",
+  CZ: "cs", SK: "sk", HU: "hu", RO: "ro", BG: "bg", GR: "el", EE: "et", LV: "lv", LT: "lt", SI: "sl",
 };
 
 describe("geoip Accept-Language per country", () => {
@@ -36,8 +40,16 @@ describe("geoip Accept-Language per country", () => {
     const all = Object.keys(COUNTRY).map((cc) => languageForCountry(cc));
     for (const list of all) {
       const tags = list.split(",");
-      expect(tags.at(-1) === "en" ? tags.at(-2) : "en-US", list).toBe("en-US"); // a bare "en" only after en-US
+      // a bare "en" only after en-US, or after en-GB where Chrome itself writes that (Slovenian)
+      expect(["en-US", "en-GB"], list).toContain(tags.at(-1) === "en" ? tags.at(-2) : "en-US");
     }
+  });
+
+  it("no longer gives English to the ten EU countries it lacked", () => {
+    expect(languageForCountry("CZ")).toBe("cs-CZ,cs");
+    expect(languageForCountry("GR")).toBe("el-GR,el");
+    expect(languageForCountry("LT")).toBe("lt,en-US,en,ru,pl");
+    for (const cc of ["CY", "LU", "MT"]) expect(languageForCountry(cc), cc).toBe("en-US,en"); // not decided yet
   });
 
   it("is case-insensitive and falls back to en-US,en", () => {
@@ -53,5 +65,7 @@ describe("geoip Accept-Language per country", () => {
       expect(defaultTimezone(list.split(",")[0]), cc).toBeTruthy();
     }
     expect(defaultTimezone("ja")).toBe("Asia/Tokyo");
+    expect(defaultTimezone("lt")).toBe("Europe/Vilnius"); // Lithuanian Chrome's first tag has no region
+    expect(defaultTimezone("cs-CZ")).toBe("Europe/Prague");
   });
 });

@@ -343,6 +343,17 @@ export function coherenceIssues(
       fix: t("Turn Noise back on if you only wanted the 2D canvas without noise."),
     });
   }
+  // Canvas 2D noise off with WebGL noise on: one WebGL read path keeps noise and the other has none (3 of 3, r73,
+  // SC 358). The editor turns both off together now; this catches a profile saved before that.
+  if (profile.fingerprintNoise !== false && profile.canvasNoise === false && profile.webglNoise !== false) {
+    out.push({
+      id: "canvas-noise-off-webgl-on",
+      severity: "warn",
+      field: "webglNoise",
+      message: t("Canvas 2D noise is off but WebGL noise is on, so a WebGL picture read one way has noise and read another way has none. A page can compare the two."),
+      fix: t("Turn WebGL noise off too, or turn Canvas 2D noise back on."),
+    });
+  }
   if (profile.fingerprintNoise === false && profile.webglNoise === false) {
     out.push({
       id: "webgl-noise-under-noise-off",

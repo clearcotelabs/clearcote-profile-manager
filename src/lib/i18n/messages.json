@@ -624,6 +624,9 @@
   "Canvas 2D noise": [
     "src/lib/fields.ts"
   ],
+  "Canvas 2D noise is off but WebGL noise is on, so a WebGL picture read one way has noise and read another way has none. A page can compare the two.": [
+    "src/lib/coherence.ts"
+  ],
   "Canvas bridge": [
     "src/lib/fields.ts"
   ],
@@ -2661,9 +2664,6 @@
   "Only builds something still uses.": [
     "src/components/StorageSection.tsx"
   ],
-  "Only canvas 2D. WebGL noise has its own box below. Needs 150 r12 or newer.": [
-    "src/lib/fields.ts"
-  ],
   "Only devices that fit this computer": [
     "src/components/DevicesView.tsx"
   ],
@@ -3592,7 +3592,7 @@
   "Showing": [
     "app/page.tsx"
   ],
-  "Shows this computer's own screen (and, if chosen, its touch points and display language) instead of the persona's generated ones, read at launch. Graphics card, processor and memory stay the persona's. Values you type yourself still win, and with a proxy and GeoIP on the proxy's country decides the languages. In tests on a detection service, a profile's tampering score went down with the real monitor in 16 of 16 runs and with the real touch value in 25 of 27.": [
+  "Shows this computer's own screen (and, if chosen, its touch points and display language) instead of the persona's generated ones, read at launch. Graphics card, processor and memory stay the persona's. Values you type yourself still win, and with a proxy and GeoIP on the proxy's country decides the languages. On a detection service the real monitor changed a profile's tampering score in both directions: down in 16 of 16 runs on 29 November, up on 2 of 6 profiles on 10 December, from clean to flagged. Try it on your own sites before you use it on many profiles.": [
     "src/lib/fields.ts"
   ],
   "Sign in and stay signed in": [
@@ -4283,6 +4283,9 @@
   "Turn Noise back on if you only wanted the 2D canvas without noise.": [
     "src/lib/coherence.ts"
   ],
+  "Turn WebGL noise off too, or turn Canvas 2D noise back on.": [
+    "src/lib/coherence.ts"
+  ],
   "Turn it on to send WebRTC and HTTP/3 through this proxy too, as Chrome does without a proxy. The test already moved the session, so it should stay on this exit.": [
     "src/lib/proxyReport.ts"
   ],
@@ -4315,6 +4318,9 @@
   ],
   "Turn on “Set time automatically” in your system's date and time settings (on Windows, then click “Sync now”), and launch again.": [
     "src/lib/launchError.ts"
+  ],
+  "Turning it off turns WebGL noise off too: with only this one off, one way of reading a WebGL picture keeps noise and the other has none, which a page can compare. Needs 150 r12 or newer.": [
+    "src/lib/fields.ts"
   ],
   "Turning off “Spoof GPU strings” is redundant here — “use real GPU” already reports the real vendor and renderer, along with everything else.": [
     "src/lib/coherence.ts"

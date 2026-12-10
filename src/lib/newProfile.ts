@@ -28,6 +28,10 @@ export function newProfile(seed: string, now: string, platform: Platform = "wind
     // macOS and Linux traffic (threads, memory, screens, GPU mix, audio rates, macOS versions). A saved profile keeps
     // what it has (8, or missing = 7), so its machine never changes.
     personaSchema: 9,
+    // No touch screen on a new Windows profile (0.50): r73 gives a touch persona 10 touch points but no touch events,
+    // which a page can tell (9 of 9 touch profiles, SC 358, 2026-12-10); 6 of 300 new profiles drew touch. Sent as
+    // 0 touch points at launch unless "Touch points" or "This computer" says otherwise. A saved profile keeps its touch.
+    ...(platform === "windows" ? { noPersonaTouch: true } : {}),
     createdAt: now,
     updatedAt: now,
   };

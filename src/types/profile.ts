@@ -160,6 +160,10 @@ export interface Profile {
   flatAreaNoise?: boolean;
   /** false = --fingerprint-webgl-no-read-margin (no extra margin read for a partial WebGL readPixels). */
   webglReadMargin?: boolean;
+  /** New Windows profiles (0.50+): no touch screen unless "Touch points" or "This computer" says otherwise, sent as
+   *  --fingerprint-max-touch-points=0. r73 gives a touch persona 10 touch points but never a touch event, which a page
+   *  can tell (9 of 9, SC 358). A saved profile without it keeps its persona's touch, so nothing changes under it. */
+  noPersonaTouch?: boolean;
   /** r60: true = --fingerprint-noise-per-profile (one canvas/WebGL noise seed per profile, not per site). */
   noisePerProfile?: boolean;
   /** Persona schema (--fingerprint-schema, as the SDK's personaSchema): 9 for a profile made after 0.48.x (the machine

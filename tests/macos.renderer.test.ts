@@ -73,14 +73,16 @@ describe("a new profile's persona", () => {
       widevine: "auto",
       noisePerProfile: true,
       personaSchema: 9,
+      noPersonaTouch: true, // no touch on a new Windows profile until the engine sends touch events (SC 358)
       createdAt: "t",
       updatedAt: "t",
     });
   });
-  it("only the platform differs between a Mac's new profile and anyone else's", () => {
-    const { platform: a, ...mac } = newProfile("s", "t", "macos");
-    const { platform: b, ...win } = newProfile("s", "t");
+  it("only the platform and the Windows no-touch marker differ between a Mac's new profile and anyone else's", () => {
+    const { platform: a, noPersonaTouch: ta, ...mac } = newProfile("s", "t", "macos");
+    const { platform: b, noPersonaTouch: tb, ...win } = newProfile("s", "t");
     expect([a, b]).toEqual(["macos", "windows"]);
+    expect([ta, tb]).toEqual([undefined, true]);
     expect(mac).toEqual(win);
   });
 });

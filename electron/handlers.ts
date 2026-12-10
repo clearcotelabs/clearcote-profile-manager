@@ -133,6 +133,7 @@ export function migrateImport(text: string, filename?: string) {
         widevine: "auto", // like a profile made in the editor (src/lib/newProfile.ts)
         noisePerProfile: true, // likewise
         personaSchema: 9, // likewise
+        ...((m.platform ?? fallback) === "windows" ? { noPersonaTouch: true } : {}), // no touch until the engine sends touch events (src/lib/newProfile.ts)
         ...(m.notes ? { notes: m.notes } : {}),
         ...(m.tags ? { tags: m.tags } : {}),
         ...(m.group ? { group: m.group } : {}),

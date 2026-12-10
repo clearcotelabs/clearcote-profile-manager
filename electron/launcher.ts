@@ -412,9 +412,10 @@ export function relayUdpAfterPin(
  * genuinely differ live here — reading + gzipping the captured profile, the resolved user-data-dir,
  * and raw extraArgs. Proxy is added in launch() (it may need a local auth-injecting relay).
  */
-export function buildArgs(p: Profile, userDataDir: string): string[] {
+export function buildArgs(p: Profile, userDataDir: string, engineMajor?: number): string[] {
   const a = fingerprintArgs(p as FpInput, {
     hostPlatform: hostPlatform(),
+    engineMajor,
     hostTimezone: p.proxy?.trim() ? undefined : hostTimezone(),
     profileAcceptLanguage: p.fingerprintProfile ? profileAcceptLanguage(p.fingerprintProfile) : undefined,
     profileHardware: p.fingerprintProfile ? profileHardware(p.fingerprintProfile) : undefined,
@@ -636,7 +637,7 @@ async function launchOnce(
     const cookies = readPending(p.id);
     const hold = !!probe || cookies.length > 0;
     const startUrl = startUrlArg(p.startUrl);
-    const args = hold ? [...buildArgs({ ...p, startUrl: undefined }, userDataDir), PIPE_SWITCH, HOLD_URL] : buildArgs(p, userDataDir);
+    const args = hold ? [...buildArgs({ ...p, startUrl: undefined }, userDataDir, major), PIPE_SWITCH, HOLD_URL] : buildArgs(p, userDataDir, major);
     const automation = !!(opts.automation || s.automation);
     if (automation) {
       clearActivePort(userDataDir);

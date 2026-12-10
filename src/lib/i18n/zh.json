@@ -1694,7 +1694,6 @@
   "This computer's screen": "这台电脑的屏幕",
   "This computer's screen, touch and languages": "这台电脑的屏幕、触控和语言",
   "For one identity per real desktop. Every profile on this computer then shows the same values.": "适用于每台真实桌面电脑一个身份。这台电脑上的所有配置文件都会显示相同的值。",
-  "Shows this computer's own screen (and, if chosen, its touch points and display language) instead of the persona's generated ones, read at launch. Graphics card, processor and memory stay the persona's. Values you type yourself still win, and with a proxy and GeoIP on the proxy's country decides the languages. In tests on a detection service, a profile's tampering score went down with the real monitor in 16 of 16 runs and with the real touch value in 25 of 27.": "在启动时读取并显示这台电脑自己的屏幕（如选择，还包括其触控点数和显示语言），代替角色生成的值。显卡、处理器和内存仍使用角色的。你自己输入的值仍然优先；使用代理且开启 GeoIP 时，由代理所在国家决定语言。在一个检测服务上的测试中，使用真实显示器时 16 次中 16 次、使用真实触控值时 27 次中 25 次，配置文件的篡改分数都下降了。",
   "1 set": "已设置 1 项",
   "A real computer's graphics card, screen, fonts and voices. Anything it does not carry comes from the seed.": "一台真实电脑的显卡、屏幕、字体和语音。它未包含的部分来自种子。",
   "Choose another…": "另选一个…",
@@ -1740,12 +1739,15 @@
   "The switch for all noise. On by default. Off turns canvas 2D and WebGL noise off together, and the two tick boxes below are then greyed out.": "所有噪声的总开关。默认开启。关闭后 Canvas 2D 和 WebGL 噪声一起关闭，下面两个复选框随之变灰。",
   "Turn Noise back on if you only wanted WebGL without noise.": "如果只想让 WebGL 不加噪，请重新开启“噪声”。",
   "Turn Noise back on if you only wanted the 2D canvas without noise.": "如果只想让 2D Canvas 不加噪，请重新开启“噪声”。",
-  "Only canvas 2D. WebGL noise has its own box below. Needs 150 r12 or newer.": "仅限 Canvas 2D。WebGL 噪声在下方有单独的复选框。需要 150 r12 或更高版本。",
   "Only WebGL. Canvas 2D noise has its own box above. Needs engine r70. An older engine ignores it and keeps the WebGL noise; the launch says so.": "仅限 WebGL。Canvas 2D 噪声在上方有单独的复选框。需要引擎 r70。较旧的引擎会忽略它并保留 WebGL 噪声；启动时会提示。",
   "What a page reads when it asks whether this computer has Bluetooth. Needs a Pro engine; another engine ignores it and the launch says so.": "页面查询这台电脑是否有蓝牙时读到的值。需要 Pro 引擎；其他引擎会忽略此项，启动时会提示。",
   "Which graphics card a page sees, and the noise on what it reads back from canvas and WebGL.": "页面看到哪块显卡，以及对它从 Canvas 和 WebGL 回读的内容所加的噪声。",
   "With noise, two profiles on one computer give different canvas and WebGL results. Without it, a page reads this computer's real results, the same for every profile on it. The graphics card name, the screen and the rest of the persona stay on either way.": "有噪声时，同一台电脑上的两个配置文件会给出不同的 Canvas 和 WebGL 结果。没有噪声时，页面读到的是这台电脑的真实结果，其上的每个配置文件都相同。显卡名称、屏幕和身份画像的其余部分在两种情况下都保持生效。",
   "Without a click a page can only read yes or no. Left on the default, the persona decides: profiles with built-in graphics say yes, and about half of the others do. No effect on a Linux profile, where Chrome has no Web Bluetooth.": "不经点击，页面只能读到是或否。保持默认时由身份画像决定：使用集成显卡的配置文件回答是，其余约有一半回答是。对 Linux 配置文件无效，因为那里的 Chrome 没有 Web Bluetooth。",
   "“Use real GPU” is on above, so this box changes nothing.": "上方的“使用真实 GPU”已开启，因此此复选框不起作用。",
-  "Without a proxy leave it empty: each launch looks up this computer's own public address and WebRTC connects as in Chrome (engine r54 or newer).": "不使用代理时请留空：每次启动都会查询本机的公网地址，WebRTC 会像在 Chrome 中一样连接（引擎 r54 或更新版本）。"
+  "Without a proxy leave it empty: each launch looks up this computer's own public address and WebRTC connects as in Chrome (engine r54 or newer).": "不使用代理时请留空：每次启动都会查询本机的公网地址，WebRTC 会像在 Chrome 中一样连接（引擎 r54 或更新版本）。",
+  "Shows this computer's own screen (and, if chosen, its touch points and display language) instead of the persona's generated ones, read at launch. Graphics card, processor and memory stay the persona's. Values you type yourself still win, and with a proxy and GeoIP on the proxy's country decides the languages. On a detection service the real monitor changed a profile's tampering score in both directions: down in 16 of 16 runs on 29 November, up on 2 of 6 profiles on 10 December, from clean to flagged. Try it on your own sites before you use it on many profiles.": "在启动时读取并显示这台电脑自己的屏幕（如选择，还包括其触控点数和显示语言），代替角色生成的值。显卡、处理器和内存仍使用角色的。你自己输入的值仍然优先；使用代理且开启 GeoIP 时，由代理所在国家决定语言。在一个检测服务上，真实显示器让配置文件的篡改分数双向变化：11 月 29 日 16 次中 16 次下降，12 月 10 日 6 个配置文件中有 2 个上升，从干净变为被标记。在大量配置文件上使用前，请先在你自己的网站上试用。",
+  "Turning it off turns WebGL noise off too: with only this one off, one way of reading a WebGL picture keeps noise and the other has none, which a page can compare. Needs 150 r12 or newer.": "关闭后 WebGL 噪声也会关闭：如果只关闭这一项，读取 WebGL 图像的一种方式仍有噪声，另一种没有，网页可以比较两者。需要 150 r12 或更新版本。",
+  "Canvas 2D noise is off but WebGL noise is on, so a WebGL picture read one way has noise and read another way has none. A page can compare the two.": "Canvas 2D 噪声已关闭，但 WebGL 噪声仍开启，因此同一张 WebGL 图像用一种方式读取有噪声，用另一种方式读取没有。网页可以比较两者。",
+  "Turn WebGL noise off too, or turn Canvas 2D noise back on.": "把 WebGL 噪声也关闭，或重新开启 Canvas 2D 噪声。"
 }
