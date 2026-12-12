@@ -8,13 +8,14 @@ import { displayName, proxySummary } from "./profileList";
 import { tx } from "./i18n";
 
 /** The list the sidebar shows. "attention" = something to fix; "recent" = launched in the last week. */
-export type ViewKey = "all" | "running" | "attention" | "recent";
+export type ViewKey = "all" | "running" | "attention" | "recent" | "team";
 
 export const VIEW_LABELS: Record<ViewKey, string> = {
   all: tx("All profiles"),
   running: tx("Running"),
   attention: tx("Needs attention"),
   recent: tx("Used this week"),
+  team: tx("Shared with the team"),
 };
 
 const WEEK = 7 * 24 * 3600_000;
@@ -45,10 +46,11 @@ export function attentionReasons(
 export function inView(
   p: Profile,
   view: ViewKey,
-  o: { active: ReadonlySet<string>; attention: ReadonlySet<string>; now?: number },
+  o: { active: ReadonlySet<string>; attention: ReadonlySet<string>; team?: ReadonlySet<string>; now?: number },
 ): boolean {
   if (view === "running") return o.active.has(p.id);
   if (view === "attention") return o.attention.has(p.id);
+  if (view === "team") return !!o.team?.has(p.id);
   if (view === "recent") {
     const at = p.lastLaunchedAt ? Date.parse(p.lastLaunchedAt) : NaN;
     return Number.isFinite(at) && (o.now ?? Date.now()) - at < WEEK;

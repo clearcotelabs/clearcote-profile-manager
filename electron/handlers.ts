@@ -33,6 +33,8 @@ import { getTaskSkill, resetTaskSkill, saveTaskSkill, type EditStep } from "./ta
 import * as ext from "./extensions";
 import * as fullLibrary from "./fullLibrary";
 import { checkKey, findPython, installJet, isCustomCommand, jetStatus, type JetStatus } from "./jetsetup";
+import { sharedWithTeam } from "./team/local";
+import type { TeamSync } from "./team/sync";
 import type { Profile, Settings, FingerprintMeta, LibraryProfile } from "./types";
 
 const CLEARCOTE_PROFILES_REPO = "clearcotelabs/clearcote-profiles";
@@ -63,7 +65,12 @@ export interface HandlerHost {
   /** Open a folder in the file manager; resolves to "" or an error message. */
   openPath(dir: string): Promise<string>;
   openExternal(url: string): void;
+  /** The team this computer is in step with (electron/team). The desktop app only: the helper has none. */
+  team?(): TeamSync;
 }
+
+/** What may change a profile a team shares, so the team hears of it at once and not at the next poll. */
+const TOUCHES_PROFILES = ["profiles:save", "profiles:renameGroup", "extensions:remove", "extensions:assign"];
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Handler = (ctx: HandlerCtx, ...args: any[]) => unknown;
@@ -288,8 +295,36 @@ async function jetStatusSaved(): Promise<JetStatus> {
 }
 
 export function createHandlers(host: HandlerHost): Record<string, Handler> {
+  const handlers = allHandlers(host);
+  const team = host.team;
+  if (!team) {
+    // The web version's helper does not sync: a browser it opened would leave its logins behind.
+    launcher.setTeamBegin(async (id) =>
+      sharedWithTeam(id)
+        ? { ok: false, code: "TEAM_DESKTOP_ONLY", error: "This profile is shared with your team. Launch it in the desktop app." }
+        : { ok: true },
+    );
+  }
+  if (team) {
+    for (const ch of TOUCHES_PROFILES) {
+      const fn = handlers[ch];
+      handlers[ch] = async (c, ...args) => {
+        try {
+          return await fn(c, ...args);
+        } finally {
+          team().touch();
+        }
+      };
+    }
+  }
+  return handlers;
+}
+
+function allHandlers(host: HandlerHost): Record<string, Handler> {
   const cloud = () => host.cloud();
   const sync = () => getSyncManager(host);
+  /** Deleted here and taken off the team's list by it, so Undo puts it back there too. */
+  const leftTeam = new Set<string>();
   return {
     "profiles:list": () => profiles.listProfiles(),
     "profiles:get": (_c, id: string) => profiles.getProfile(id),
@@ -304,10 +339,23 @@ export function createHandlers(host: HandlerHost): Record<string, Handler> {
       }
       if (cloud().has(id)) return { ok: false, error: "Stop this profile's cloud browser before deleting it." };
       if (sync().busyProfiles().has(id)) return { ok: false, error: "A task is running on this profile. Stop it before deleting the profile." };
+      const shared = sharedWithTeam(id);
+      if (shared && !host.team) {
+        return { ok: false, error: "This profile is shared with your team. Delete it in the desktop app." };
+      }
       profiles.purgeTrash();
-      return profiles.trashProfile(id);
+      const r = profiles.trashProfile(id);
+      if (r.ok && shared) {
+        leftTeam.add(id);
+        void host.team!().unshare([id]);
+      }
+      return r;
     },
-    "profiles:restore": (_c, trashId: string) => profiles.restoreProfile(trashId),
+    "profiles:restore": (_c, trashId: string) => {
+      const r = profiles.restoreProfile(trashId);
+      if (r.ok && leftTeam.delete(r.profile.id)) void host.team?.().share([r.profile.id]);
+      return r;
+    },
     // Open the profile's saved browser data (cookies, storage…) in Explorer / the file manager.
     "profiles:openData": async (_c, id: string) => {
       if (!profiles.isSafeId(id)) return { ok: false, error: "Invalid profile id." };
@@ -323,7 +371,7 @@ export function createHandlers(host: HandlerHost): Record<string, Handler> {
 
     // Launch, streaming browser-download progress back to the caller (first use of a version
     // downloads 100–250 MB — the UI shows a live bar so it never looks frozen).
-    launch: async (c, p: Profile) => {
+    launch: async (c, p: Profile, opts?: { teamAnyway?: boolean }) => {
       if (cloud().has(p.id)) {
         return {
           ok: false,
@@ -335,7 +383,7 @@ export function createHandlers(host: HandlerHost): Record<string, Handler> {
       const r = await launcher.launch(p, (prog) => {
         downloaded = true;
         c.emit("download:progress", prog);
-      });
+      }, { teamAnyway: opts?.teamAnyway === true });
       if (downloaded) autoPruneSoon();
       host.changed();
       return r;

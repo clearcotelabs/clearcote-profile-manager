@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, dialog, shell, Tray, Menu, screen, type NativeImage } from "electron";
+import { app, BrowserWindow, ipcMain, dialog, safeStorage, shell, Tray, Menu, screen, type NativeImage } from "electron";
 import path from "node:path";
 import fs from "node:fs";
 import * as profiles from "./profiles";
@@ -12,6 +12,10 @@ import { CloudManager } from "./cloud";
 import { bundleExecutable } from "./macos";
 import { iconSource, pickBinaryDialog } from "./hostui";
 import { bootstrap, createHandlers, exportChoice, getSyncManager, importData, importFingerprint, wrapExt } from "./handlers";
+
+import { localStore, readTeamState, writeTeamState } from "./team/local";
+import { folderSpace } from "./team/space";
+import { TeamSync } from "./team/sync";
 
 const isDev = process.env.ELECTRON_DEV === "1";
 
@@ -192,6 +196,9 @@ async function stopAndQuit(): Promise<void> {
     // Bounded: an unreachable API must not keep the app from quitting.
     Promise.race([cloud?.stopAll().catch(() => undefined), new Promise((r) => setTimeout(r, 8000))]),
   ]);
+  // The logins those browsers left go to the team, or wait on this disk when its folder does not answer.
+  await Promise.race([team.settle().catch(() => undefined), new Promise((r) => setTimeout(r, 15000))]);
+  team.stop();
   tray?.destroy();
   tray = null;
   app.quit();
@@ -240,6 +247,57 @@ function openViewer(profileId: string): boolean {
 }
 
 
+/** The team this computer shares profiles with, through a folder of the team's own (team/sync.ts). */
+const team = new TeamSync({
+  local: localStore,
+  space: folderSpace,
+  readState: readTeamState,
+  writeState: writeTeamState,
+  // The team key, sealed by Windows / the macOS keychain / the desktop's keyring. A Linux desktop without one
+  // keeps it as it is, in a file only this account can read; Settings → Team says so.
+  box: {
+    seal: (s) =>
+      safeStorage.isEncryptionAvailable()
+        ? { data: safeStorage.encryptString(s).toString("base64"), plain: false }
+        : { data: s, plain: true },
+    open: (d, plain) => {
+      if (plain) return d;
+      try {
+        return safeStorage.decryptString(Buffer.from(d, "base64"));
+      } catch {
+        return null;
+      }
+    },
+  },
+});
+
+/** Desktop only: the helper gets none of these, so a web page can neither join a team nor read its key. */
+function registerTeamIpc(): void {
+  const list = (ids: unknown) => (Array.isArray(ids) ? ids.map(String).filter((id) => profiles.isSafeId(id)) : []);
+  ipcMain.handle("team:status", () => team.status());
+  ipcMain.handle("team:pickFolder", async () => {
+    const r = await dialog.showOpenDialog({ title: "Choose the folder your team shares", properties: ["openDirectory", "createDirectory"] });
+    return r.canceled ? null : (r.filePaths[0] ?? null);
+  });
+  ipcMain.handle("team:create", (_e, folder: string, name: string, me: string) => team.create(String(folder ?? ""), name, me));
+  ipcMain.handle("team:join", (_e, folder: string, code: string, me: string) => team.join(String(folder ?? ""), code, me));
+  ipcMain.handle("team:invite", () => team.invite());
+  ipcMain.handle("team:leave", () => team.leave());
+  ipcMain.handle("team:renew", () => team.renew());
+  ipcMain.handle("team:rejoin", (_e, code: string) => team.rejoin(code));
+  ipcMain.handle("team:share", (_e, ids: string[]) => team.share(list(ids)));
+  ipcMain.handle("team:unshare", (_e, ids: string[]) => team.unshare(list(ids)));
+  ipcMain.handle("team:resolve", (_e, id: string, key: string) => team.resolve(String(id), String(key)));
+  ipcMain.handle("team:sync", async () => {
+    await team.sync();
+    return team.status();
+  });
+  ipcMain.handle("team:openFolder", async () => {
+    const s = team.status();
+    return s.joined ? !(await shell.openPath(path.normalize(s.folder))) : false;
+  });
+}
+
 function registerIpc(): void {
   // Everything that needs no window or dialog is shared with the helper (handlers.ts).
   const handlers = createHandlers({
@@ -248,6 +306,7 @@ function registerIpc(): void {
     openViewer,
     openPath: (dir) => shell.openPath(dir),
     openExternal: (url) => void shell.openExternal(url),
+    team: () => team,
   });
   for (const [channel, fn] of Object.entries(handlers)) {
     ipcMain.handle(channel, (e, ...args) =>
@@ -375,6 +434,13 @@ app.whenReady().then(() => {
   });
   cloud.on("ended", (ev) => sendAll("cloud:ended", ev));
   registerIpc();
+  registerTeamIpc();
+  launcher.setTeamBegin((id, anyway) => team.begin(id, anyway));
+  team.on("changed", (s) => {
+    sendAll("team:changed", s);
+    refreshTrayMenu();
+  });
+  team.on("news", (n) => sendAll("team:news", n));
   getSyncManager({ cloud: () => cloud }).on("changed", (runs) => sendAll("sync:changed", runs));
   getSyncManager({ cloud: () => cloud }).on("tasksChanged", () => sendAll("tasks:changed", null));
   extensionEvents.on("changed", () => sendAll("extensions:changed", null));
@@ -385,11 +451,12 @@ app.whenReady().then(() => {
   });
   // Quitting from anywhere else (the OS, a menu) closes the browsers properly first.
   app.on("before-quit", (e) => {
-    if (quittingApp || (launcher.listRunning().length === 0 && cloud.list().length === 0)) return;
+    if (quittingApp || (launcher.listRunning().length === 0 && cloud.list().length === 0 && !team.busy)) return;
     e.preventDefault();
     void stopAndQuit();
   });
   createWindow();
+  team.start();
   // Cloud browsers this app started before a restart keep running on the servers: pick them back up.
   void cloud.restore();
   // macOS: the Dock icon brings the window back — also when it was hidden to the menu bar with

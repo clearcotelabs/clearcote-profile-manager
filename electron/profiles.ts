@@ -68,6 +68,12 @@ export function saveProfile(p: Profile): Profile {
   return out;
 }
 
+/** Save a profile exactly as given: updatedAt is when a teammate changed it, not now (electron/team). */
+export function putProfile(p: Profile): void {
+  ensureDirs();
+  fs.writeFileSync(profilePath(p.id), JSON.stringify(p, null, 2), "utf8");
+}
+
 /**
  * Record a launch on the profile AS IT IS ON DISK, touching only lastLaunchedAt.
  *

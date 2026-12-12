@@ -14,6 +14,10 @@ export type NoticeAction =
   | { kind: "edit"; field: string }
   | { kind: "settings"; section: "license" | "browser" | "cloud" }
   | { kind: "retry" }
+  /** A team's profile: launch it although a teammate has it open, or its newest logins are not here. */
+  | { kind: "team-anyway" }
+  /** A team's profile with two versions of its logins: choose one. */
+  | { kind: "team-choose" }
   /** Start the profile in the cloud again. */
   | { kind: "retry-cloud" }
   /** Open the dashboard page where the cloud balance is topped up. */
@@ -89,6 +93,35 @@ export function describeLaunchError(error: string | undefined, code?: string): L
       lines: [t("Another browser window is using the same data folder. Close it, then launch again.")],
       action: { kind: "retry" },
     });
+  }
+  // electron/team/sync.ts begin(): a profile the team shares.
+  if (c === "TEAM_IN_USE") {
+    const who = /^(.+) has this profile open\.$/.exec(raw)?.[1] ?? t("A teammate");
+    return n({
+      tone: "warning",
+      title: t("{name} has it open", { name: who }),
+      lines: [t("Sites see two browsers on one account, and afterwards someone has to choose which logins to keep. Ask them to close it first if you can.")],
+      action: { kind: "team-anyway" },
+    });
+  }
+  if (c === "TEAM_LOGINS_WAITING") {
+    return n({
+      tone: "warning",
+      title: t("Its newest logins are still on their way"),
+      lines: [t("A teammate used it last, and the team folder has not brought their logins here yet. Wait a moment and launch again, or go on with the older logins on this computer.")],
+      action: { kind: "team-anyway" },
+    });
+  }
+  if (c === "TEAM_LOGINS_CHOOSE") {
+    return n({
+      tone: "warning",
+      title: t("Which logins should it use?"),
+      lines: [t("It was open in two places at the same time, and each left its own logins.")],
+      action: { kind: "team-choose" },
+    });
+  }
+  if (c === "TEAM_DESKTOP_ONLY") {
+    return n({ title: t("Launch it in the desktop app"), lines: [t("This profile is shared with your team, and only the desktop app keeps its logins in step.")] });
   }
   if (c === "CONCURRENCY_LIMIT_EXCEEDED") {
     return n({
@@ -218,6 +251,8 @@ export function describeLaunchWarnings(warnings: string[]): LaunchNotice {
 
 export function actionLabel(a: NoticeAction): string {
   if (a.kind === "retry") return t("Try again");
+  if (a.kind === "team-anyway") return t("Launch anyway");
+  if (a.kind === "team-choose") return t("Choose a version…");
   if (a.kind === "swap") return t("Stop “{name}” and launch", { name: a.stopName });
   if (a.kind === "retry-cloud") return t("Start in the cloud again");
   if (a.kind === "topup") return t("Top up ↗");

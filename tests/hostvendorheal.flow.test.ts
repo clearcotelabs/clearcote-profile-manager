@@ -162,7 +162,10 @@ const profile = (id: string, over: Record<string, unknown> = {}) =>
   profiles.saveProfile({ id, name: id, fingerprint: `seed-${id}`, extraArgs: [PRE_ONLY], createdAt: "", updatedAt: "", ...over } as never);
 const settle = () => new Promise((r) => setTimeout(r, 30));
 
-describe("launch() — a persona refused for another host GPU vendor", () => {
+// The second time as the desktop app has it: every launch asks the team first (electron/team/sync.ts).
+describe.each([["alone", false], ["asking a team first", true]])("launch() — a persona refused for another host GPU vendor, %s", (_how, asks) => {
+  beforeEach(() => launcher.setTeamBegin(asks ? async () => ({ ok: true }) : undefined));
+
   it("launches once more with a persona for the vendor the engine named", async () => {
     const r = await launcher.launch(profile("rdp"));
     expect(r).toMatchObject({ ok: true, pid: 5000 });

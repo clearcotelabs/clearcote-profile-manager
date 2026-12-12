@@ -102,6 +102,9 @@
   "1 setting matches “{query}”": [
     "src/components/ProfileEditor.tsx"
   ],
+  "1 shared profile": [
+    "src/components/TeamSection.tsx"
+  ],
   "1 step": [
     "src/components/StepTimeline.tsx"
   ],
@@ -232,6 +235,12 @@
   ],
   "A tab from the helper (127.0.0.1) just opened. Check that it shows this code, then press <b>Codes match: approve</b>.": [
     "src/components/HelperGate.tsx"
+  ],
+  "A teammate": [
+    "src/lib/launchError.ts"
+  ],
+  "A teammate used it last, and the team folder has not brought their logins here yet. Wait a moment and launch again, or go on with the older logins on this computer.": [
+    "src/lib/launchError.ts"
   ],
   "A typed screen size can disagree with the screen CSS media queries report while {source} is active, so a page reads two different screens. Typing your own monitor's size does not avoid it.": [
     "src/lib/coherence.ts"
@@ -406,6 +415,9 @@
   ],
   "Any country": [
     "src/components/CloudFields.tsx"
+  ],
+  "Anyone with this code and the folder can read every shared profile, with its logins, proxy and 2FA secret. Send it privately.": [
+    "src/components/TeamSection.tsx"
   ],
   "Anyone with this file can use your proxies and read cookies copied with the data folder. Don't share it.": [
     "src/components/ExportDialog.tsx"
@@ -619,6 +631,7 @@
     "src/components/StepEditor.tsx",
     "src/components/StorageSection.tsx",
     "src/components/TasksView.tsx",
+    "src/components/TeamShareDialog.tsx",
     "src/components/TemplateDialogs.tsx"
   ],
   "Canvas 2D noise": [
@@ -704,7 +717,8 @@
     "src/lib/launchError.ts"
   ],
   "Check now": [
-    "src/components/SettingsModal.tsx"
+    "src/components/SettingsModal.tsx",
+    "src/components/TeamSection.tsx"
   ],
   "Check proxy location": [
     "src/components/ProfileCard.tsx"
@@ -752,11 +766,16 @@
     "src/components/ProfileEditor.tsx",
     "src/components/ProxiesView.tsx",
     "src/components/SettingsModal.tsx",
+    "src/components/TeamSection.tsx",
     "src/lib/launchTarget.ts"
   ],
   "Choose": [
     "src/components/StepEditor.tsx",
     "src/components/StepTimeline.tsx"
+  ],
+  "Choose a version…": [
+    "src/components/ProfileCard.tsx",
+    "src/lib/launchError.ts"
   ],
   "Choose another…": [
     "src/components/ProfileEditor.tsx"
@@ -775,6 +794,9 @@
   ],
   "Choose {what}": [
     "src/components/StepEditor.tsx"
+  ],
+  "Choose…": [
+    "src/components/TeamSection.tsx"
   ],
   "Chosen by the model": [
     "src/components/StepTimeline.tsx"
@@ -994,11 +1016,18 @@
   "Connecting…": [
     "src/components/CloudViewer.tsx"
   ],
+  "Continue": [
+    "src/components/TeamSection.tsx"
+  ],
   "Cookie encryption key": [
     "src/lib/fields.ts"
   ],
+  "Cookies": [
+    "src/components/TeamConflictDialog.tsx"
+  ],
   "Copied": [
     "src/components/HelperGate.tsx",
+    "src/components/TeamSection.tsx",
     "src/components/TotpCode.tsx"
   ],
   "Copied the 2FA code for “{name}”.": [
@@ -1009,6 +1038,7 @@
   ],
   "Copy": [
     "src/components/HelperGate.tsx",
+    "src/components/TeamSection.tsx",
     "src/components/TotpCode.tsx"
   ],
   "Copy 2FA code": [
@@ -1075,6 +1105,9 @@
   "Create a profile with it": [
     "src/components/DevicesView.tsx"
   ],
+  "Create a team": [
+    "src/components/TeamSection.tsx"
+  ],
   "Create an API key ↗": [
     "src/components/SettingsModal.tsx"
   ],
@@ -1086,6 +1119,9 @@
   ],
   "Create profiles from a proxy list": [
     "src/components/BulkCreateDialog.tsx"
+  ],
+  "Create team": [
+    "src/components/TeamSection.tsx"
   ],
   "Create {n} on different devices": [
     "src/components/DevicesView.tsx"
@@ -1126,6 +1162,9 @@
   ],
   "Deactivate a user from the table": [
     "src/lib/taskExamples.ts"
+  ],
+  "Decide later": [
+    "src/components/TeamConflictDialog.tsx"
   ],
   "Dedicated graphics card, like this computer": [
     "src/lib/deviceMatch.ts"
@@ -1410,11 +1449,17 @@
   "Every selected profile has a value for each.": [
     "src/components/RunTaskDialog.tsx"
   ],
+  "Every shared profile stays on this computer as a personal one. The team keeps its own copies. To come back you need the invite code.": [
+    "src/components/TeamSection.tsx"
+  ],
   "Every store extension is up to date.": [
     "src/components/ExtensionsView.tsx"
   ],
   "Every template needs its own name.": [
     "src/components/TemplateDialogs.tsx"
+  ],
+  "Everyone in the team gets its settings, with the proxy login, 2FA secret and task values, and can change them.": [
+    "src/components/TeamShareDialog.tsx"
   ],
   "Everything else in a profile already survives a copy. Cookies do not, because they are sealed with a key the OS keychain holds for the machine that created them.": [
     "src/lib/fields.ts"
@@ -1500,6 +1545,9 @@
   "File contents": [
     "src/components/MigrateDialog.tsx"
   ],
+  "Files in the folder that could not be opened yet: {n}. They are tried again at every check.": [
+    "src/components/TeamSection.tsx"
+  ],
   "Fill a contact form": [
     "src/lib/taskExamples.ts"
   ],
@@ -1584,6 +1632,9 @@
   ],
   "For one identity per real desktop. Every profile on this computer then shows the same values.": [
     "src/lib/fields.ts"
+  ],
+  "For when someone leaves the team. First stop sharing the folder with them. The old code stops working, and everyone else enters the new one once. Also change the proxy logins and passwords that person has seen: a new code cannot take those back.": [
+    "src/components/TeamSection.tsx"
   ],
   "Forms & sign-ups": [
     "src/lib/taskExamples.ts"
@@ -1888,11 +1939,20 @@
   "Invalid licence.": [
     "src/components/SettingsModal.tsx"
   ],
+  "Invite a teammate": [
+    "src/components/TeamSection.tsx"
+  ],
+  "Invite code": [
+    "src/components/TeamSection.tsx"
+  ],
   "Issues": [
     "src/components/ProfileTable.tsx"
   ],
   "It can no longer be restored.": [
     "src/lib/ipc.ts"
+  ],
+  "It changed again in the meantime. Look at the versions once more.": [
+    "src/components/TeamSection.tsx"
   ],
   "It closes on Clearcote's servers. Its cookies are kept when the profile keeps them; anything open is lost.": [
     "src/components/CloudViewer.tsx"
@@ -1910,7 +1970,13 @@
   "It finds the helper by itself. Your browser may ask to let this site reach devices on your local network: allow it, that is the helper.": [
     "src/components/HelperGate.tsx"
   ],
+  "It goes off the team's list for everyone and stays here. Teammates who have used it keep their copy.": [
+    "app/page.tsx"
+  ],
   "It is no longer running in the cloud.": [
+    "app/page.tsx"
+  ],
+  "It is shared: it goes off the team's list for everyone.": [
     "app/page.tsx"
   ],
   "It is turned off in the 1 profile that uses it. What it saved in that profile stays there.": [
@@ -1932,6 +1998,9 @@
     "src/components/CloudViewer.tsx",
     "src/lib/launchError.ts"
   ],
+  "It was changed in two places at the same time. Choose the version everyone goes on with; the other one is replaced.": [
+    "src/components/TeamConflictDialog.tsx"
+  ],
   "It was discarded without being used. Launching again downloads it afresh.": [
     "src/lib/launchError.ts"
   ],
@@ -1940,6 +2009,12 @@
   ],
   "It was not used. Update the Profile Manager: a newer version knows the key this build is signed with.": [
     "src/lib/launchError.ts"
+  ],
+  "It was open in two places at the same time, and each left its own logins.": [
+    "src/lib/launchError.ts"
+  ],
+  "It was open in two places at the same time, and each left its own logins. Choose the ones everyone goes on with.": [
+    "src/components/TeamConflictDialog.tsx"
   ],
   "It worked on {name}. Jet saved the task, so the other profile repeats it without the model.": [
     "src/components/TaskBoard.tsx"
@@ -1960,6 +2035,9 @@
     "src/lib/launchError.ts"
   ],
   "Its licence stopped renewing: the key was revoked or expired, or the browser was over its plan's limit. On the free plan this also happens a few minutes after the app is closed.": [
+    "src/lib/launchError.ts"
+  ],
+  "Its newest logins are still on their way": [
     "src/lib/launchError.ts"
   ],
   "Japan": [
@@ -1995,11 +2073,20 @@
   "Jet's model picks each click the first time a task is learned, about $0.001 a task. Repeating a learned task uses no model. Create a key in the TypeSafe console and paste it here.": [
     "src/components/JetSetup.tsx"
   ],
+  "Join team": [
+    "src/components/TeamSection.tsx"
+  ],
+  "Join with a code": [
+    "src/components/TeamSection.tsx"
+  ],
   "Keep editing": [
     "app/page.tsx"
   ],
   "Keep its cookies between cloud sessions": [
     "src/components/CloudFields.tsx"
+  ],
+  "Keep logins on each computer": [
+    "src/components/ProfileCard.tsx"
   ],
   "Keep looking around": [
     "src/components/HelperGate.tsx"
@@ -2012,6 +2099,9 @@
   ],
   "Keep the terminal open while you use the profile manager. Ctrl+C closes the helper and its browsers.": [
     "src/components/HelperGate.tsx"
+  ],
+  "Keep this one": [
+    "src/components/TeamConflictDialog.tsx"
   ],
   "Keeps the TLS ClientHello coherent with the Chrome version the persona claims, instead of always emitting the build's native one.": [
     "src/lib/fields.ts"
@@ -2042,6 +2132,9 @@
     "src/components/ProfileInspector.tsx",
     "src/components/SettingsModal.tsx"
   ],
+  "Last changed by {name}. Saving yours replaces that change for everyone. To see it first, close the editor without saving and open the profile again.": [
+    "app/page.tsx"
+  ],
   "Last checked {when}.": [
     "src/components/SettingsModal.tsx"
   ],
@@ -2054,6 +2147,9 @@
   ],
   "Last used": [
     "src/components/ProfileTable.tsx"
+  ],
+  "Last used by": [
+    "src/components/ProfileInspector.tsx"
   ],
   "Later": [
     "src/components/UpdateBanner.tsx"
@@ -2077,10 +2173,16 @@
     "src/components/ProfileTable.tsx",
     "src/components/ShortcutsDialog.tsx"
   ],
+  "Launch anyway": [
+    "src/lib/launchError.ts"
+  ],
   "Launch command": [
     "src/components/ProfileEditor.tsx"
   ],
   "Launch failed": [
+    "src/lib/launchError.ts"
+  ],
+  "Launch it in the desktop app": [
     "src/lib/launchError.ts"
   ],
   "Launch {name}": [
@@ -2136,6 +2238,12 @@
   "Leave it off here. It is for running a Windows persona on a Linux host.": [
     "src/lib/coherence.ts"
   ],
+  "Leave team": [
+    "src/components/TeamSection.tsx"
+  ],
+  "Leave team…": [
+    "src/components/TeamSection.tsx"
+  ],
   "Leave the four screen fields empty: Light stealth keeps the real screen, which is coherent.": [
     "src/lib/coherence.ts"
   ],
@@ -2144,6 +2252,9 @@
   ],
   "Leave touch points unset so the mobile persona supplies them, or set a realistic value such as 5.": [
     "src/lib/coherence.ts"
+  ],
+  "Leave “{name}”?": [
+    "src/components/TeamSection.tsx"
   ],
   "Less": [
     "src/components/UpdateBanner.tsx"
@@ -2219,6 +2330,21 @@
   "Made {n} profiles, each on its own device.": [
     "app/page.tsx"
   ],
+  "Make a new code": [
+    "src/components/TeamSection.tsx"
+  ],
+  "Make a new invite code?": [
+    "src/components/TeamSection.tsx"
+  ],
+  "Make personal": [
+    "app/page.tsx"
+  ],
+  "Make personal…": [
+    "src/components/ProfileCard.tsx"
+  ],
+  "Make “{name}” personal?": [
+    "app/page.tsx"
+  ],
   "Manage templates…": [
     "app/page.tsx"
   ],
@@ -2233,6 +2359,9 @@
   ],
   "Meet Clyde — your first identity awaits": [
     "app/page.tsx"
+  ],
+  "Members": [
+    "src/components/TeamSection.tsx"
   ],
   "Memory (GB)": [
     "src/lib/fields.ts"
@@ -2346,6 +2475,9 @@
   ],
   "New from a template": [
     "app/page.tsx"
+  ],
+  "New invite code…": [
+    "src/components/TeamSection.tsx"
   ],
   "New name": [
     "app/page.tsx"
@@ -2493,6 +2625,9 @@
   "No task matches “{q}”.": [
     "src/components/TasksView.tsx"
   ],
+  "No team was found in that folder. If it was just shared with you, wait until it has synced.": [
+    "src/components/TeamSection.tsx"
+  ],
   "No templates yet": [
     "app/page.tsx"
   ],
@@ -2560,6 +2695,9 @@
   ],
   "Not saved yet.": [
     "src/components/TasksSection.tsx"
+  ],
+  "Not sent to the team folder yet.": [
+    "src/components/ProfileCard.tsx"
   ],
   "Not strictly better than the default: it trades a broad persona for a much narrower surface. In our own lab runs it scored worse on an audit suite. Test it against your target.": [
     "src/lib/fields.ts"
@@ -2646,6 +2784,9 @@
   "One flag per line. Appended verbatim, after everything else.": [
     "src/components/ProfileEditor.tsx"
   ],
+  "One list of profiles for everyone, kept in a folder of your own.": [
+    "src/components/SettingsModal.tsx"
+  ],
   "One noise result for this profile on every site, instead of a different one per site. On for new profiles. Needs engine r60.": [
     "src/lib/fields.ts"
   ],
@@ -2695,11 +2836,17 @@
   "Open disk image": [
     "src/components/UpdateBanner.tsx"
   ],
+  "Open folder": [
+    "src/components/TeamSection.tsx"
+  ],
   "Open its cloud window": [
     "src/components/Sidebar.tsx"
   ],
   "Open now": [
     "src/components/Sidebar.tsx"
+  ],
+  "Open on a teammate's computer right now.": [
+    "src/components/ProfileCard.tsx"
   ],
   "Open on this computer": [
     "src/components/ProfileInspector.tsx",
@@ -3290,6 +3437,9 @@
   "Save changes": [
     "src/components/TemplateDialogs.tsx"
   ],
+  "Save mine": [
+    "app/page.tsx"
+  ],
   "Save profile": [
     "src/components/ProfileEditor.tsx"
   ],
@@ -3523,6 +3673,51 @@
   "Settings ({shortcut})": [
     "app/page.tsx"
   ],
+  "Share": [
+    "src/components/TeamShareDialog.tsx"
+  ],
+  "Share its logins too": [
+    "src/components/ProfileCard.tsx",
+    "src/components/TeamShareDialog.tsx"
+  ],
+  "Share the folder with them, then send this code. They paste it under Join with a code.": [
+    "src/components/TeamSection.tsx"
+  ],
+  "Share with the team…": [
+    "app/page.tsx",
+    "src/components/ProfileCard.tsx"
+  ],
+  "Share {n} profiles with the team?": [
+    "app/page.tsx"
+  ],
+  "Share “{name}” with the team?": [
+    "app/page.tsx"
+  ],
+  "Shared folder": [
+    "src/components/TeamSection.tsx"
+  ],
+  "Shared ones go off the team's list for everyone.": [
+    "app/page.tsx"
+  ],
+  "Shared with the team": [
+    "src/components/ProfileCard.tsx",
+    "src/lib/workspace.ts"
+  ],
+  "Shared with the team. Last changed by {name}, {when}.": [
+    "src/components/ProfileCard.tsx"
+  ],
+  "Shared {n} profiles with the team.": [
+    "app/page.tsx"
+  ],
+  "Shared “{name}” with the team.": [
+    "app/page.tsx"
+  ],
+  "Shared: a profile's settings, with its proxy login, 2FA secret and task values, and its logins unless you leave them out. Not shared: history, extensions' data and the cache.": [
+    "src/components/TeamSection.tsx"
+  ],
+  "Shares its logins": [
+    "src/components/TeamConflictDialog.tsx"
+  ],
   "Shopping & prices": [
     "src/lib/taskExamples.ts"
   ],
@@ -3551,6 +3746,9 @@
   ],
   "Show in folder": [
     "src/components/UpdateBanner.tsx"
+  ],
+  "Show invite code": [
+    "src/components/TeamSection.tsx"
   ],
   "Show it in the list": [
     "src/components/Sidebar.tsx"
@@ -3613,11 +3811,17 @@
   "Simple": [
     "src/components/ProfileEditor.tsx"
   ],
+  "Sites": [
+    "src/components/TeamConflictDialog.tsx"
+  ],
   "Sites remember a browser by its device. Profiles that get another device can look like a new computer to them.": [
     "app/page.tsx"
   ],
   "Sites remember a browser by its device. With another device, “{name}” can look like a new computer to them.": [
     "app/page.tsx"
+  ],
+  "Sites see two browsers on one account, and afterwards someone has to choose which logins to keep. Ask them to close it first if you can.": [
+    "src/lib/launchError.ts"
   ],
   "Skipped {names}: the browser is running — stop it first.": [
     "src/components/StorageSection.tsx"
@@ -3628,11 +3832,17 @@
   "Social & messaging": [
     "src/lib/taskExamples.ts"
   ],
+  "Some files of the team have not arrived yet. Wait until the folder has synced, then try again.": [
+    "src/components/TeamSection.tsx"
+  ],
   "Some sites hash a 2D canvas and treat a result they have never seen as tampering. Off, a page reads this computer's real canvas result, which is the same for every profile on this computer.": [
     "src/lib/fields.ts"
   ],
   "Something other than this app ended the browser ({code}) — Task Manager, a script, or the system.": [
     "src/lib/launchError.ts"
+  ],
+  "Something went wrong.": [
+    "src/components/TeamSection.tsx"
   ],
   "Sort": [
     "app/page.tsx"
@@ -3808,6 +4018,20 @@
   "Tasks are run by Jet, a free open-source helper on this PC. Set it up once:": [
     "src/components/JetSetup.tsx"
   ],
+  "Team": [
+    "src/components/ProfileInspector.tsx",
+    "src/components/SettingsModal.tsx",
+    "src/components/TeamSection.tsx"
+  ],
+  "Team name": [
+    "src/components/TeamSection.tsx"
+  ],
+  "Team settings": [
+    "app/page.tsx"
+  ],
+  "Teammates are signed in where you are. Cookies and site data are sent each time its browser closes, for the first time after you use it next.": [
+    "src/components/TeamShareDialog.tsx"
+  ],
   "Template": [
     "src/components/BulkCreateDialog.tsx",
     "src/lib/templates.ts"
@@ -3842,6 +4066,12 @@
   ],
   "That file is over 20 MB — too big to be a cookie file or a profile list.": [
     "src/components/MigrateDialog.tsx"
+  ],
+  "That folder belongs to another team than this invite code.": [
+    "src/components/TeamSection.tsx"
+  ],
+  "That invite code is not complete. Copy all of it.": [
+    "src/components/TeamSection.tsx"
   ],
   "That otpauth:// link could not be read.": [
     "src/components/TotpField.tsx"
@@ -3940,6 +4170,9 @@
   "The exit has moved since “Resolve from proxy” stored {ip} as the WebRTC IP. Each launch looks it up again, so the browser will report {exit}.": [
     "src/lib/proxyReport.ts"
   ],
+  "The folder could not be read or written. Check that it is shared with you for editing.": [
+    "src/components/TeamSection.tsx"
+  ],
   "The free plan only runs the latest build, so this pin will be refused. Change it to Latest, or use a Pro key.": [
     "src/components/ProfileCard.tsx"
   ],
@@ -3954,6 +4187,9 @@
   ],
   "The included residential IP": [
     "src/components/CloudFields.tsx"
+  ],
+  "The invite code does not open this team.": [
+    "src/components/TeamSection.tsx"
   ],
   "The key a site shows when you turn on 2FA (or the otpauth:// link in its QR code).": [
     "src/lib/fields.ts"
@@ -4054,6 +4290,18 @@
   "The switch for all noise. On by default. Off turns canvas 2D and WebGL noise off together, and the two tick boxes below are then greyed out.": [
     "src/lib/fields.ts"
   ],
+  "The team folder is not there. Check that its drive or sync app is running.": [
+    "src/components/TeamSection.tsx"
+  ],
+  "The team has a new invite code. Ask a teammate for it, and enter it in the Team settings.": [
+    "src/components/TeamSection.tsx"
+  ],
+  "The team has a new invite code. Enter it to go on; what you changed meanwhile is kept and sent.": [
+    "src/components/TeamSection.tsx"
+  ],
+  "The team key could not be read on this computer. Leave the team and join again with the invite code.": [
+    "src/components/TeamSection.tsx"
+  ],
   "The web version always uses the verified Clearcote download. To run your own browser build, choose it in the desktop app on this computer: the helper uses the same setting.": [
     "src/lib/helperBridge.ts"
   ],
@@ -4066,8 +4314,14 @@
   "There are no profiles yet.": [
     "src/components/ExtensionsView.tsx"
   ],
+  "There is already a team in that folder. Join it with its invite code.": [
+    "src/components/TeamSection.tsx"
+  ],
   "There's no build “{version}”": [
     "src/lib/launchError.ts"
+  ],
+  "These are shared already.": [
+    "app/page.tsx"
   ],
   "These steps run exactly as written next time. Use {{name}} for a task value, as in the goal.": [
     "src/components/StepEditor.tsx"
@@ -4091,13 +4345,26 @@
     "src/components/HelperGate.tsx"
   ],
   "This computer": [
+    "src/components/TeamConflictDialog.tsx",
     "src/lib/fields.ts"
+  ],
+  "This computer already had this profile, and it differs from the team's. Choose which one to go on with.": [
+    "src/components/TeamConflictDialog.tsx"
   ],
   "This computer has no graphics card: it draws unlike this device": [
     "src/lib/deviceMatch.ts"
   ],
+  "This computer has no system key store, so the team key is kept in a file only your account can read.": [
+    "src/components/TeamSection.tsx"
+  ],
   "This computer is a virtual machine ({vm}): it draws unlike this device": [
     "src/lib/deviceMatch.ts"
+  ],
+  "This computer is already in a team. Leave it first.": [
+    "src/components/TeamSection.tsx"
+  ],
+  "This computer is not in a team.": [
+    "src/components/TeamSection.tsx"
   ],
   "This computer's own connection": [
     "src/components/ProfileInspector.tsx"
@@ -4150,6 +4417,9 @@
   "This profile can't run in the cloud as set": [
     "src/lib/launchError.ts"
   ],
+  "This profile changed while you were editing": [
+    "app/page.tsx"
+  ],
   "This profile has no proxy.": [
     "src/components/CloudFields.tsx"
   ],
@@ -4173,6 +4443,9 @@
     "src/lib/launchError.ts"
   ],
   "This profile is running in the cloud": [
+    "src/lib/launchError.ts"
+  ],
+  "This profile is shared with your team, and only the desktop app keeps its logins in step.": [
     "src/lib/launchError.ts"
   ],
   "This profile is still saving in the cloud": [
@@ -4204,6 +4477,9 @@
   ],
   "This task asks for nothing: it does the same thing on every profile.": [
     "src/components/TasksView.tsx"
+  ],
+  "This team was made by a newer version of the app. Update the app first.": [
+    "src/components/TeamSection.tsx"
   ],
   "Through an HTTP proxy a browser sends a Proxy-Connection header on plain-HTTP requests, and every proxied connection shows proxy-shaped connect and TLS timing. This sends Connection instead and reports the timing like a reused connection.": [
     "src/lib/fields.ts"
@@ -4328,6 +4604,9 @@
   "Two reads of one canvas that disagree prove the pixels were changed. Keep this on; no site is known to time partial WebGL reads.": [
     "src/lib/fields.ts"
   ],
+  "Two versions of it are waiting for a choice.": [
+    "src/components/ProfileCard.tsx"
+  ],
   "Type": [
     "src/components/StepTimeline.tsx"
   ],
@@ -4450,6 +4729,9 @@
   ],
   "Updating…": [
     "src/components/ExtensionsView.tsx"
+  ],
+  "Use a folder your team already shares: Dropbox, OneDrive, Google Drive, Syncthing or a network drive. The app encrypts what it puts there, so the storage provider and Clearcote cannot read it.": [
+    "src/components/TeamSection.tsx"
   ],
   "Use a generated computer": [
     "src/components/ProfileEditor.tsx"
@@ -4665,6 +4947,15 @@
   "Which graphics card this profile reports to WebGL. Leave it on the persona default unless you need a particular card.": [
     "src/lib/fields.ts"
   ],
+  "Which logins for “{name}”?": [
+    "src/components/TeamConflictDialog.tsx"
+  ],
+  "Which logins should it use?": [
+    "src/lib/launchError.ts"
+  ],
+  "Which version of “{name}”?": [
+    "src/components/TeamConflictDialog.tsx"
+  ],
   "Who this profile is. The seed drives a coherent persona; a captured fingerprint replaces it with a real machine's values.": [
     "src/lib/fields.ts"
   ],
@@ -4719,6 +5010,9 @@
   "Working out which browser build launches.": [
     "src/lib/launchTarget.ts"
   ],
+  "Working…": [
+    "src/components/TeamSection.tsx"
+  ],
   "Works · {exit}": [
     "src/lib/proxyReport.ts"
   ],
@@ -4752,6 +5046,9 @@
   "Your Clearcote helper is older than this feature. Download the newest helper and start it again.": [
     "src/components/SettingsModal.tsx"
   ],
+  "Your changes are kept here and sent when it is back.": [
+    "app/page.tsx"
+  ],
   "Your cloud balance is too low": [
     "src/lib/launchError.ts"
   ],
@@ -4764,6 +5061,9 @@
   "Your licence key wasn't accepted": [
     "src/lib/launchError.ts"
   ],
+  "Your name, as teammates see it": [
+    "src/components/TeamSection.tsx"
+  ],
   "Your plan's browser limit is reached": [
     "src/lib/launchError.ts"
   ],
@@ -4772,6 +5072,9 @@
   ],
   "Your steps are removed. The next run works the task out again with the model, and Jet learns its steps anew.": [
     "src/components/StepEditor.tsx"
+  ],
+  "Your team changed {n} profiles.": [
+    "app/page.tsx"
   ],
   "a 2-letter country code": [
     "src/components/CloudFields.tsx"
@@ -4808,6 +5111,9 @@
   ],
   "android — mobile persona": [
     "src/lib/fields.ts"
+  ],
+  "another profile here has the same id, so the team's one is not shown": [
+    "src/components/TeamSection.tsx"
   ],
   "any": [
     "src/components/CloudFields.tsx"
@@ -4856,7 +5162,8 @@
     "src/lib/webPreview.ts"
   ],
   "checked {when}": [
-    "src/components/ExtensionsView.tsx"
+    "src/components/ExtensionsView.tsx",
+    "src/components/TeamSection.tsx"
   ],
   "choose a browser": [
     "src/lib/webPreview.ts"
@@ -4887,6 +5194,9 @@
   ],
   "deny list": [
     "src/lib/fields.ts"
+  ],
+  "different (secret)": [
+    "src/components/TeamConflictDialog.tsx"
   ],
   "download the browser": [
     "src/lib/webPreview.ts"
@@ -4941,6 +5251,15 @@
   ],
   "in the cloud": [
     "src/components/Sidebar.tsx"
+  ],
+  "it could not be saved; it is tried again at every check": [
+    "src/components/TeamSection.tsx"
+  ],
+  "its captured fingerprint file is missing on this computer": [
+    "src/components/TeamSection.tsx"
+  ],
+  "its captured fingerprint has not arrived yet": [
+    "src/components/TeamSection.tsx"
   ],
   "just now": [
     "src/lib/profileList.ts"
@@ -5009,6 +5328,9 @@
   ],
   "not kept; every session starts empty.": [
     "src/components/CloudFields.tsx"
+  ],
+  "not set": [
+    "src/components/TeamConflictDialog.tsx"
   ],
   "off": [
     "src/lib/fields.ts"
@@ -5100,6 +5422,12 @@
   "supply your own — nothing sensitive is written to disk": [
     "src/lib/fields.ts"
   ],
+  "team": [
+    "src/components/ProfileCard.tsx"
+  ],
+  "team · waiting": [
+    "src/components/ProfileCard.tsx"
+  ],
   "the address contains": [
     "src/components/StepEditor.tsx"
   ],
@@ -5181,6 +5509,21 @@
   "{builds} browser builds · {copies} copies · {profiles} profile data": [
     "src/components/StorageSection.tsx"
   ],
+  "{by} changed “{name}”.": [
+    "app/page.tsx"
+  ],
+  "{by} has “{name}” open too. Close one of them, or someone has to choose which logins to keep.": [
+    "app/page.tsx"
+  ],
+  "{by} shared “{name}”.": [
+    "app/page.tsx"
+  ],
+  "{by} took “{name}” off the team's list.": [
+    "app/page.tsx"
+  ],
+  "{by} took “{name}” off the team's list. It stays here as a personal profile, with its logins.": [
+    "app/page.tsx"
+  ],
   "{code}. The profile's data is not affected; launch it again.": [
     "src/lib/launchError.ts"
   ],
@@ -5217,6 +5560,14 @@
   ],
   "{name} (running)": [
     "src/components/ProfileCard.tsx"
+  ],
+  "{name} (you)": [
+    "src/components/TeamConflictDialog.tsx",
+    "src/components/TeamSection.tsx"
+  ],
+  "{name} has it open": [
+    "src/components/ProfileCard.tsx",
+    "src/lib/launchError.ts"
   ],
   "{name} — Cloud": [
     "src/components/CloudViewer.tsx"
@@ -5318,6 +5669,9 @@
   "{n} settings match “{query}”": [
     "src/components/ProfileEditor.tsx"
   ],
+  "{n} shared profiles": [
+    "src/components/TeamSection.tsx"
+  ],
   "{n} steps": [
     "src/components/StepTimeline.tsx"
   ],
@@ -5391,6 +5745,9 @@
   "“{name}” exits in {place}.": [
     "app/page.tsx"
   ],
+  "“{name}” goes on with this version: {by}.": [
+    "app/page.tsx"
+  ],
   "“{name}” has changes that are not saved.": [
     "app/page.tsx"
   ],
@@ -5399,6 +5756,9 @@
   ],
   "“{name}” is up to date ({version}).": [
     "src/components/ExtensionsView.tsx"
+  ],
+  "“{name}” keeps more site data than can be shared. Its cookies went to the team, part of its site data did not.": [
+    "app/page.tsx"
   ],
   "“{name}” now uses this device.": [
     "app/page.tsx"

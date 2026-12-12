@@ -170,6 +170,9 @@ export interface Profile {
    *  measured for (scheme host:port, no credentials): a changed proxy makes it stale. */
   lastGeo?: LastGeo;
   userDataDir?: string;
+  /** In a team: false keeps this profile's cookies and site data on each computer; anything else shares them
+   *  with it (electron/team/logins.ts). Without a team it means nothing. */
+  teamLogins?: boolean;
   /** Running this profile on Clearcote's servers instead of this PC (electron/cloudbody.ts). */
   cloud?: CloudOptions;
   /** Values a task run on this profile fills in: a goal saying "Log in as {{email}}" types this

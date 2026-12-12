@@ -20,6 +20,7 @@ import type { JetStatus, KeyState } from "./jetsetup";
 import type { SavedTask } from "./tasks";
 import type { EditStep } from "./taskskill";
 import type { ExtensionEntry } from "./extensions";
+import type { TeamEvent, TeamResult, TeamStatus } from "./team/sync";
 
 type ExtResult = { ok: true; extension: ExtensionEntry } | { ok: false; error: string };
 
@@ -70,7 +71,7 @@ const api = {
   openExternal: (url: string): Promise<boolean> => ipcRenderer.invoke("openExternal", url),
   /** What a profile on "Latest" launches right now (drives the header pill). */
   launchTarget: (): Promise<LaunchTarget> => ipcRenderer.invoke("launchTarget"),
-  launch: (p: Profile): Promise<LaunchResult> => ipcRenderer.invoke("launch", p),
+  launch: (p: Profile, opts?: { teamAnyway?: boolean }): Promise<LaunchResult> => ipcRenderer.invoke("launch", p, opts),
   stop: (id: string): Promise<StopOutcome> => ipcRenderer.invoke("stop", id),
   running: (): Promise<string[]> => ipcRenderer.invoke("running"),
   /** Run one task on many profiles with Jet (electron/jetsync.ts). */
@@ -114,6 +115,24 @@ const api = {
     status: (): Promise<JetStatus> => ipcRenderer.invoke("jet:status"),
     install: (): Promise<{ ok: true; status: JetStatus } | { ok: false; error: string }> => ipcRenderer.invoke("jet:install"),
     checkKey: (key?: string): Promise<KeyState> => ipcRenderer.invoke("jet:checkKey", key),
+  },
+  /** Profiles shared with a team through a folder of the team's own (electron/team/sync.ts). */
+  team: {
+    status: (): Promise<TeamStatus> => ipcRenderer.invoke("team:status"),
+    pickFolder: (): Promise<string | null> => ipcRenderer.invoke("team:pickFolder"),
+    create: (folder: string, name: string, me: string): Promise<TeamResult> => ipcRenderer.invoke("team:create", folder, name, me),
+    join: (folder: string, code: string, me: string): Promise<TeamResult> => ipcRenderer.invoke("team:join", folder, code, me),
+    invite: (): Promise<{ ok: boolean; code?: string; error?: string }> => ipcRenderer.invoke("team:invite"),
+    leave: (): Promise<TeamResult> => ipcRenderer.invoke("team:leave"),
+    renew: (): Promise<TeamResult> => ipcRenderer.invoke("team:renew"),
+    rejoin: (code: string): Promise<TeamResult> => ipcRenderer.invoke("team:rejoin", code),
+    share: (ids: string[]): Promise<TeamResult> => ipcRenderer.invoke("team:share", ids),
+    unshare: (ids: string[]): Promise<TeamResult> => ipcRenderer.invoke("team:unshare", ids),
+    resolve: (id: string, key: string): Promise<TeamResult> => ipcRenderer.invoke("team:resolve", id, key),
+    sync: (): Promise<TeamStatus> => ipcRenderer.invoke("team:sync"),
+    openFolder: (): Promise<boolean> => ipcRenderer.invoke("team:openFolder"),
+    onChanged: (cb: (s: TeamStatus) => void) => on<TeamStatus>("team:changed", cb),
+    onNews: (cb: (n: TeamEvent[]) => void) => on<TeamEvent[]>("team:news", cb),
   },
   /** A running profile's local DevTools endpoint (launched with automation), or null. */
   cdpEndpoint: (id: string): Promise<string | null> => ipcRenderer.invoke("cdp:endpoint", id),

@@ -49,6 +49,8 @@ export default function Sidebar(props: {
   tag: string | null;
   onTag: (tag: string | null) => void;
   proxies: number;
+  /** In a team: its list gets its own entry. */
+  inTeam?: boolean;
   /** Saved tasks (desktop only; undefined hides the entry). */
   tasks?: number;
   /** Extensions kept on this computer (undefined hides the entry). */
@@ -61,7 +63,7 @@ export default function Sidebar(props: {
   /** Bottom row: the build pill, theme, shortcuts, settings. */
   footer: React.ReactNode;
 }) {
-  const views: ViewKey[] = ["all", "running", "attention", "recent"];
+  const views: ViewKey[] = ["all", "running", "attention", "recent", ...(props.inTeam ? (["team"] as const) : [])];
   const profilesPage = props.page === "profiles";
   return (
     <aside

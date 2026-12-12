@@ -8,7 +8,7 @@ import { t } from "@/lib/i18n";
 import { displayName, geoLabel, proxySummary, relativeTime, versionInfo } from "@/lib/profileList";
 import { personaLabel } from "@/lib/workspace";
 import Menu from "./Menu";
-import { profileMenuItems, type CardProps } from "./ProfileCard";
+import { profileMenuItems, TeamChip, type CardProps } from "./ProfileCard";
 
 export interface RowProps extends CardProps {
   /** Why this profile needs attention, if it does (the Issues column). */
@@ -89,6 +89,7 @@ function Row(props: RowProps) {
           {name}
         </div>
         {p.group && <div className="truncate text-[11px] text-fog/40">{p.group}</div>}
+        {props.team && <TeamChip team={props.team} onResolve={props.onResolve} />}
       </td>
       <td className="max-w-[13rem] px-2 py-2 text-[12px]">
         {props.cloud ? (
