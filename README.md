@@ -227,6 +227,31 @@ different screens, languages or cookie banners still do the right thing.
   profile runs, any program on this PC can use that port. Desktop app only: the web version cannot run
   tasks or open the port.
 
+## Share profiles with a team
+
+Settings → Team keeps one list of profiles in step between teammates, through a folder you already share:
+Dropbox, OneDrive, Google Drive, Syncthing or a network drive. Clearcote hosts nothing. The app encrypts every
+file it puts there, so neither the storage provider nor Clearcote can read it.
+
+1. One person creates the team in that folder and copies the invite code.
+2. Each teammate picks the same folder on their own computer and pastes the code.
+3. **Share with the team…** in a profile's menu puts it on everyone's list. Other profiles stay personal.
+
+- Shared: the profile's settings, with its proxy login, 2FA secret and task values, and its logins: cookies,
+  localStorage and IndexedDB. Untick **Share its logins too** to keep those on each computer. Not shared:
+  history, extensions' data and the cache. An extension has to be installed on each computer.
+- Logins are sent when the profile's browser closes, and are put in place at the next launch on another
+  computer. How soon they are there is up to your sync tool. Some sites tie a login to the IP address or the
+  device, so use the same proxy; a site can still ask someone to sign in again. Clearing a shared profile's browser
+  data only frees the space: its logins come back from the team at the next launch.
+- The card says who has a profile open. Launching it as well asks first. If two people did have it open, both
+  sets of logins are kept and the app asks which one everyone goes on with.
+- When two people change a profile at the same time, both versions are kept and the app asks which one to use.
+- The invite code opens everything the team shares, so send it privately. When someone leaves: stop sharing the
+  folder with them, then Settings → Team → **New invite code…**. Everyone else enters the new code once. Change
+  the proxy logins and passwords that person has seen; a new code cannot take those back.
+- Desktop app only: the web version shows shared profiles but does not launch them. How it works: [docs/team-space.md](docs/team-space.md).
+
 ## Revoked certificates
 
 Real Chrome downloads Google's certificate revocation list (CRLSet) in the background, which is how a

@@ -223,6 +223,8 @@ export default function ProfileInspector(
         <dl className="grid grid-cols-[6.5rem_1fr] gap-x-2 gap-y-1 px-1 text-[11px] text-fog/45">
           <Fact k={t("Created")} v={when(p.createdAt)} />
           <Fact k={t("Changed")} v={when(p.updatedAt)} />
+          {props.team?.used && <Fact k={t("Last used by")} v={`${props.team.used.by} · ${when(props.team.used.at)}`} />}
+          {props.team?.by && <Fact k={t("Team")} v={`${props.team.by} · ${when(props.team.at)}`} />}
         </dl>
       </div>
     </aside>

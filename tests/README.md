@@ -30,6 +30,10 @@ Four layers:
   > Note: `args.test.ts` used to be the only arg coverage, and it tests the **preview** builder.
   > The launcher was a separate hand-maintained copy and had silently drifted from it. Both now
   > delegate to `electron/fpargs.ts`; keep new switches there so one test run covers both paths.
+  - `team.sync.test.ts` — several computers in one team over an in-memory folder that delivers late: edits, two
+    edits at once, deletes, offline, captured fingerprints, what is never shared, logins, who has what open, a new
+    invite code. `team.logins.test.ts` — what a login archive holds, and what a forged one cannot write. `team.folder.test.ts` — the
+    same folder on a real disk, invite codes, and Delete / Undo through the handlers
   - `profiles.test.ts` — delete to trash + undo + purge (with real files; on Windows also a data
     folder held open, which must leave everything in place), safe ids, `markLaunched` touching only
     `lastLaunchedAt`, and an import that never overwrites.
@@ -150,6 +154,9 @@ Four layers:
   Set `E2E_OUTCOMES=<file>` to record which of the two accepted outcomes the licence-dependent
   tests took.
 
+  `team.app.e2e.test.ts` runs two built apps as a team over one folder (create, join, share, two versions,
+  Delete / Undo). Run: `CLEARCOTE_APP_E2E=1 npx vitest run tests/team.app.e2e.test.ts`.
+  `team.browser.e2e.test.ts` does it with real browsers and a site that signs in: see the top of the file.
   `cloud.app.e2e.test.ts` runs the built app against a hosted API and worker on 127.0.0.1
   (`helpers/fakecloud.ts`, which follows the service's rules): the key saved and checked, the
   session the main process builds, one attach and let go, the live window with frames and input,

@@ -18,6 +18,7 @@ import {
   type StartRequest,
   type SavedTask,
   type ExtensionEntry,
+  type TeamStatus,
 } from "@/lib/ipc";
 import ProfileEditor from "@/components/ProfileEditor";
 import SettingsModal, { type Section as SettingsSection } from "@/components/SettingsModal";
@@ -41,6 +42,9 @@ import type { TaskExample } from "@/lib/taskExamples";
 import ExtensionsView from "@/components/ExtensionsView";
 import { copyText, totpToCopy } from "@/components/TotpCode";
 import DevicesView from "@/components/DevicesView";
+import TeamConflictDialog from "@/components/TeamConflictDialog";
+import TeamShareDialog from "@/components/TeamShareDialog";
+import { teamError } from "@/components/TeamSection";
 import { planAssign, type HostFacts } from "@/lib/deviceMatch";
 import type { LibraryProfile } from "@/lib/ipc";
 import Menu from "@/components/Menu";
@@ -423,6 +427,84 @@ function Manager() {
     return () => clearTimeout(tm);
   }, [toast]);
 
+  // ── Team ──────────────────────────────────────────────────────────────────
+  // The team this computer shares profiles with (desktop app only), now and after every change. What a
+  // teammate did is said in one line, with their name, so a profile never changes without a word.
+  const [team, setTeam] = useState<TeamStatus | null>(null);
+  const [conflictId, setConflictId] = useState<string | null>(null);
+  useEffect(() => {
+    const tm = api.team;
+    if (!tm) return;
+    let alive = true;
+    const offChanged = tm.onChanged((s) => {
+      setTeam(s);
+      void refresh();
+    });
+    const offNews = tm.onNews((n) => {
+      void refresh();
+      if (n.length > 1) {
+        notify(t("Your team changed {n} profiles.", { n: n.length }));
+        return;
+      }
+      const { kind, name, by } = n[0];
+      notify(
+        kind === "added"
+          ? t("{by} shared “{name}”.", { by, name })
+          : kind === "updated"
+            ? t("{by} changed “{name}”.", { by, name })
+            : kind === "removed"
+              ? t("{by} took “{name}” off the team's list.", { by, name })
+              : kind === "overlap"
+                ? t("{by} has “{name}” open too. Close one of them, or someone has to choose which logins to keep.", { by, name })
+                : kind === "toobig"
+                  ? t("“{name}” keeps more site data than can be shared. Its cookies went to the team, part of its site data did not.", { name })
+                  : t("{by} took “{name}” off the team's list. It stays here as a personal profile, with its logins.", { by, name }),
+      );
+    });
+    void tm.status().then((s) => alive && setTeam(s));
+    return () => {
+      alive = false;
+      offChanged();
+      offNews();
+    };
+  }, [refresh, notify]);
+  const inTeam = team?.joined ? team : null;
+  const teamSet = useMemo(() => new Set(inTeam ? Object.keys(inTeam.items) : []), [inTeam]);
+  const conflictIds = useMemo(() => new Set(inTeam?.conflicts.map((c) => c.id) ?? []), [inTeam]);
+  const openConflict = inTeam?.conflicts.find((c) => c.id === conflictId);
+
+  const [sharing, setSharing] = useState<Profile[] | null>(null);
+  function shareWithTeam(list: Profile[]) {
+    const some = list.filter((p) => !teamSet.has(p.id) && !conflictIds.has(p.id));
+    if (!some.length) {
+      notify(t("These are shared already."));
+      return;
+    }
+    setSharing(some);
+  }
+  async function shareNow(some: Profile[], logins: boolean) {
+    setSharing(null);
+    for (const p of some) if ((p.teamLogins !== false) !== logins) await setTeamLogins(p, logins);
+    const r = await api.team!.share(some.map((p) => p.id));
+    if (!r.ok) notify(teamError(r), { tone: "error" });
+    else notify(some.length === 1 ? t("Shared “{name}” with the team.", { name: displayName(some[0]) }) : t("Shared {n} profiles with the team.", { n: some.length }));
+  }
+  async function setTeamLogins(p: Profile, on: boolean) {
+    const { teamLogins: _was, ...rest } = (await api.profiles.get(p.id)) ?? p;
+    await api.profiles.save(on ? rest : { ...rest, teamLogins: false });
+    await refresh();
+  }
+  async function makePersonal(p: Profile) {
+    const ok = await confirm({
+      title: t("Make “{name}” personal?", { name: displayName(p) }),
+      body: t("It goes off the team's list for everyone and stays here. Teammates who have used it keep their copy."),
+      confirmLabel: t("Make personal"),
+    });
+    if (!ok) return;
+    const r = await api.team!.unshare([p.id]);
+    if (!r.ok) notify(teamError(r), { tone: "error" });
+  }
+
   // ── Editor ────────────────────────────────────────────────────────────────
   const editorDirty = !!(editing && editingInitial && isProfileDirty(editing, editingInitial));
 
@@ -549,9 +631,26 @@ function Manager() {
     notify(t("“{name}” now uses this device.", { name: displayName(profile) }));
   }
 
-  async function save(p: Profile): Promise<Profile> {
+  /** Null when the person chose not to save after all. */
+  async function save(p: Profile): Promise<Profile | null> {
     const id = p.id || `${slugify(p.name) || "profile"}-${randomSeed().slice(0, 4)}`;
     const from = !p.id ? editingFrom : null;
+    // A teammate's change arrived while the editor was open: saving the whole profile would undo it unseen.
+    if (p.id && editingInitial && teamSet.has(p.id)) {
+      const now = await api.profiles.get(p.id);
+      if (now && now.updatedAt !== editingInitial.updatedAt) {
+        const ok = await confirm({
+          title: t("This profile changed while you were editing"),
+          body: t("Last changed by {name}. Saving yours replaces that change for everyone. To see it first, close the editor without saving and open the profile again.", {
+            name: inTeam?.items[p.id]?.by ?? "?",
+          }),
+          confirmLabel: t("Save mine"),
+          cancelLabel: t("Keep editing"),
+          tone: "danger",
+        });
+        if (!ok) return null;
+      }
+    }
     const saved = await api.profiles.save({ ...p, id });
     closeEditorNow();
     await refresh();
@@ -597,7 +696,8 @@ function Manager() {
   /** "Create & launch": the saved copy is what launches, as the web version's helper only launches
    *  stored profiles. */
   async function saveAndLaunch(p: Profile) {
-    await launch(await save(p));
+    const saved = await save(p);
+    if (saved) await launch(saved);
   }
 
   function duplicate(p: Profile) {
@@ -623,6 +723,7 @@ function Manager() {
             "This removes the profile <em>and its saved browser data</em> — cookies, logins, history and extensions. You can undo it for a few seconds.",
             { em: (s) => <span className="text-fog/80">{s}</span> },
           )}
+          {teamSet.has(p.id) && <span className="mt-2 block text-warn">{t("It is shared: it goes off the team's list for everyone.")}</span>}
         </>
       ),
       confirmLabel: t("Delete"),
@@ -689,12 +790,12 @@ function Manager() {
 
   /** Launch one profile. Resolves to the failure code, if it failed — bulk launch stops on a
    *  plan's browser limit instead of piling the same error onto every card. */
-  async function launch(p: Profile): Promise<{ ok: boolean; code?: string }> {
+  async function launch(p: Profile, opts?: { teamAnyway?: boolean }): Promise<{ ok: boolean; code?: string }> {
     setLaunchingId(p.id);
     setDl(null);
     setNotices(({ [p.id]: _old, ...rest }) => rest);
     try {
-      const r = await api.launch(p);
+      const r = await api.launch(p, opts);
       if (r.ok) {
         // The main process records the launch (lastLaunchedAt) on the saved profile itself.
         await refresh();
@@ -756,6 +857,8 @@ function Manager() {
 
   async function noticeAction(p: Profile, a: NoticeAction) {
     if (a.kind === "retry") void launch(p);
+    else if (a.kind === "team-anyway") void launch(p, { teamAnyway: true });
+    else if (a.kind === "team-choose") setConflictId(p.id);
     else if (a.kind === "retry-cloud") void cloudStart(p);
     else if (a.kind === "topup") void api.openExternal(CLOUD_TOPUP_URL);
     else if (a.kind === "settings") setSettingsOpen(a.section);
@@ -939,20 +1042,20 @@ function Manager() {
   const activeSet = useMemo(() => new Set(active), [active]);
   const attentionSet = useMemo(() => new Set(attention.keys()), [attention]);
   const viewCounts = useMemo(() => {
-    const o = { active: activeSet, attention: attentionSet };
+    const o = { active: activeSet, attention: attentionSet, team: teamSet };
     const n = (v: ViewKey) => profiles.filter((p) => inView(p, v, o)).length;
-    return { all: profiles.length, running: n("running"), attention: n("attention"), recent: n("recent") };
-  }, [profiles, activeSet, attentionSet]);
+    return { all: profiles.length, running: n("running"), attention: n("attention"), recent: n("recent"), team: n("team") };
+  }, [profiles, activeSet, attentionSet, teamSet]);
   const filtered = useMemo(
     () =>
       sortProfiles(
         filterProfiles(profiles, { query, tag: tagFilter ?? undefined, group: groupFilter?.key, runningOnly }, active).filter((p) =>
-          inView(p, view, { active: activeSet, attention: attentionSet }),
+          inView(p, view, { active: activeSet, attention: attentionSet, team: teamSet }),
         ),
         active,
         sort,
       ),
-    [profiles, query, tagFilter, groupFilter, runningOnly, active, sort, view, activeSet, attentionSet],
+    [profiles, query, tagFilter, groupFilter, runningOnly, active, sort, view, activeSet, attentionSet, teamSet],
   );
   const proxyRows = useMemo(() => proxyInventory(profiles), [profiles]);
   const tagList = useMemo(() => tagCounts(profiles), [profiles]);
@@ -1093,6 +1196,9 @@ function Manager() {
           {skipped
             ? " " + (skipped === 1 ? t("1 running profile is left alone.") : t("{n} running profiles are left alone.", { n: skipped }))
             : ""}
+          {deletable.some((p) => teamSet.has(p.id)) && (
+            <span className="mt-2 block text-warn">{t("Shared ones go off the team's list for everyone.")}</span>
+          )}
         </>
       ),
       confirmLabel: t("Delete"),
@@ -1251,6 +1357,18 @@ function Manager() {
       onCopy: copy,
       onArrow: (key) => moveFocus(p.id, key),
       onDetails: () => setDetailsId(p.id),
+      ...(inTeam
+        ? {
+            team:
+              teamSet.has(p.id) || conflictIds.has(p.id)
+                ? { ...(inTeam.items[p.id] ?? { pending: false }), conflict: conflictIds.has(p.id) }
+                : undefined,
+            onShare: () => shareWithTeam([p]),
+            onTeamLogins: () => void setTeamLogins(p, p.teamLogins === false),
+            onUnshare: () => void makePersonal(p),
+            onResolve: () => setConflictId(p.id),
+          }
+        : {}),
     };
   }
   const detailsProfile = detailsId ? profiles.find((p) => p.id === detailsId) : undefined;
@@ -1495,6 +1613,7 @@ function Manager() {
       tag={tagFilter}
       onTag={(tag) => setTagFilter(tag)}
       proxies={proxyRows.length}
+      inTeam={!!inTeam}
       tasks={api.tasks && api.sync ? savedTasks.length : undefined}
       extensions={api.extensions ? extensions.length : undefined}
       devices={profiles.filter((p) => p.fingerprintProfile).length}
@@ -1672,6 +1791,18 @@ function Manager() {
             onReveal={() => updFile && api.update.reveal(updFile.path)}
             onOpenReleases={() => api.update.openReleases(update.releaseUrl)}
           />
+        )}
+
+        {inTeam?.error && (
+          <div role="status" className="mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-warn/30 bg-warn/5 px-3 py-2 text-xs text-warn" data-team-offline="1">
+            <span className="min-w-0 flex-1">
+              {teamError({ code: inTeam.error })}
+              {inTeam.error !== "KEY_LOST" && <> {t("Your changes are kept here and sent when it is back.")}</>}
+            </span>
+            <button className={btnGhost} onClick={() => setSettingsOpen("team")}>
+              {t("Team settings")}
+            </button>
+          </div>
         )}
 
         {page === "tasks" ? (
@@ -1954,6 +2085,11 @@ function Manager() {
             <button className={btnGhost} onClick={() => setPage("devices")} data-bulk-devices="1">
               {t("Assign devices…")}
             </button>
+            {inTeam && (
+              <button className={btnGhost} onClick={() => shareWithTeam(selectedProfiles)} data-bulk-share="1">
+                {t("Share with the team…")}
+              </button>
+            )}
             {api.sync && (
               <button className={btnGhost} onClick={() => openRunTask()} data-bulk-run-task="1">
                 {t("Run a task…")}
@@ -1988,11 +2124,33 @@ function Manager() {
           fromTemplate={editingFrom ? { name: editingFrom.name, detail: describeTemplate({ ...editingFrom, usedCount: 0 }) } : undefined}
         />
       )}
+      {sharing && (
+        <TeamShareDialog
+          title={sharing.length === 1 ? t("Share “{name}” with the team?", { name: displayName(sharing[0]) }) : t("Share {n} profiles with the team?", { n: sharing.length })}
+          onShare={(logins) => void shareNow(sharing, logins)}
+          onClose={() => setSharing(null)}
+        />
+      )}
+      {openConflict && (
+        <TeamConflictDialog
+          key={openConflict.versions.map((v) => v.key).join()}
+          conflict={openConflict}
+          onClose={() => setConflictId(null)}
+          onDone={(by) => {
+            setConflictId(null);
+            // "Which logins?" was on the card because a launch asked for it.
+            setNotices(({ [openConflict.id]: _old, ...rest }) => rest);
+            void refresh();
+            notify(t("“{name}” goes on with this version: {by}.", { name: openConflict.name, by }));
+          }}
+        />
+      )}
       {settingsOpen && (
         <SettingsModal
           binary={binary}
           settings={settings}
           initialSection={settingsOpen}
+          team={team}
           autoStartLogin={autoLogin}
           onPick={pickBinary}
           onSettingsReload={(s) => {

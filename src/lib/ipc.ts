@@ -375,6 +375,30 @@ export interface TasksApi {
 
 export type StepsResult<T> = ({ ok: true } & T) | { ok: false; error: string; code?: string };
 
+import type { TeamEvent, TeamResult, TeamStatus } from "../../electron/team/sync";
+export type { TeamConflict, TeamEvent, TeamResult, TeamStatus } from "../../electron/team/sync";
+/** Profiles shared with a team through a folder of the team's own (electron/team/sync.ts). */
+export interface TeamApi {
+  status: () => Promise<TeamStatus>;
+  pickFolder: () => Promise<string | null>;
+  create: (folder: string, name: string, me: string) => Promise<TeamResult>;
+  join: (folder: string, code: string, me: string) => Promise<TeamResult>;
+  /** The code that lets a teammate in. It holds the team key. */
+  invite: () => Promise<{ ok: boolean; code?: string; error?: string }>;
+  leave: () => Promise<TeamResult>;
+  /** A new key and code for the team; everyone else enters the new code (rejoin). */
+  renew: () => Promise<TeamResult>;
+  rejoin: (code: string) => Promise<TeamResult>;
+  share: (ids: string[]) => Promise<TeamResult>;
+  /** Off the team's list for everyone; the copy here stays. */
+  unshare: (ids: string[]) => Promise<TeamResult>;
+  resolve: (id: string, key: string) => Promise<TeamResult>;
+  sync: () => Promise<TeamStatus>;
+  openFolder: () => Promise<boolean>;
+  onChanged: (cb: (s: TeamStatus) => void) => () => void;
+  onNews: (cb: (n: TeamEvent[]) => void) => () => void;
+}
+
 export type ExtResult = { ok: true; extension: ExtensionEntry } | { ok: false; error: string };
 
 /** Extensions kept on this computer and turned on per profile (electron/extensions.ts). */
@@ -453,7 +477,8 @@ export interface ClearcoteApi {
   openExternal: (url: string) => Promise<boolean>;
   /** What a profile on "Latest" launches right now — drives the header pill. */
   launchTarget: () => Promise<LaunchTarget>;
-  launch: (p: Profile) => Promise<LaunchResult>;
+  /** `teamAnyway`: although a teammate has it open, or its newest logins are not here yet. */
+  launch: (p: Profile, opts?: { teamAnyway?: boolean }) => Promise<LaunchResult>;
   stop: (id: string) => Promise<StopOutcome>;
   running: () => Promise<string[]>;
   /** Run one task on many profiles with Jet. Desktop app only: absent in the web version. */
@@ -461,6 +486,8 @@ export interface ClearcoteApi {
   jetSetup?: JetSetupApi;
   tasks?: TasksApi;
   extensions?: ExtensionsApi;
+  /** Desktop app only: absent in the web version and the preview. */
+  team?: TeamApi;
   /** A running profile's local DevTools endpoint (launched with automation), or null. */
   cdpEndpoint?: (id: string) => Promise<string | null>;
   /** Profiles running on Clearcote's servers, and the viewer window that shows one. */

@@ -7,15 +7,16 @@
 // focus, scroll locking) now comes from the shared Dialog, and only the panel scrolls.
 
 import { useEffect, useId, useState } from "react";
-import { api, type Settings, type LicenseStatus, type CloudAccount } from "@/lib/ipc";
+import { api, type Settings, type LicenseStatus, type CloudAccount, type TeamStatus } from "@/lib/ipc";
 import { needsHelper } from "@/lib/webPreview";
 import Dialog, { DialogFooter, DialogHeader } from "./Dialog";
 import StorageSection from "./StorageSection";
 import TasksSection from "./TasksSection";
+import TeamSection from "./TeamSection";
 import { browserFileName, hostOs } from "@/lib/host";
 import { LOCALES, LOCALE_META, setLocale, t, tRich, tx, useLocale, type Locale } from "@/lib/i18n";
 
-export type Section = "general" | "browser" | "license" | "cloud" | "tasks" | "updates" | "storage";
+export type Section = "general" | "browser" | "license" | "cloud" | "team" | "tasks" | "updates" | "storage";
 
 /** Where a free key comes from: sign in with GitHub, Licenses, "Get it free" (the site's own FAQ). */
 export const FREE_KEY_URL = "https://www.clearcotelabs.com/dashboard/licenses";
@@ -47,6 +48,12 @@ const SECTIONS: { id: Section; label: string; title: string; blurb: string }[] =
     label: tx("Cloud"),
     title: tx("Cloud"),
     blurb: tx("Run profiles on Clearcote's servers instead of this PC, paid from your Clearcote balance."),
+  },
+  {
+    id: "team",
+    label: tx("Team"),
+    title: tx("Team"),
+    blurb: tx("One list of profiles for everyone, kept in a folder of your own."),
   },
   {
     id: "tasks",
@@ -135,6 +142,7 @@ export default function SettingsModal({
   autoStartLogin = false,
   onClose,
   initialSection = "browser",
+  team = null,
 }: {
   binary: string | null;
   settings: Settings;
@@ -147,6 +155,8 @@ export default function SettingsModal({
   onClose: () => void;
   /** Open on this section — the header pill and a launch error's action point at the right one. */
   initialSection?: Section;
+  /** The team this computer is in, as the page follows it. */
+  team?: TeamStatus | null;
 }) {
   const locale = useLocale();
   const [section, setSection] = useState<Section>(initialSection);
@@ -293,7 +303,7 @@ export default function SettingsModal({
           {/* Rail — a row of tabs on a narrow window */}
           <nav className="min-h-0 border-r border-line bg-ink/30 max-sm:border-b max-sm:border-r-0">
             <ul className="flex flex-col gap-0.5 p-2.5 max-sm:flex-row max-sm:overflow-x-auto">
-              {SECTIONS.map((s) => {
+              {SECTIONS.filter((s) => s.id !== "team" || api.team).map((s) => {
                 const on = s.id === section;
                 return (
                   <li key={s.id}>
@@ -744,6 +754,8 @@ export default function SettingsModal({
                 )}
               </Card>
             )}
+
+            {section === "team" && <TeamSection status={team} />}
 
             {section === "storage" && (
               <StorageSection

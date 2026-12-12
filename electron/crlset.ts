@@ -35,6 +35,7 @@
 // from the HTTPS update response); a cache older than 6 h is refreshed in the background while the launch
 // uses it. CLEARCOTE_CRLSET_URL points the fetch at a mirror serving the raw crl-set file.
 
+import { StringDecoder } from "node:string_decoder";
 import { createHash, randomBytes } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
@@ -331,6 +332,10 @@ export class PipeCdp {
   private pending = new Map<number, { resolve: (v: any) => void; reject: (e: Error) => void }>();
   private buf = "";
   private closed = false;
+  // A character cut in two by a chunk's end must not turn into "?" in a cookie.
+  private decoder = new StringDecoder("utf8");
+  /** Called with what the browser tells by itself. */
+  onEvent?: (method: string, params: unknown) => void;
 
   constructor(private readonly toBrowser: Writable, fromBrowser: Readable) {
     // Errors on either end (the browser exited) must never reach the main process as an uncaught one.
@@ -339,19 +344,22 @@ export class PipeCdp {
     fromBrowser.on("close", () => this.fail());
     // Read for as long as the pipe is open, so the browser never blocks on a full pipe.
     fromBrowser.on("data", (d: Buffer) => {
-      this.buf += d.toString("utf8");
+      this.buf += this.decoder.write(d);
       let i: number;
       while ((i = this.buf.indexOf("\0")) >= 0) {
         const raw = this.buf.slice(0, i);
         this.buf = this.buf.slice(i + 1);
-        let m: { id?: number; result?: unknown; error?: { message?: string } };
+        let m: { id?: number; result?: unknown; error?: { message?: string }; method?: string; params?: unknown };
         try {
           m = JSON.parse(raw);
         } catch {
           continue;
         }
         const p = m.id !== undefined ? this.pending.get(m.id) : undefined;
-        if (!p) continue; // an event
+        if (!p) {
+          if (m.method) this.onEvent?.(m.method, m.params);
+          continue;
+        }
         this.pending.delete(m.id!);
         if (m.error) p.reject(new Error(m.error.message ?? "DevTools error"));
         else p.resolve(m.result);

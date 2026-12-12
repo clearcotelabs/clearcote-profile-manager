@@ -20,7 +20,9 @@ import { proEnsureBinary, freeEnsureBinary } from "./proBinary";
 import { ProManifestError } from "./proManifest";
 import { fetchCatalog, resolveVersion } from "./catalog";
 import { defaultBrowserArgs, fingerprintArgs, gateNoiseSwitches, hostTimezone, macosKeychainArgs, mergeFeatureFlags, proxyEgressArgs, QUIC_RELAY_SWITCH, startUrlArg, type FpInput } from "./fpargs";
-import { clearPending, injectCookies, readPending } from "./cookiejar";
+import { clearPending, injectCookies, readPending, watchCookies } from "./cookiejar";
+import type { TeamBegin, TeamRun } from "./team/sync";
+import type { ImportedCookie } from "./migrate";
 import { withShaderDialect, shaderDialectWarning } from "./shaderdialect";
 import { seedWidevine, unseedWidevine, widevineArgs, claimsChromeBrand, widevineDecision, CDM_HOST_VERIFY_SYMBOL, WIDEVINE_HELD_BACK_NOTE } from "./widevine";
 import { applyRealComputer } from "./realcomputer";
@@ -140,6 +142,13 @@ const leases = new Map<string, LeaseSession>();
 const runningBins = new Map<string, string>();
 /** The local DevTools endpoint of each browser launched with automation (electron/devtools.ts). */
 const endpoints = new Map<string, string>();
+/** Reads a running browser's cookies, for a profile whose logins a team shares. */
+const jars = new Map<string, ReturnType<typeof watchCookies>>();
+let teamBegin: ((id: string, anyway: boolean) => Promise<TeamBegin>) | undefined;
+/** Ask a team before every launch, whoever starts it (the window, a task): electron/team/sync.ts begin(). */
+export function setTeamBegin(fn: typeof teamBegin): void {
+  teamBegin = fn;
+}
 /** Profiles whose browser THIS app is stopping, so their exit is not reported as unexpected. */
 const stopping = new Set<string>();
 let quitting = false;
@@ -450,6 +459,8 @@ export interface LaunchOptions {
   automation?: boolean;
   /** How long to wait for the browser to report its DevTools port (tests shorten it). */
   portWaitMs?: number;
+  /** Launch a team's profile although a teammate has it open, or its newest logins are not here yet. */
+  teamAnyway?: boolean;
 }
 
 /** How long a failed pipe wait waits for the process exit that follows a closed pipe (measured: 2-190 ms). */
@@ -490,6 +501,38 @@ async function launchOnce(
   onDownload: ((ev: DownloadProgress) => void) | undefined,
   opts: LaunchOptions,
   healed: boolean,
+): Promise<LaunchResult> {
+  // Not while another browser has the folder: the team's logins are about to be put in it.
+  if (!teamBegin || running.has(p.id) || dataFolderInUse(p.userDataDir || path.join(PROFILES_DIR, p.id, "userdata"))) {
+    return startBrowser(p, onDownload, opts, healed);
+  }
+  // The retry runs inside the launch it repeats.
+  if (!healed && beginning.has(p.id)) return { ok: false, error: "This profile is already running." };
+  beginning.add(p.id);
+  let run: TeamRun | undefined;
+  try {
+    const begun = await teamBegin(p.id, !!opts.teamAnyway || healed);
+    if (!begun.ok) return { ok: false, error: begun.error, code: begun.code };
+    run = begun.run;
+    const r = await startBrowser(run?.profile ?? p, onDownload, opts, healed, run);
+    if (!r.ok) run?.ended(null);
+    return r;
+  } catch (e) {
+    run?.ended(null);
+    return { ok: false, error: String((e as Error)?.message || e) };
+  } finally {
+    beginning.delete(p.id);
+  }
+}
+/** Launches that wait for the team's folder. */
+const beginning = new Set<string>();
+
+async function startBrowser(
+  p: Profile,
+  onDownload: ((ev: DownloadProgress) => void) | undefined,
+  opts: LaunchOptions,
+  healed: boolean,
+  team?: TeamRun,
 ): Promise<LaunchResult> {
   const asGiven = p; // a retry starts from the profile as it was handed in, not the one this launch enriched
   if (running.has(p.id)) {
@@ -536,7 +579,7 @@ async function launchOnce(
 
   // Non-fatal problems worth telling the user about, surfaced on the result rather than thrown:
   // each describes an option that will silently do nothing, which is the worst way to find out.
-  const warnings: string[] = [];
+  const warnings: string[] = [...(team?.warnings ?? [])];
   const proxy = parseProxy(p.proxy);
   const socksWarning = socks5AuthSupportWarning(proxy, major);
   if (socksWarning) warnings.push(socksWarning);
@@ -636,7 +679,7 @@ async function launchOnce(
     // Imported cookies (electron/cookiejar.ts) go in over the same DevTools pipe, before the first page loads,
     // so a launch that has some holds its first tab too.
     const cookies = readPending(p.id);
-    const hold = !!probe || cookies.length > 0;
+    const hold = !!probe || cookies.length > 0 || !!team?.watch;
     const startUrl = startUrlArg(p.startUrl);
     const args = hold ? [...buildArgs({ ...p, startUrl: undefined }, userDataDir, major), PIPE_SWITCH, HOLD_URL] : buildArgs(p, userDataDir, major);
     const automation = !!(opts.automation || s.automation);
@@ -755,6 +798,10 @@ async function launchOnce(
     child.on("exit", (code, signal) => {
       // Read before cleanup() drops the lease.
       const refusal = leases.get(p.id)?.refusal;
+      const jar = jars.get(p.id);
+      jar?.stop();
+      jars.delete(p.id);
+      team?.ended(jar?.last() ?? null);
       const asked = stopping.has(p.id) || quitting;
       cleanup();
       if (asked) return;
@@ -782,6 +829,20 @@ async function launchOnce(
     });
     child.on("error", cleanup);
     const cdp = hold ? new PipeCdp(child.stdio[3] as Writable, child.stdio[4] as Readable) : null;
+    if (cdp && team?.watch) {
+      try {
+        if (team.cookies) {
+          // In place of what is here, not on top of it: signed out there is signed out here.
+          await cdp.send("Storage.clearCookies");
+          const { refused } = await injectCookies(cdp, team.cookies as unknown as ImportedCookie[]);
+          if (refused) warnings.push(`The browser refused ${refused} of the team's ${team.cookies.length} cookies for this profile.`);
+        }
+        team.ready();
+        jars.set(p.id, watchCookies(cdp));
+      } catch (e) {
+        warnings.push(`The team's logins could not be put in (${String((e as Error)?.message || e)}). They will be tried again at the next launch.`);
+      }
+    } else team?.ready();
     if (cdp && cookies.length) {
       try {
         const { set, refused } = await injectCookies(cdp, cookies);
@@ -868,6 +929,8 @@ export async function stop(id: string, opts: { timeoutMs?: number } = {}): Promi
   }
   stopping.add(id);
   try {
+    // The last look at its cookies; a browser that hangs is not waited for.
+    await Promise.race([jars.get(id)?.read(), new Promise((r) => setTimeout(r, 1500).unref())]);
     const outcome = await stopGracefully(c, { timeoutMs: opts.timeoutMs });
     await lease?.stop(); // the exit handler started the check-in; this waits for it
     return outcome;

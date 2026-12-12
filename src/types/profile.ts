@@ -278,6 +278,8 @@ export interface Profile {
   /** The account's 2FA secret (base32, or an otpauth:// link): its code shows live on the profile, and a task types
    *  the code of the moment through {{otp}} (electron/totp.ts). Secret: left out of exports unless asked for. */
   totp?: string;
+  /** In a team: false keeps this profile's cookies and site data on each computer (electron/team/logins.ts). */
+  teamLogins?: boolean;
   /** Extension IDs to load, from the copies kept under Extensions (electron/extensions.ts). */
   extensions?: string[];
 }

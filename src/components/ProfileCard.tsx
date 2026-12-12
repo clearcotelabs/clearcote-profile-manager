@@ -42,6 +42,14 @@ export interface CardProps {
   onSaveTemplate: () => void;
   onDelete: () => void;
   onExport: () => void;
+  /** On the team's list: who changed it last, and whether two versions wait for a choice. */
+  team?: { by?: string; at?: string; pending: boolean; conflict: boolean; logins?: boolean; openBy?: string[]; used?: { by: string; at: string } };
+  /** In a team. Absent otherwise, and then there is nothing to offer. */
+  onShare?: () => void;
+  onUnshare?: () => void;
+  onResolve?: () => void;
+  /** Share its logins with the team, or keep them on each computer. */
+  onTeamLogins?: () => void;
   /** Add cookies from a file; they go in at the next launch. */
   onImportCookies: () => void;
   onOpenData: () => void;
@@ -83,6 +91,16 @@ export function profileMenuItems(props: CardProps): (MenuItem | "separator")[] {
         : []),
     { label: t("Duplicate"), onSelect: props.onDuplicate },
     { label: t("Save as template…"), onSelect: props.onSaveTemplate },
+    ...(props.team?.conflict && props.onResolve
+      ? [{ label: t("Choose a version…"), onSelect: props.onResolve }]
+      : props.team && props.onUnshare
+        ? [
+            ...(props.onTeamLogins ? [{ label: props.team.logins ? t("Keep logins on each computer") : t("Share its logins too"), onSelect: props.onTeamLogins }] : []),
+            { label: t("Make personal…"), onSelect: props.onUnshare },
+          ]
+        : !props.team && props.onShare
+          ? [{ label: t("Share with the team…"), onSelect: props.onShare }]
+          : []),
     { label: t("Export…"), onSelect: props.onExport },
     { label: t("Import cookies…"), onSelect: props.onImportCookies },
     { label: t("Open data folder"), onSelect: props.onOpenData },
@@ -120,6 +138,52 @@ function Chip({ children, tone = "plain", title }: { children: React.ReactNode; 
   return (
     <span title={title} className={`max-w-full truncate rounded-md px-1.5 py-0.5 text-[10px] ${TONES[tone]}`}>
       {children}
+    </span>
+  );
+}
+
+/** "team", with who changed it last; a button when two versions wait for a choice. */
+export function TeamChip({ team, onResolve }: { team: NonNullable<CardProps["team"]>; onResolve?: () => void }) {
+  if (team.conflict) {
+    return (
+      <button
+        type="button"
+        data-team-chip="conflict"
+        className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium hover:ring-1 hover:ring-warn/50 ${TONES.warn}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          onResolve?.();
+        }}
+        title={t("Two versions of it are waiting for a choice.")}
+      >
+        {t("Choose a version…")}
+      </button>
+    );
+  }
+  if (team.openBy?.length) {
+    return (
+      <span data-team-chip="open" className="inline-flex max-w-full">
+        <Chip tone="warn" title={t("Open on a teammate's computer right now.")}>
+          {t("{name} has it open", { name: team.openBy.join(", ") })}
+        </Chip>
+      </span>
+    );
+  }
+  const when = relativeTime(team.at);
+  return (
+    <span data-team-chip="shared" className="inline-flex max-w-full">
+      <Chip
+        tone="iris"
+        title={
+          team.pending
+            ? t("Not sent to the team folder yet.")
+            : team.by && when
+              ? t("Shared with the team. Last changed by {name}, {when}.", { name: team.by, when })
+              : t("Shared with the team")
+        }
+      >
+        {team.pending ? t("team · waiting") : t("team")}
+      </Chip>
     </span>
   );
 }
@@ -243,6 +307,7 @@ export default function ProfileCard(props: CardProps) {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
+        {props.team && <TeamChip team={props.team} onResolve={props.onResolve} />}
         <Chip
           tone={pinWarn ? "warn" : version.kind === "latest" ? "plain" : "iris"}
           title={

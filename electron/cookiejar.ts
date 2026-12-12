@@ -12,6 +12,55 @@ import { isSafeId } from "./profiles";
 import { mergeCookies, type ImportedCookie } from "./migrate";
 import type { PipeCdp } from "./crlset";
 
+/**
+ * The cookies of a running browser, as last read. They can only be read while it runs, and a person closes the
+ * window without telling anyone, so they are read again whenever a tab opens, goes somewhere or closes, and
+ * every few seconds. All of it is between the app and the browser: no page can see it.
+ */
+export function watchCookies(
+  cdp: Pick<PipeCdp, "send" | "onEvent">,
+  opts: { everyMs?: number; settleMs?: number } = {},
+): { last(): unknown[] | null; read(): Promise<void>; stop(): void } {
+  let last: unknown[] | null = null;
+  let soon: NodeJS.Timeout | null = null;
+  let turn = 0;
+  let kept = 0;
+  const read = async () => {
+    const mine = ++turn;
+    try {
+      const { cookies } = await cdp.send<{ cookies: unknown[] }>("Storage.getCookies");
+      if (Array.isArray(cookies) && mine > kept) {
+        kept = mine;
+        last = cookies;
+      }
+    } catch {
+      /* closing: the last reading stands */
+    }
+  };
+  cdp.onEvent = (method) => {
+    if (method === "Target.targetDestroyed") void read();
+    if (!method.startsWith("Target.") || soon) return;
+    soon = setTimeout(() => {
+      soon = null;
+      void read();
+    }, opts.settleMs ?? 700);
+    soon.unref?.();
+  };
+  void cdp.send("Target.setDiscoverTargets", { discover: true }).catch(() => undefined);
+  void read();
+  const every = setInterval(() => void read(), opts.everyMs ?? 5000);
+  every.unref?.();
+  return {
+    last: () => last,
+    read,
+    stop: () => {
+      clearInterval(every);
+      if (soon) clearTimeout(soon);
+      cdp.onEvent = undefined;
+    },
+  };
+}
+
 export const PENDING_FILE = "import-cookies.json";
 
 function pendingPath(id: string): string {
