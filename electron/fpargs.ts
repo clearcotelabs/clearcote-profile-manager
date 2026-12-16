@@ -16,6 +16,8 @@
 // process (CommonJS, rootDir electron/) and the Next renderer bundle both import it. Anything
 // needing the filesystem (reading + gzipping a captured profile) is injected via `encodeProfile`.
 
+import { hostFontsJson, showsHostFonts } from "./hostfonts";
+
 // ---------------------------------------------------------------------------
 // sha256 (FIPS 180-4), pure TS.
 //
@@ -282,6 +284,7 @@ export interface FpInput {
   colorDepth?: number;
   devicePixelRatio?: number;
   noPersonaTouch?: boolean;
+  hostFonts?: boolean;
   maxTouchPoints?: number;
   lightStealth?: boolean;
   timezone?: string;
@@ -330,6 +333,9 @@ export interface FpArgsOptions {
    *  Return null to omit the switch. The launcher reads + gzip+base64-encodes the file; the
    *  renderer preview returns a short placeholder. Omitted entirely => no switch. */
   encodeProfile?: (ref: string) => string | null;
+  /** Turn the font list of a new Windows profile (electron/hostfonts.ts) into the `--fingerprint-profile` VALUE, as
+   *  encodeProfile does for a captured file. Omitted => no switch. */
+  encodeHostFonts?: (json: string) => string;
   /** Redact secrets (canvas-bridge credentials, cookie encryption key) for display. */
   redactSecrets?: boolean;
   /** Best-effort Accept-Language recovered from the captured profile's navigator.languages, used
@@ -696,6 +702,8 @@ export function fingerprintArgs(input: FpInput, opts: FpArgsOptions = {}): strin
   if (p.fingerprintProfile && opts.encodeProfile) {
     const encoded = opts.encodeProfile(p.fingerprintProfile);
     if (encoded) args.push(`--fingerprint-profile=${encoded}`);
+  } else if (opts.encodeHostFonts && showsHostFonts(p, opts.hostPlatform)) {
+    args.push(`--fingerprint-profile=${opts.encodeHostFonts(hostFontsJson(p.platformVersion))}`);
   }
 
   // Canvas bridge: forward canvas/WebGL readbacks to a remote real-GPU host. Enabling it requires

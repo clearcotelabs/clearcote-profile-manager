@@ -6,6 +6,7 @@
 // normal save path, and with it the helper's rules.
 
 import { randomGpu, type HostGpuVendor } from "./gpuPicker";
+import { withNewFonts } from "./newProfile";
 import type { Profile } from "@/types/profile";
 import { t } from "./i18n";
 
@@ -131,7 +132,7 @@ export function profileFromTemplate(
   };
   if (tpl.proxy === "ask") p = { ...(strip(p, FROM_PROXY) as Profile), geoip: true };
   if (tpl.gpu === "fresh" && gpuPlatform(p)) p = randomGpu(p, opts.hostVendor ?? "unknown", opts.rnd);
-  return p;
+  return withNewFonts(p);
 }
 
 /**
@@ -157,7 +158,7 @@ export function applyTemplate(
   if (listed.group) p.group = listed.group;
   if (listed.tags?.length) p.tags = listed.tags;
   if (tpl.gpu === "fresh" && gpuPlatform(p)) p = randomGpu(p, opts.hostVendor ?? "unknown", opts.rnd);
-  return p;
+  return withNewFonts(p);
 }
 
 /** Count `by` new profiles made from the template (a proxy list makes several at once). */

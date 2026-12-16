@@ -11,6 +11,7 @@
 
 import { parseProxy, proxyProblem } from "./proxyargs";
 import { sha256Hex } from "./fpargs";
+import { showsHostFonts } from "./hostfonts";
 
 /** Per-profile cloud settings. Everything else comes from the profile itself. */
 export interface CloudOptions {
@@ -54,6 +55,7 @@ export interface CloudInput {
   devicePixelRatio?: number;
   maxTouchPoints?: number;
   noPersonaTouch?: boolean;
+  hostFonts?: boolean;
   lightStealth?: boolean;
   timezone?: string;
   acceptLanguage?: string;
@@ -158,6 +160,7 @@ export function localOnlySettings(p: CloudInput): string[] {
   const noPersonaTouch = p.noPersonaTouch === true && !!String(p.fingerprint ?? "").trim() &&
     String(p.platform ?? "windows").toLowerCase() === "windows";
   add(p.maxTouchPoints != null || noPersonaTouch, "Touch points");
+  add(showsHostFonts(p), "This computer's fonts"); // a new Windows profile: the cloud has fonts of its own
   add(p.bluetooth === "on" || p.bluetooth === "off", "Bluetooth");
   add(p.platformVersion, "Platform version");
   add(p.brandVersion, "Brand version");

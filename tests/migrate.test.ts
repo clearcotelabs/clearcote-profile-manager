@@ -162,6 +162,7 @@ describe("migrateImport + importCookies (handlers)", () => {
     expect(p.widevine).toBe("auto"); // Auto, like a profile made in the editor
     expect(p.noisePerProfile).toBe(true); // noise per profile, like a profile made in the editor
     expect(p.personaSchema).toBe(9); // persona schema 9, likewise
+    expect(p.hostFonts).toBe(true); // this computer's fonts, likewise
     expect(p.fingerprint).toMatch(/^[0-9a-f]{12}$/);
     expect(jar.readPending(p.id)).toHaveLength(1);
 
