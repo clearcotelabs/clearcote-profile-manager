@@ -411,7 +411,7 @@ export default function ProfileEditor({
 
   const args = profileToArgs(
     { ...profile, userDataDir: profile.userDataDir || `profiles/${profile.id || "<id>"}/userdata` },
-    { engineMajor: engineMajor(profile.browserVersion, { revisions, versions, target: launchTarget }) },
+    { engineMajor: engineMajor(profile.browserVersion, { revisions, versions, target: launchTarget }), hostPlatform: hostPlatform() },
   );
   const envLines = Object.entries(profileToEnv(profile))
     .map(([k, v]) => `${k}=${v} \\\n`)

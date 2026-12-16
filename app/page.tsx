@@ -80,7 +80,7 @@ import {
   type NoticeAction,
 } from "@/lib/launchError";
 import { describeTarget, type LaunchTarget } from "@/lib/launchTarget";
-import { newProfile } from "@/lib/newProfile";
+import { newProfile, withNewFonts } from "@/lib/newProfile";
 import { defaultPersonaPlatform, hostOs, shortcutLabel, type HostOs } from "@/lib/host";
 import {
   SORT_LABELS,
@@ -702,7 +702,7 @@ function Manager() {
 
   function duplicate(p: Profile) {
     openEditor({
-      ...p,
+      ...withNewFonts(p),
       id: "",
       name: `${p.name || p.id} copy`,
       fingerprint: randomSeed(),

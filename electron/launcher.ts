@@ -439,6 +439,7 @@ export function buildArgs(p: Profile, userDataDir: string, engineMajor?: number)
         return null; // missing/unreadable profile — launch with just the seed
       }
     },
+    encodeHostFonts: (json) => zlib.gzipSync(json, { level: 9 }).toString("base64"),
   });
   // No "make this your default browser" dialog on a profile's second start (Chromium 158+).
   a.push(...defaultBrowserArgs(p.extraArgs));

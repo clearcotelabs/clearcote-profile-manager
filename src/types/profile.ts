@@ -2,7 +2,7 @@
 // One profile is persisted as profiles/<id>.json; its browser storage lives in
 // profiles/<id>/userdata/. See PLAN.md and profiles/example.profile.json.
 
-import { fingerprintArgs, hostTimezone, mergeFeatureFlags, proxyEgressArgs, resolveTls, startUrlArg, type FpInput } from "../../electron/fpargs";
+import { fingerprintArgs, hostTimezone, mergeFeatureFlags, proxyEgressArgs, resolveTls, startUrlArg, type FpArgsOptions, type FpInput } from "../../electron/fpargs";
 // The PURE proxy module, not ./proxy — that one pulls in node:net for the relay and would break
 // the renderer bundle. Same split, and same reason, as electron/fpargs.ts.
 import { parseProxy, proxyArgs } from "../../electron/proxyargs";
@@ -164,6 +164,9 @@ export interface Profile {
    *  --fingerprint-max-touch-points=0. r73 gives a touch persona 10 touch points but never a touch event, which a page
    *  can tell (9 of 9, SC 358). A saved profile without it keeps its persona's touch, so nothing changes under it. */
   noPersonaTouch?: boolean;
+  /** New Windows profiles (0.52+): on a Windows computer the page sees the Windows and Office fonts it really has
+   *  (electron/hostfonts.ts), not a set drawn with the seed. A saved profile without it keeps its fonts. */
+  hostFonts?: boolean;
   /** r60: true = --fingerprint-noise-per-profile (one canvas/WebGL noise seed per profile, not per site). */
   noisePerProfile?: boolean;
   /** Persona schema (--fingerprint-schema, as the SDK's personaSchema): 9 for a profile made after 0.48.x (the machine
@@ -349,15 +352,17 @@ export function resolveTlsProfile(p: Profile): string | null {
  * `--fingerprint-platform`) and the donor languages inside a captured profile. Both are cosmetic
  * here; the launcher supplies the real values.
  */
-export function profileToArgs(p: Profile, opts: { engineMajor?: number } = {}): string[] {
+export function profileToArgs(p: Profile, opts: { engineMajor?: number; hostPlatform?: FpArgsOptions["hostPlatform"] } = {}): string[] {
   const args = fingerprintArgs(p as FpInput, {
     redactSecrets: true,
     // The engine major the editor resolved (src/lib/engineBuild.ts engineMajor), for the switches that follow a
     // Chrome version. Unknown leaves them out, as the launch does.
     engineMajor: opts.engineMajor,
+    hostPlatform: opts.hostPlatform,
     // Without a proxy the launcher sends this computer's timezone; the preview runs on the same computer.
     hostTimezone: p.proxy?.trim() ? undefined : hostTimezone(),
     encodeProfile: (ref) => `<gzip+base64 of ${p.fingerprintProfileMeta?.label || ref}>`,
+    encodeHostFonts: () => "<gzip+base64 of the Windows and Office font list>",
   });
   // Same builder the launcher uses, so the preview shows the real credential handling: an
   // authenticated SOCKS5 proxy gets its --socks5-credentials switch here too (password masked),

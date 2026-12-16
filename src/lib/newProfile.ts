@@ -31,8 +31,16 @@ export function newProfile(seed: string, now: string, platform: Platform = "wind
     // No touch screen on a new Windows profile (0.50): r73 gives a touch persona 10 touch points but no touch events,
     // which a page can tell (9 of 9 touch profiles, SC 358, 2026-12-10); 6 of 300 new profiles drew touch. Sent as
     // 0 touch points at launch unless "Touch points" or "This computer" says otherwise. A saved profile keeps its touch.
-    ...(platform === "windows" ? { noPersonaTouch: true } : {}),
+    // Its fonts are the Windows and Office fonts this computer has (electron/hostfonts.ts): the seed's own set could
+    // leave some of them out (SC 363). A saved profile keeps its fonts.
+    ...(platform === "windows" ? { noPersonaTouch: true, hostFonts: true } : {}),
     createdAt: now,
     updatedAt: now,
   };
+}
+
+/** A copy of another profile's settings under a new seed, with an empty data folder (Duplicate, a template): a new
+ *  identity, so it shows this computer's fonts like any new Windows profile, also when its source is older than that. */
+export function withNewFonts<T extends { platform?: Platform; hostFonts?: boolean }>(p: T): T {
+  return (p.platform ?? "windows") === "windows" ? { ...p, hostFonts: true } : p;
 }
