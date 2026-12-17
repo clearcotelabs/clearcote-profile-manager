@@ -75,16 +75,18 @@ describe("a new profile's persona", () => {
       personaSchema: 9,
       noPersonaTouch: true, // no touch on a new Windows profile until the engine sends touch events (SC 358)
       hostFonts: true, // this computer's own Windows and Office fonts (SC 363)
+      hostFontsFull: true, // with the longer list
       createdAt: "t",
       updatedAt: "t",
     });
   });
   it("only the platform and the Windows markers (no touch, own fonts) differ between a Mac's new profile and anyone else's", () => {
-    const { platform: a, noPersonaTouch: ta, hostFonts: fa, ...mac } = newProfile("s", "t", "macos");
-    const { platform: b, noPersonaTouch: tb, hostFonts: fb, ...win } = newProfile("s", "t");
+    const { platform: a, noPersonaTouch: ta, hostFonts: fa, hostFontsFull: la, ...mac } = newProfile("s", "t", "macos");
+    const { platform: b, noPersonaTouch: tb, hostFonts: fb, hostFontsFull: lb, ...win } = newProfile("s", "t");
     expect([a, b]).toEqual(["macos", "windows"]);
     expect([ta, tb]).toEqual([undefined, true]);
     expect([fa, fb]).toEqual([undefined, true]);
+    expect([la, lb]).toEqual([undefined, true]);
     expect(mac).toEqual(win);
   });
 });

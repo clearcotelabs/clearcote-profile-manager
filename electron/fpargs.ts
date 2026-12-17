@@ -285,6 +285,7 @@ export interface FpInput {
   devicePixelRatio?: number;
   noPersonaTouch?: boolean;
   hostFonts?: boolean;
+  hostFontsFull?: boolean;
   maxTouchPoints?: number;
   lightStealth?: boolean;
   timezone?: string;
@@ -703,7 +704,7 @@ export function fingerprintArgs(input: FpInput, opts: FpArgsOptions = {}): strin
     const encoded = opts.encodeProfile(p.fingerprintProfile);
     if (encoded) args.push(`--fingerprint-profile=${encoded}`);
   } else if (opts.encodeHostFonts && showsHostFonts(p, opts.hostPlatform)) {
-    args.push(`--fingerprint-profile=${opts.encodeHostFonts(hostFontsJson(p.platformVersion))}`);
+    args.push(`--fingerprint-profile=${opts.encodeHostFonts(hostFontsJson(p.platformVersion, p.hostFontsFull === true))}`);
   }
 
   // Canvas bridge: forward canvas/WebGL readbacks to a remote real-GPU host. Enabling it requires

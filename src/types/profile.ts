@@ -167,6 +167,9 @@ export interface Profile {
   /** New Windows profiles (0.52+): on a Windows computer the page sees the Windows and Office fonts it really has
    *  (electron/hostfonts.ts), not a set drawn with the seed. A saved profile without it keeps its fonts. */
   hostFonts?: boolean;
+  /** With hostFonts, for profiles made after 0.52: the longer font list (FULL_FONTS in electron/hostfonts.ts). A profile made
+   *  with 0.52 has hostFonts alone and keeps the first list. */
+  hostFontsFull?: boolean;
   /** r60: true = --fingerprint-noise-per-profile (one canvas/WebGL noise seed per profile, not per site). */
   noisePerProfile?: boolean;
   /** Persona schema (--fingerprint-schema, as the SDK's personaSchema): 9 for a profile made after 0.48.x (the machine
