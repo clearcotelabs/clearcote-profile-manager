@@ -311,6 +311,8 @@ export interface HostGpu {
   /** "software" = no graphics card (the engine draws in software); "vm" = a virtual machine's 3D adapter. */
   kind?: "gpu" | "software" | "vm";
   vm?: "vmware" | "virtualbox" | "parallels";
+  /** This computer's CPU threads and memory (electron/hosthardware.ts); absent from an older helper. */
+  hardware?: { hardwareConcurrency?: number; deviceMemory?: number };
 }
 
 /** One available browser build (from GET /api/v1/versions), for the version dropdown. */

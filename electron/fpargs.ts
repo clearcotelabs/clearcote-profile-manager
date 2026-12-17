@@ -294,6 +294,8 @@ export interface FpInput {
   webrtcIp?: string;
   webrtcMdns?: "on" | "off";
   disableGpuFingerprint?: boolean;
+  /** "Use real GPU" ticked since 0.54: threads and memory from this computer (electron/hosthardware.ts). */
+  realGpuHardware?: boolean;
   fingerprintNoise?: boolean;
   gpuStringSpoof?: boolean;
   canvasNoise?: boolean;
@@ -347,6 +349,34 @@ export interface FpArgsOptions {
    *  a --fingerprint seed, so without these the real machine's showed next to the device's GPU (measured 2026-10-31
    *  with r54; the SDK does the same, profileHardware in sdk/node/src/fingerprint.ts). */
   profileHardware?: { hardwareConcurrency?: number; deviceMemory?: number };
+  /** This computer's CPU threads and memory (electron/hosthardware.ts), for a profile that shows its real graphics
+   *  card. The preview gets them from the main process with the card; unknown leaves the persona's. */
+  hostHardware?: { hardwareConcurrency?: number; deviceMemory?: number };
+}
+
+const unset = (v: unknown) => v === undefined || v === null || v === "";
+const inExtra = (p: Pick<FpInput, "extraArgs">, flag: string) => (p.extraArgs ?? []).some((a) => a.startsWith(`--${flag}=`));
+
+/** The threads and memory fields nobody set: not on the profile and not as a switch in Extra flags. */
+export function openHardware(p: Pick<FpInput, "hardwareConcurrency" | "deviceMemory" | "extraArgs">): ("hardwareConcurrency" | "deviceMemory")[] {
+  const out: ("hardwareConcurrency" | "deviceMemory")[] = [];
+  if (unset(p.hardwareConcurrency) && !inExtra(p, "fingerprint-hardware-concurrency")) out.push("hardwareConcurrency");
+  if (unset(p.deviceMemory) && !inExtra(p, "fingerprint-device-memory")) out.push("deviceMemory");
+  return out;
+}
+
+/**
+ * Whether a profile shows this computer's graphics card while something else (a seed, a captured device, Light stealth)
+ * would supply the threads and memory. Without any of those, and in pass-through (`fingerprint: "off"`), the engine
+ * shows this computer's already; an Android persona has a phone's.
+ */
+export function realCardWithPersona(
+  p: Partial<Pick<FpInput, "disableGpuFingerprint" | "fingerprint" | "fingerprintProfile" | "lightStealth" | "platform">>,
+): boolean {
+  return !!p.disableGpuFingerprint &&
+    String(p.fingerprint ?? "").trim().toLowerCase() !== "off" &&
+    !!(p.fingerprint || p.fingerprintProfile || p.lightStealth) &&
+    String(p.platform ?? "").toLowerCase() !== "android";
 }
 
 /** Platforms whose stable Chrome ships Web Bluetooth (the SDK's WEB_BLUETOOTH_PLATFORMS). */
@@ -559,6 +589,11 @@ export function fingerprintArgs(input: FpInput, opts: FpArgsOptions = {}): strin
   const args: string[] = [];
   const p: FpInput = { ...input }; // never mutate the caller's profile
 
+  if (p.realGpuHardware && opts.hostHardware && realCardWithPersona(p)) {
+    // "Use real GPU": the card is this computer's, so its threads and memory are too. First, so they win over a
+    // captured device's and Light stealth's; a value the profile sets still wins over them.
+    for (const k of openHardware(p)) p[k] = opts.hostHardware[k];
+  }
   if (p.fingerprintProfile && opts.profileHardware && (p.lightStealth || !p.fingerprint)) {
     // A device with no seed: its own threads and memory, before the light-stealth preset so they win over it.
     p.hardwareConcurrency ??= opts.profileHardware.hardwareConcurrency;

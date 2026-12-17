@@ -411,7 +411,7 @@ export default function ProfileEditor({
 
   const args = profileToArgs(
     { ...profile, userDataDir: profile.userDataDir || `profiles/${profile.id || "<id>"}/userdata` },
-    { engineMajor: engineMajor(profile.browserVersion, { revisions, versions, target: launchTarget }), hostPlatform: hostPlatform() },
+    { engineMajor: engineMajor(profile.browserVersion, { revisions, versions, target: launchTarget }), hostPlatform: hostPlatform(), hostHardware: hostGpu?.hardware },
   );
   const envLines = Object.entries(profileToEnv(profile))
     .map(([k, v]) => `${k}=${v} \\\n`)
@@ -504,12 +504,13 @@ export default function ProfileEditor({
             checked={on}
             disabled={disabled}
             onChange={(e) =>
-              // withCheck: boxes that must follow this one (Canvas 2D noise off turns WebGL noise off too).
+              // withCheck: settings that must follow this box (Use real GPU brings this computer's cores and memory).
               onChange(
                 withCheck(
                   profile as unknown as Record<string, unknown>,
                   f.key,
                   e.target.checked ? (f.onValue ?? true) : (f.offValue ?? undefined),
+                  engineBuild(profile.browserVersion, { revisions, versions, target: launchTarget }),
                 ) as unknown as Profile,
               )
             }

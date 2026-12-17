@@ -16,6 +16,7 @@
 // keep their category, their search text and their position.
 
 import { newProfile } from "./newProfile";
+import { webglNoiseStandsAlone, type EngineBuild } from "./engineBuild";
 import { t, tx } from "./i18n";
 
 export type CategoryId = "identity" | "browser" | "hardware" | "network" | "rendering" | "session" | "cloud";
@@ -355,6 +356,7 @@ export const FIELDS: FieldDef[] = [
       { value: "28", label: "28" },
       { value: "32", label: "32" },
     ],
+    hint: tx("Empty uses the persona's value, or this computer's own with “Use real GPU” on."),
     keywords: "--fingerprint-hardware-concurrency navigator hardwareconcurrency threads cpu",
     why:
       tx("navigator.hardwareConcurrency: logical threads. Pick what the machine you claim would have; with Use real GPU on a fast card, 16 or more is typical. A count below this PC's also limits the browser to that many CPUs."),
@@ -382,6 +384,7 @@ export const FIELDS: FieldDef[] = [
       { value: "16", label: "16" },
       { value: "32", label: tx("32 — desktop maximum") },
     ],
+    hint: tx("Empty uses the persona's value, or this computer's own with “Use real GPU” on."),
     keywords: "--fingerprint-device-memory navigator devicememory ram",
     why:
       tx("navigator.deviceMemory, reported as a power of two. Desktop Chromium clamps it to 2–32 and Android to 1–8, so a machine with 64 GB still reports 32."),
@@ -567,9 +570,9 @@ export const FIELDS: FieldDef[] = [
     label: tx("Use real GPU"),
     type: "check",
     desc: tx("Show this computer's own graphics card, its name and its limits, in place of the profile's."),
-    hint: tx("The noise stays as set under Noise."),
+    hint: tx("CPU cores and memory are then this computer's too, unless you set them under Hardware. The noise stays as set under Noise."),
     keywords: "--disable-gpu-fingerprint webgl real",
-    why: tx("The name a page reads then belongs to the card that draws the pixels and sets the speed. Every profile on this computer then shows the same card."),
+    why: tx("The name a page reads then belongs to the card that draws the pixels and sets the speed. Every profile on this computer then shows the same card, and the same cores and memory where you set none."),
   },
   // Folded away: the mix of this computer's card name with the profile's limits is only for a host
   // that has no graphics card. The normal choice is the one tick box above.
@@ -616,7 +619,7 @@ export const FIELDS: FieldDef[] = [
     onValue: true,
     offValue: false,
     desc: tx("Noise on what a page reads back from a 2D canvas. On by default."),
-    hint: tx("Turning it off turns WebGL noise off too: with only this one off, one way of reading a WebGL picture keeps noise and the other has none, which a page can compare. Needs 150 r12 or newer."),
+    hint: tx("On builds before 159 r76, turning it off turns WebGL noise off too: with only this one off, one way of reading a WebGL picture keeps noise and the other has none, which a page can compare. Needs 150 r12 or newer."),
     disabledWhen: noiseOff,
     disabledHint: NOISE_OFF_HINT,
     keywords: "--disable-canvas-noise getImageData toDataURL farble 2d",
@@ -972,13 +975,20 @@ export function setOutsideEssentials(profile: Record<string, unknown>): number {
 }
 
 /**
- * The profile after a tick box changes, with the boxes that must follow it. Canvas 2D noise off turns WebGL noise off
- * too: with only canvas 2D off, a WebGL picture read through a canvas export has no noise while the same picture
- * read with readPixels keeps it, 36 to 40 bytes apart, and ShardX calls that "noise on one read path only" (3 of 3
- * seeds, r73, SC 358). With both off the two reads are equal. WebGL noise can still be ticked back on by itself.
+ * The profile after a tick box changes, with the settings that must follow it.
+ *
+ * Canvas 2D noise off turns WebGL noise off too on a build before r76 or an unknown one: there, with only canvas 2D off,
+ * one way to read a WebGL picture has no noise while another keeps it (webglNoiseStandsAlone), and ShardX calls that
+ * "noise on one read path only". WebGL noise can still be ticked back on by itself.
+ *
+ * "Use real GPU" brings this computer's threads and memory with its card (realGpuHardware, electron/hosthardware.ts).
  */
-export function withCheck<P extends Record<string, unknown>>(profile: P, key: string, value: unknown): P {
-  const next = { ...profile, [key]: value } as P;
-  if (key === "canvasNoise" && value === false && profile.webglNoise !== false) (next as Record<string, unknown>).webglNoise = false;
-  return next;
+export function withCheck<P extends Record<string, unknown>>(profile: P, key: string, value: unknown, build: EngineBuild = {}): P {
+  const next: Record<string, unknown> = { ...profile, [key]: value };
+  if (key === "canvasNoise" && value === false && profile.webglNoise !== false && !webglNoiseStandsAlone(build)) next.webglNoise = false;
+  if (key === "disableGpuFingerprint") {
+    if (value) next.realGpuHardware = true;
+    else delete next.realGpuHardware;
+  }
+  return next as P;
 }

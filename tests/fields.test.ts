@@ -379,15 +379,15 @@ describe("Rendering reads as three questions: which card, which noise, and (fold
     const master = fieldByKey("fingerprintNoise")!;
     expect(master.label).toBe("Noise");
     expect([master.desc, master.hint, master.why].join(" ")).not.toMatch(/per-site/i);
-    expect(fieldByKey("canvasNoise")!.hint).toBe("Turning it off turns WebGL noise off too: with only this one off, one way of reading a WebGL picture keeps noise and the other has none, which a page can compare. Needs 150 r12 or newer.");
-    expect(fieldByKey("disableGpuFingerprint")!.hint).toBe("The noise stays as set under Noise.");
+    expect(fieldByKey("canvasNoise")!.hint).toBe("On builds before 159 r76, turning it off turns WebGL noise off too: with only this one off, one way of reading a WebGL picture keeps noise and the other has none, which a page can compare. Needs 150 r12 or newer.");
+    expect(fieldByKey("disableGpuFingerprint")!.hint).toBe("CPU cores and memory are then this computer's too, unless you set them under Hardware. The noise stays as set under Noise.");
   });
 });
 
 describe("Noise follow-ups (0.46.0)", () => {
   it("the hint under each noise box is about that box, not the other one", () => {
     // 2026-12-10: Canvas 2D noise off takes WebGL noise with it (withCheck), and its hint says so first.
-    expect(fieldByKey("canvasNoise")!.hint).toMatch(/^Turning it off turns WebGL noise off too/);
+    expect(fieldByKey("canvasNoise")!.hint).toMatch(/^On builds before 159 r76, turning it off turns WebGL noise off too/);
     expect(fieldByKey("webglNoise")!.hint).toMatch(/^Only WebGL\./);
     expect(fieldByKey("canvasNoise")!.hint).not.toMatch(/leaves WebGL noised/);
     expect(fieldByKey("webglNoise")!.hint).not.toMatch(/leaves canvas 2D noised/);

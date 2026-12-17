@@ -15,6 +15,7 @@ import type { TempCopy } from "./cache";
 import type { ProxyCheck } from "./proxycheck";
 import type { CloudSessionState, CloudStartResult, CloudEnded } from "./cloud";
 import type { HostGpu } from "./hostgpu";
+import type { HostHardware } from "./hosthardware";
 import type { StartRequest, SyncRun } from "./jetsync";
 import type { JetStatus, KeyState } from "./jetsetup";
 import type { SavedTask } from "./tasks";
@@ -156,7 +157,7 @@ const api = {
   },
   /** The GPU driving this machine's display — its maker orders the editor's GPU model picker and
    *  backs the cross-vendor coherence warning. Detected once per app run. */
-  hostGpu: (): Promise<HostGpu> => ipcRenderer.invoke("host:gpu"),
+  hostGpu: (): Promise<HostGpu & { hardware?: HostHardware }> => ipcRenderer.invoke("host:gpu"),
   listVersions: (): Promise<VersionOption[]> => ipcRenderer.invoke("versions:list"),
   /** PRO rebuild revisions ("150.0.7871.114-r10", …), newest first. [] when unlicensed. */
   listRevisions: (): Promise<string[]> => ipcRenderer.invoke("versions:revisions"),

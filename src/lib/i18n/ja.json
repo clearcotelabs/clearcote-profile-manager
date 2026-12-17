@@ -1734,8 +1734,6 @@
   "Some sites hash a 2D canvas and treat a result they have never seen as tampering. Off, a page reads this computer's real canvas result, which is the same for every profile on this computer.": "2D Canvas をハッシュ化し、見たことのない結果を改ざんとみなすサイトがあります。オフにすると、ページはこのコンピューターの実際の Canvas 結果を読みます。これはこのコンピューター上のすべてのプロファイルで同じです。",
   "The Bluetooth setting has no effect on a Linux profile: Chrome on Linux has no Web Bluetooth, so a page has nothing to ask.": "Bluetooth の設定は Linux プロファイルでは効果がありません。Linux の Chrome には Web Bluetooth がなく、ページが問い合わせるものがないためです。",
   "The card a page sees. This does not change the noise below.": "ページから見えるカードです。下のノイズは変わりません。",
-  "The name a page reads then belongs to the card that draws the pixels and sets the speed. Every profile on this computer then shows the same card.": "ページが読む名前は、ピクセルを描画し速度を決めるカードのものになります。このコンピューター上のすべてのプロファイルが同じカードを表示します。",
-  "The noise stays as set under Noise.": "ノイズは「ノイズ」での設定のままです。",
   "The switch for all noise. On by default. Off turns canvas 2D and WebGL noise off together, and the two tick boxes below are then greyed out.": "すべてのノイズのスイッチです。デフォルトはオンです。オフにすると Canvas 2D と WebGL のノイズがまとめてオフになり、下の 2 つのチェックボックスはグレー表示になります。",
   "Turn Noise back on if you only wanted WebGL without noise.": "WebGL だけノイズなしにしたかった場合は、「ノイズ」をオンに戻してください。",
   "Turn Noise back on if you only wanted the 2D canvas without noise.": "2D Canvas だけノイズなしにしたかった場合は、「ノイズ」をオンに戻してください。",
@@ -1747,7 +1745,6 @@
   "“Use real GPU” is on above, so this box changes nothing.": "上で「実機 GPU を使用」がオンのため、このチェックボックスは何も変えません。",
   "Without a proxy leave it empty: each launch looks up this computer's own public address and WebRTC connects as in Chrome (engine r54 or newer).": "プロキシなしの場合は空欄のままにしてください。起動のたびにこのコンピューター自身のパブリックアドレスを調べ、WebRTC は Chrome と同じように接続します（エンジン r54 以降）。",
   "Shows this computer's own screen (and, if chosen, its touch points and display language) instead of the persona's generated ones, read at launch. Graphics card, processor and memory stay the persona's. Values you type yourself still win, and with a proxy and GeoIP on the proxy's country decides the languages. On a detection service the real monitor changed a profile's tampering score in both directions: down in 16 of 16 runs on 29 November, up on 2 of 6 profiles on 10 December, from clean to flagged. Try it on your own sites before you use it on many profiles.": "ペルソナが生成した値の代わりに、このコンピューター自身の画面（選択した場合はタッチポイントと表示言語も）を起動時に読み取って表示します。グラフィックカード、プロセッサー、メモリはペルソナのままです。自分で入力した値は引き続き優先され、プロキシと GeoIP が有効な場合は言語をプロキシの国が決めます。検出サービスでは、実際のモニターでプロファイルの改ざんスコアが両方向に変わりました。11 月 29 日は 16 回中 16 回で下がり、12 月 10 日は 6 プロファイル中 2 つで上がり、問題なしからフラグ付きになりました。多くのプロファイルで使う前に、ご自身のサイトで試してください。",
-  "Turning it off turns WebGL noise off too: with only this one off, one way of reading a WebGL picture keeps noise and the other has none, which a page can compare. Needs 150 r12 or newer.": "オフにすると WebGL ノイズもオフになります。これだけをオフにすると、WebGL 画像の読み取り方の一方はノイズが残り、もう一方はノイズがなくなり、ページはその違いを比較できます。150 r12 以降が必要です。",
   "Canvas 2D noise is off but WebGL noise is on, so a WebGL picture read one way has noise and read another way has none. A page can compare the two.": "Canvas 2D ノイズはオフですが WebGL ノイズはオンです。そのため WebGL 画像は、ある読み取り方ではノイズがあり、別の読み取り方ではノイズがありません。ページは両者を比較できます。",
   "Turn WebGL noise off too, or turn Canvas 2D noise back on.": "WebGL ノイズもオフにするか、Canvas 2D ノイズをオンに戻してください。",
   "1 shared profile": "共有プロファイル 1 個",
@@ -1864,5 +1861,11 @@
   "{name} has it open": "{name} が使用中",
   "{n} shared profiles": "共有プロファイル {n} 個",
   "“{name}” goes on with this version: {by}.": "「{name}」は今後このバージョンを使います: {by}。",
-  "“{name}” keeps more site data than can be shared. Its cookies went to the team, part of its site data did not.": "「{name}」のサイトデータは共有できる量を超えています。Cookie はチームに送られましたが、サイトデータの一部は送られていません。"
+  "“{name}” keeps more site data than can be shared. Its cookies went to the team, part of its site data did not.": "「{name}」のサイトデータは共有できる量を超えています。Cookie はチームに送られましたが、サイトデータの一部は送られていません。",
+  "Empty uses the persona's value, or this computer's own with “Use real GPU” on.": "空欄の場合はペルソナの値を使います。「実機 GPU を使用」がオンの場合は、このコンピューター自身の値を使います。",
+  "CPU cores and memory are then this computer's too, unless you set them under Hardware. The noise stays as set under Noise.": "ハードウェアで設定しない限り、CPU コア数とメモリもこのコンピューターのものになります。ノイズは「ノイズ」での設定のままです。",
+  "The name a page reads then belongs to the card that draws the pixels and sets the speed. Every profile on this computer then shows the same card, and the same cores and memory where you set none.": "ページが読む名前は、ピクセルを描画し速度を決めるカードのものになります。このコンピューター上のすべてのプロファイルが同じカードを表示し、値を設定していない場合はコア数とメモリも同じになります。",
+  "On builds before 159 r76, turning it off turns WebGL noise off too: with only this one off, one way of reading a WebGL picture keeps noise and the other has none, which a page can compare. Needs 150 r12 or newer.": "159 r76 より前のビルドでは、オフにすると WebGL ノイズもオフになります。これだけをオフにすると、WebGL 画像の読み取り方の一方はノイズが残り、もう一方はノイズがなくなり、ページはその違いを比較できます。150 r12 以降が必要です。",
+  "This profile shows this computer's graphics card, but the CPU cores and memory were drawn for another card and may not fit it.": "このプロファイルはこのコンピューターのグラフィックカードを表示しますが、CPU コア数とメモリは別のカード向けに選ばれたもので、合わない可能性があります。",
+  "Untick and tick “Use real GPU” to use this computer's cores and memory, or set them under Hardware. Sites where this profile is signed in will then see different hardware.": "「実機 GPU を使用」をいったんオフにしてからオンにすると、このコンピューターのコア数とメモリを使います。またはハードウェアで設定してください。このプロファイルでログイン中のサイトからは、ハードウェアが変わったように見えます。"
 }

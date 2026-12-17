@@ -13,6 +13,8 @@
 // PURE: no React, no `node:` imports. The editor renders these live; tests exercise them directly.
 
 import { isAuthenticatedSocks, parseProxy } from "../../electron/proxyargs";
+import { openHardware, realCardWithPersona } from "../../electron/fpargs";
+import { webglNoiseStandsAlone } from "./engineBuild";
 import { claimedVendor, VENDOR_LABEL, type HostGpuVendor } from "./gpuPicker";
 import { t, tx } from "./i18n";
 import { autoHeldBack, widevineSetting } from "./widevineSetting";
@@ -321,6 +323,19 @@ export function coherenceIssues(
     });
   }
 
+  // ── This computer's card with a drawn machine around it ───────────────────
+  // "Use real GPU" ticked before 0.54 left the threads and memory to the persona, which drew them for another card
+  // (a customer: an RTX 4070 next to 4 threads and 8 GB). Such a profile keeps them, so the editor says it once here.
+  if (realCardWithPersona(profile) && !profile.realGpuHardware && !isSet(profile.canvasBridgeUrl) && openHardware(profile).length) {
+    out.push({
+      id: "real-gpu-persona-hardware",
+      severity: "warn",
+      field: "disableGpuFingerprint",
+      message: t("This profile shows this computer's graphics card, but the CPU cores and memory were drawn for another card and may not fit it."),
+      fix: t("Untick and tick “Use real GPU” to use this computer's cores and memory, or set them under Hardware. Sites where this profile is signed in will then see different hardware."),
+    });
+  }
+
   // ── A narrow switch under a broad one that already covers it ──────────────
   // Not wrong, just pointless: the wide switch already reports the real GPU, so asking for the
   // string half as well says nothing extra and reads as a setting that did not take.
@@ -343,9 +358,9 @@ export function coherenceIssues(
       fix: t("Turn Noise back on if you only wanted the 2D canvas without noise."),
     });
   }
-  // Canvas 2D noise off with WebGL noise on: one WebGL read path keeps noise and the other has none (3 of 3, r73,
-  // SC 358). The editor turns both off together now; this catches a profile saved before that.
-  if (profile.fingerprintNoise !== false && profile.canvasNoise === false && profile.webglNoise !== false) {
+  // Canvas 2D noise off with WebGL noise on: before r76 one way to read a WebGL picture keeps noise and another has none
+  // (src/lib/engineBuild.ts). The editor turns both off together on those builds; this catches a saved profile.
+  if (!webglNoiseStandsAlone(ctx) && profile.fingerprintNoise !== false && profile.canvasNoise === false && profile.webglNoise !== false) {
     out.push({
       id: "canvas-noise-off-webgl-on",
       severity: "warn",

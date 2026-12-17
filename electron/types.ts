@@ -74,6 +74,10 @@ export interface Profile {
   geoip?: boolean;
   /** --disable-gpu-fingerprint: report the host's real GPU instead of a spoofed one. */
   disableGpuFingerprint?: boolean;
+  /** With disableGpuFingerprint: CPU threads and memory are this computer's own (electron/hosthardware.ts) unless the
+   *  profile sets them, so they fit the card it shows. Set by ticking "Use real GPU" since 0.54; a profile that had the
+   *  box on before keeps its persona's values, so its machine never changes under it. */
+  realGpuHardware?: boolean;
   /** Per-eTLD+1 farbling noise; default on. false → --disable-fingerprint-noise. */
   fingerprintNoise?: boolean;
   /** false → --disable-gpu-string-spoof: report the REAL WebGL vendor/renderer and change nothing

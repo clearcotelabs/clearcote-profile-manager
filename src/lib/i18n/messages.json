@@ -604,6 +604,9 @@
   "CPU cores": [
     "src/lib/fields.ts"
   ],
+  "CPU cores and memory are then this computer's too, unless you set them under Hardware. The noise stays as set under Noise.": [
+    "src/lib/fields.ts"
+  ],
   "CSS selector for step {n}": [
     "src/components/StepEditor.tsx"
   ],
@@ -1411,6 +1414,9 @@
     "src/components/ProfileEditor.tsx"
   ],
   "Empty uses the persona's screen, or this display when there is no persona. On builds before 154 r36, with a seed, a captured fingerprint or Light stealth active, a typed size reaches screen.* but not the CSS media queries, so pages read two different screens, even when the size matches your own monitor. From 154 r36 on both report the typed size: typing all four of this display's values is fine, while any other size is still a faked screen the real window cannot match.": [
+    "src/lib/fields.ts"
+  ],
+  "Empty uses the persona's value, or this computer's own with “Use real GPU” on.": [
     "src/lib/fields.ts"
   ],
   "Empty: it starts on the page that is open.": [
@@ -2756,6 +2762,9 @@
   ],
   "On a focused profile": [
     "src/components/ShortcutsDialog.tsx"
+  ],
+  "On builds before 159 r76, turning it off turns WebGL noise off too: with only this one off, one way of reading a WebGL picture keeps noise and the other has none, which a page can compare. Needs 150 r12 or newer.": [
+    "src/lib/fields.ts"
   ],
   "On builds before {major} r{revision}, a typed screen size can disagree with the screen CSS media queries report while {source} is active, so a page reads two different screens. Typing your own monitor's size does not avoid it.": [
     "src/lib/coherence.ts"
@@ -4227,14 +4236,11 @@
   "The machine the persona claims. An explicit value beats the persona, which beats the real one.": [
     "src/lib/fields.ts"
   ],
-  "The name a page reads then belongs to the card that draws the pixels and sets the speed. Every profile on this computer then shows the same card.": [
+  "The name a page reads then belongs to the card that draws the pixels and sets the speed. Every profile on this computer then shows the same card, and the same cores and memory where you set none.": [
     "src/lib/fields.ts"
   ],
   "The next run does these steps exactly, with no model.": [
     "src/components/StepEditor.tsx"
-  ],
-  "The noise stays as set under Noise.": [
-    "src/lib/fields.ts"
   ],
   "The old fingerprint is not copied: each profile gets a persona from a real device with the same operating system. Cookies are added at each profile's first launch.": [
     "src/components/MigrateDialog.tsx"
@@ -4460,6 +4466,9 @@
   "This profile reports the \"Google Chrome\" brand but seeds no Widevine CDM, which Google's build always ships.": [
     "src/lib/coherence.ts"
   ],
+  "This profile shows this computer's graphics card, but the CPU cores and memory were drawn for another card and may not fit it.": [
+    "src/lib/coherence.ts"
+  ],
   "This profile's browser is open on this PC. Stop it first: a profile runs in one place at a time.": [
     "src/lib/ipc.ts"
   ],
@@ -4595,9 +4604,6 @@
   "Turn on “Set time automatically” in your system's date and time settings (on Windows, then click “Sync now”), and launch again.": [
     "src/lib/launchError.ts"
   ],
-  "Turning it off turns WebGL noise off too: with only this one off, one way of reading a WebGL picture keeps noise and the other has none, which a page can compare. Needs 150 r12 or newer.": [
-    "src/lib/fields.ts"
-  ],
   "Turning off “Spoof GPU strings” is redundant here — “use real GPU” already reports the real vendor and renderer, along with everything else.": [
     "src/lib/coherence.ts"
   ],
@@ -4678,6 +4684,9 @@
   ],
   "Unset: with a proxy, a timezone that fits the language is used (the proxy's own with GeoIP on). Without a proxy, this computer's timezone.": [
     "src/lib/fields.ts"
+  ],
+  "Untick and tick “Use real GPU” to use this computer's cores and memory, or set them under Hardware. Sites where this profile is signed in will then see different hardware.": [
+    "src/lib/coherence.ts"
   ],
   "Untitled": [
     "src/components/ProfileEditor.tsx"
