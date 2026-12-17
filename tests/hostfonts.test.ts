@@ -2,7 +2,7 @@
 // set could leave some of them out. A saved profile without the marker keeps its fonts, and so does anything that brings a font set of its own.
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
-import { hostFontsJson, showsHostFonts, windowsFontList, WINDOWS11_FACES, WINDOWS_FONTS } from "../electron/hostfonts";
+import { hostFontsJson, showsHostFonts, windowsFontList, FULL_FONTS, FULL_WINDOWS11_FONTS, WINDOWS11_FACES, WINDOWS_FONTS } from "../electron/hostfonts";
 import { fingerprintArgs, type FpInput } from "../electron/fpargs";
 import { selectorFromArgs } from "../electron/persona";
 import { profileToArgs, type Profile } from "../src/types/profile";
@@ -22,15 +22,16 @@ const sent = (p: Partial<Profile>, hostPlatform?: "windows" | "linux" | "macos")
 
 describe("which profiles get this computer's fonts", () => {
   it("new Windows profiles: made in the editor or from a proxy list", () => {
-    expect(newProfile("s", NOW).hostFonts).toBe(true);
+    expect(newProfile("s", NOW)).toMatchObject({ hostFonts: true, hostFontsFull: true });
     expect(newProfile("s", NOW, "macos").hostFonts).toBeUndefined();
     const list = (platform?: "linux") => profilesFromProxyList("h1.example:1", { namePattern: "P {n}", geoip: true, platform }).profiles[0];
-    expect(list().hostFonts).toBe(true);
+    expect(list()).toMatchObject({ hostFonts: true, hostFontsFull: true });
     expect(list("linux").hostFonts).toBeUndefined();
   });
 
   it("a copy or a template of an older profile, which is a new identity", () => {
-    expect(withNewFonts(saved).hostFonts).toBe(true);
+    expect(withNewFonts(saved)).toMatchObject({ hostFonts: true, hostFontsFull: true });
+    expect(withNewFonts({ ...saved, hostFonts: true }).hostFontsFull).toBe(true); // a copy of a 0.52 profile
     expect(withNewFonts({ ...saved, platform: undefined }).hostFonts).toBe(true);
     expect(withNewFonts({ ...saved, platform: "macos" }).hostFonts).toBeUndefined();
     expect(saved.hostFonts).toBeUndefined(); // the source itself is untouched
@@ -45,12 +46,19 @@ describe("which profiles get this computer's fonts", () => {
 
 describe("the switch", () => {
   it("carries the font list and nothing else, once", () => {
-    for (const p of [{ hostFonts: true }, { hostFonts: true, platform: undefined }]) {
+    const full = { hostFonts: true, hostFontsFull: true };
+    for (const p of [full, { ...full, platform: undefined }]) {
       const out = sent(p);
       expect(out).toHaveLength(1);
-      expect(JSON.parse(out[0])).toEqual({ fonts: { detected: [...WINDOWS_FONTS, ...WINDOWS11_FACES] } });
+      expect(JSON.parse(out[0])).toEqual({ fonts: { detected: [...WINDOWS_FONTS, ...WINDOWS11_FACES, ...FULL_FONTS, ...FULL_WINDOWS11_FONTS] } });
     }
+    expect(JSON.parse(sent({ ...full, platformVersion: "10.0.0" })[0]).fonts.detected).toEqual([...WINDOWS_FONTS, ...FULL_FONTS]);
+  });
+
+  it("keeps the first list for a profile made with 0.52, whose fonts must not change", () => {
+    expect(JSON.parse(sent({ hostFonts: true })[0])).toEqual({ fonts: { detected: [...WINDOWS_FONTS, ...WINDOWS11_FACES] } });
     expect(JSON.parse(sent({ hostFonts: true, platformVersion: "10.0.0" })[0]).fonts.detected).toEqual([...WINDOWS_FONTS]);
+    expect(sent({ hostFontsFull: true })).toEqual([]); // the second marker alone is nothing
   });
 
   it("leaves a saved profile, another platform or computer, and a profile with its own fonts alone", () => {
@@ -75,7 +83,7 @@ describe("the switch", () => {
 
   it("the launcher sends it the way the engine and the persona service read it", async () => {
     const { buildArgs } = await import("../electron/launcher");
-    const args = buildArgs({ ...saved, hostFonts: true } as never, "C:/data");
+    const args = buildArgs({ ...saved, hostFonts: true, hostFontsFull: true } as never, "C:/data");
     const value = args.filter((a) => a.startsWith(SWITCH));
     if (process.platform !== "win32") return expect(value).toEqual([]);
     expect(value).toHaveLength(1);
@@ -92,8 +100,11 @@ describe("the font list", () => {
   it("has no doubles and adds the Windows 11 fonts only to a Windows 11 claim", () => {
     expect(new Set(WINDOWS_FONTS.map((f) => f.toLowerCase())).size).toBe(WINDOWS_FONTS.length);
     expect(WINDOWS_FONTS).toHaveLength(224);
-    for (const v of [undefined, "", "13.0.0", "19.0.0"]) expect(windowsFontList(v)).toHaveLength(228);
-    for (const v of ["10.0.0", "0.3.0", "x"]) expect(windowsFontList(v)).toHaveLength(224);
+    for (const v of [undefined, "", "13.0.0", "19.0.0"]) expect(windowsFontList(v)).toHaveLength(242);
+    for (const v of ["10.0.0", "0.3.0", "x"]) expect(windowsFontList(v)).toHaveLength(228);
+    expect(windowsFontList(undefined, false)).toHaveLength(228);
+    expect(windowsFontList("10.0.0", false)).toHaveLength(224);
+    expect(new Set(windowsFontList().map((f) => f.toLowerCase())).size).toBe(242);
     expect(windowsFontList()).not.toContain("Segoe UI Variable"); // genuine Chrome on Windows 11 reports it missing
   });
 });

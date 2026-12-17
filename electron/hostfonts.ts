@@ -6,7 +6,9 @@
 // The cost: new profiles on one PC share one font set, as several browsers on one real PC do.
 //
 // Sent as a captured profile that holds fonts and nothing else, for a profile with the hostFonts marker (a new one,
-// src/lib/newProfile.ts). A saved profile without it keeps its fonts. Pure, like fpargs.ts. The font list is the SDK's
+// src/lib/newProfile.ts). A saved profile without it keeps its fonts. The list grew after 0.52 (FULL_FONTS and
+// FULL_WINDOWS11_FONTS: fonts genuine Chrome shows on the same PC and the first list left out); a profile made since has the
+// marker hostFontsFull as well, and one made with 0.52 keeps the first list. Pure, like fpargs.ts. The font list is the SDK's
 // (sdk/node/src/hostfonts.ts).
 
 /** Every family Windows 10/11 and Microsoft Office install, less WINDOWS11_FACES (added for a Windows 11 claim).
@@ -57,12 +59,26 @@ export const WINDOWS11_FACES: readonly string[] = [
   "Segoe Fluent Icons", "Segoe UI Variable Display", "Segoe UI Variable Small", "Segoe UI Variable Text",
 ];
 
-/** The font list of a Windows persona that claims this UA-CH platformVersion (unset = Windows 11). */
-export function windowsFontList(platformVersion?: unknown): string[] {
+/** Added to the list after 0.52, for profiles made since. */
+export const FULL_FONTS: readonly string[] = ["Copperplate Gothic Bold", "Dubai", "Dubai Light", "Dubai Medium"];
+
+/** Likewise, for a persona that claims Windows 11. */
+export const FULL_WINDOWS11_FONTS: readonly string[] = [
+  "MingLiU_MSCS-ExtB", "細明體_MSCS-ExtB", "Nirmala Text", "Nirmala Text Semilight", "Sans Serif Collection",
+  "Segoe UI Variable Display Light", "Segoe UI Variable Small Light", "Segoe UI Variable Text Light",
+  "Segoe UI Variable Text Semibold", "SimSun-ExtG",
+];
+
+/** The font list of a Windows persona that claims this UA-CH platformVersion (unset = Windows 11). `full` false = the
+ * first list, for a profile made before the fonts above were added. */
+export function windowsFontList(platformVersion?: unknown, full = true): string[] {
   const v = platformVersion === undefined || platformVersion === null ? "" : String(platformVersion).trim();
   const major = v.split(".")[0];
   const win11 = v === "" || (/^\d+$/.test(major) && Number(major) >= 13);
-  return win11 ? [...WINDOWS_FONTS, ...WINDOWS11_FACES] : [...WINDOWS_FONTS];
+  return [
+    ...WINDOWS_FONTS, ...(win11 ? WINDOWS11_FACES : []),
+    ...(full ? FULL_FONTS : []), ...(full && win11 ? FULL_WINDOWS11_FONTS : []),
+  ];
 }
 
 /** The part of a profile that decides it. */
@@ -86,6 +102,6 @@ export function showsHostFonts(p: HostFontsInput, hostPlatform: string = "window
 }
 
 /** The captured profile that carries the list, as the JSON text the engine reads. */
-export function hostFontsJson(platformVersion?: unknown): string {
-  return JSON.stringify({ fonts: { detected: windowsFontList(platformVersion) } });
+export function hostFontsJson(platformVersion?: unknown, full = true): string {
+  return JSON.stringify({ fonts: { detected: windowsFontList(platformVersion, full) } });
 }

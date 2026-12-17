@@ -1,7 +1,8 @@
 // The Microsoft fonts a page can use, on a real engine, through the app's own launcher (SC 363).
 //
 // The unit tests prove which switch is sent. This proves what a page sees, for a few seeds: a saved profile keeps the
-// font set its seed drew, a new one shows every font of the list this computer has, the same on each launch, and
+// font set its seed drew, one made with 0.52 keeps the first list, a new one shows every font of the list this computer
+// has, the same on each launch, and
 // nothing else a page reads about the machine moves.
 //
 // Headless, so no window opens. Windows only (elsewhere the fonts are stand-ins and nothing is sent). Opt-in:
@@ -88,10 +89,14 @@ describe.skipIf(!READY)("the fonts a page sees on a real engine", () => {
 
   const news: string[][] = [];
   for (const seed of SEEDS) {
-    it(`${seed}: a saved profile keeps its set, a new one shows this computer's`, async () => {
+    it(`${seed}: a saved profile keeps its set, a 0.52 one the first list, a new one shows this computer's`, async () => {
       const before = await see("saved", seed, {});
-      const after = await see("new", seed, { hostFonts: true }, true);
-      const again = await see("new", seed, { hostFonts: true });
+      const first = await see("first", seed, { hostFonts: true }); // made with 0.52
+      const after = await see("new", seed, { hostFonts: true, hostFontsFull: true }, true);
+      const again = await see("new", seed, { hostFonts: true, hostFontsFull: true });
+      const known = new Set(windowsFontList(undefined, false));
+      expect(first.fonts).toEqual(after.fonts.filter((f) => known.has(f)));
+      expect(after.fonts.length).toBeGreaterThan(first.fonts.length);
       news.push(after.fonts);
       expect(after.fonts).toEqual(expect.arrayContaining(before.fonts)); // nothing a page saw is gone
       expect(again.fonts).toEqual(after.fonts);

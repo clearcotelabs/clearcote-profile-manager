@@ -164,6 +164,7 @@ describe("migrateImport + importCookies (handlers)", () => {
     expect(p.personaSchema).toBe(9); // persona schema 9, likewise
     // this computer's fonts, for a Windows profile; with no platform in the file, a Mac makes a Mac profile
     expect(p.hostFonts).toBe(process.platform === "darwin" ? undefined : true);
+    expect(p.hostFontsFull).toBe(p.hostFonts);
     expect(p.fingerprint).toMatch(/^[0-9a-f]{12}$/);
     expect(jar.readPending(p.id)).toHaveLength(1);
 
