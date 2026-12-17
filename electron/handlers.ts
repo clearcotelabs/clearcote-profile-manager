@@ -24,6 +24,7 @@ import { CloudManager } from "./cloud";
 import { CloudApi, resolveApiBase, resolveApiKey } from "./cloudapi";
 import { attachOnce } from "./cdpattach";
 import { hostGpuCached } from "./hostgpu";
+import { hostHardware } from "./hosthardware";
 import { parseCookies, parseMigration } from "./migrate";
 import { addPending, readPending } from "./cookiejar";
 import crypto from "node:crypto";
@@ -471,8 +472,9 @@ function allHandlers(host: HandlerHost): Record<string, Handler> {
     },
 
     // The GPU driving this display (hostgpu.ts) — asked once per run, then cached; "unknown" when it
-    // cannot be told, in which case the editor's GPU model picker lists every vendor.
-    "host:gpu": () => hostGpuCached(),
+    // cannot be told, in which case the editor's GPU model picker lists every vendor. With it this computer's threads
+    // and memory, which a profile that shows its card sends too (hosthardware.ts).
+    "host:gpu": async () => ({ ...(await hostGpuCached()), hardware: hostHardware() }),
 
     // Public browser-build catalog (drives the per-profile version dropdown). Best-effort: an
     // unreachable catalog returns [] so the UI just falls back to "latest".

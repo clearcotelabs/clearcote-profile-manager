@@ -1734,8 +1734,6 @@
   "Some sites hash a 2D canvas and treat a result they have never seen as tampering. Off, a page reads this computer's real canvas result, which is the same for every profile on this computer.": "有些站点会对 2D Canvas 做哈希，并把从未见过的结果视为篡改。关闭后，页面读到的是这台电脑真实的 Canvas 结果，这台电脑上的每个配置文件都相同。",
   "The Bluetooth setting has no effect on a Linux profile: Chrome on Linux has no Web Bluetooth, so a page has nothing to ask.": "蓝牙设置对 Linux 配置文件无效：Linux 上的 Chrome 没有 Web Bluetooth，页面无从查询。",
   "The card a page sees. This does not change the noise below.": "页面看到的显卡。这不会改变下面的噪声。",
-  "The name a page reads then belongs to the card that draws the pixels and sets the speed. Every profile on this computer then shows the same card.": "这样页面读到的名称就属于实际绘制像素并决定速度的那块显卡。这台电脑上的每个配置文件都会显示同一块显卡。",
-  "The noise stays as set under Noise.": "噪声保持“噪声”中的设置不变。",
   "The switch for all noise. On by default. Off turns canvas 2D and WebGL noise off together, and the two tick boxes below are then greyed out.": "所有噪声的总开关。默认开启。关闭后 Canvas 2D 和 WebGL 噪声一起关闭，下面两个复选框随之变灰。",
   "Turn Noise back on if you only wanted WebGL without noise.": "如果只想让 WebGL 不加噪，请重新开启“噪声”。",
   "Turn Noise back on if you only wanted the 2D canvas without noise.": "如果只想让 2D Canvas 不加噪，请重新开启“噪声”。",
@@ -1747,7 +1745,6 @@
   "“Use real GPU” is on above, so this box changes nothing.": "上方的“使用真实 GPU”已开启，因此此复选框不起作用。",
   "Without a proxy leave it empty: each launch looks up this computer's own public address and WebRTC connects as in Chrome (engine r54 or newer).": "不使用代理时请留空：每次启动都会查询本机的公网地址，WebRTC 会像在 Chrome 中一样连接（引擎 r54 或更新版本）。",
   "Shows this computer's own screen (and, if chosen, its touch points and display language) instead of the persona's generated ones, read at launch. Graphics card, processor and memory stay the persona's. Values you type yourself still win, and with a proxy and GeoIP on the proxy's country decides the languages. On a detection service the real monitor changed a profile's tampering score in both directions: down in 16 of 16 runs on 29 November, up on 2 of 6 profiles on 10 December, from clean to flagged. Try it on your own sites before you use it on many profiles.": "在启动时读取并显示这台电脑自己的屏幕（如选择，还包括其触控点数和显示语言），代替角色生成的值。显卡、处理器和内存仍使用角色的。你自己输入的值仍然优先；使用代理且开启 GeoIP 时，由代理所在国家决定语言。在一个检测服务上，真实显示器让配置文件的篡改分数双向变化：11 月 29 日 16 次中 16 次下降，12 月 10 日 6 个配置文件中有 2 个上升，从干净变为被标记。在大量配置文件上使用前，请先在你自己的网站上试用。",
-  "Turning it off turns WebGL noise off too: with only this one off, one way of reading a WebGL picture keeps noise and the other has none, which a page can compare. Needs 150 r12 or newer.": "关闭后 WebGL 噪声也会关闭：如果只关闭这一项，读取 WebGL 图像的一种方式仍有噪声，另一种没有，网页可以比较两者。需要 150 r12 或更新版本。",
   "Canvas 2D noise is off but WebGL noise is on, so a WebGL picture read one way has noise and read another way has none. A page can compare the two.": "Canvas 2D 噪声已关闭，但 WebGL 噪声仍开启，因此同一张 WebGL 图像用一种方式读取有噪声，用另一种方式读取没有。网页可以比较两者。",
   "Turn WebGL noise off too, or turn Canvas 2D noise back on.": "把 WebGL 噪声也关闭，或重新开启 Canvas 2D 噪声。",
   "1 shared profile": "1 个共享配置文件",
@@ -1864,5 +1861,11 @@
   "{name} has it open": "{name} 正在使用",
   "{n} shared profiles": "{n} 个共享配置文件",
   "“{name}” goes on with this version: {by}.": "“{name}”将继续使用此版本：{by}。",
-  "“{name}” keeps more site data than can be shared. Its cookies went to the team, part of its site data did not.": "“{name}”保存的网站数据超出了可共享的上限。Cookie 已发送给团队，部分网站数据没有发送。"
+  "“{name}” keeps more site data than can be shared. Its cookies went to the team, part of its site data did not.": "“{name}”保存的网站数据超出了可共享的上限。Cookie 已发送给团队，部分网站数据没有发送。",
+  "Empty uses the persona's value, or this computer's own with “Use real GPU” on.": "留空时使用人设的值；开启“使用真实 GPU”时使用本机的值。",
+  "CPU cores and memory are then this computer's too, unless you set them under Hardware. The noise stays as set under Noise.": "此时 CPU 核心数和内存也会是本机的，除非你在“硬件”中另行设置。噪声保持“噪声”中的设置不变。",
+  "The name a page reads then belongs to the card that draws the pixels and sets the speed. Every profile on this computer then shows the same card, and the same cores and memory where you set none.": "这样页面读到的名称就属于实际绘制像素并决定速度的那块显卡。这台电脑上的每个配置文件都会显示同一块显卡；未设置核心数和内存时，它们也相同。",
+  "On builds before 159 r76, turning it off turns WebGL noise off too: with only this one off, one way of reading a WebGL picture keeps noise and the other has none, which a page can compare. Needs 150 r12 or newer.": "在 159 r76 之前的版本中，关闭后 WebGL 噪声也会关闭：如果只关闭这一项，读取 WebGL 图像的一种方式仍有噪声，另一种没有，网页可以比较两者。需要 150 r12 或更新版本。",
+  "This profile shows this computer's graphics card, but the CPU cores and memory were drawn for another card and may not fit it.": "此配置文件显示本机的显卡，但 CPU 核心数和内存是为另一块显卡选取的，可能与它不匹配。",
+  "Untick and tick “Use real GPU” to use this computer's cores and memory, or set them under Hardware. Sites where this profile is signed in will then see different hardware.": "取消勾选再重新勾选“使用真实 GPU”即可使用本机的核心数和内存，或在“硬件”中设置。此配置文件已登录的网站随后会看到不同的硬件。"
 }

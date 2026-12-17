@@ -40,7 +40,11 @@ export function newProfile(seed: string, now: string, platform: Platform = "wind
 }
 
 /** A copy of another profile's settings under a new seed, with an empty data folder (Duplicate, a template): a new
- *  identity, so it shows this computer's fonts like any new Windows profile, also when its source is older than that. */
-export function withNewFonts<T extends { platform?: Platform; hostFonts?: boolean; hostFontsFull?: boolean }>(p: T): T {
-  return (p.platform ?? "windows") === "windows" ? { ...p, hostFonts: true, hostFontsFull: true } : p;
+ *  identity, so it shows this computer's fonts like any new Windows profile, also when its source is older than that,
+ *  and with "Use real GPU" on this computer's cores and memory (withCheck in src/lib/fields.ts). */
+export function withNewFonts<
+  T extends { platform?: Platform; hostFonts?: boolean; hostFontsFull?: boolean; disableGpuFingerprint?: boolean; realGpuHardware?: boolean },
+>(p: T): T {
+  const q = p.disableGpuFingerprint ? { ...p, realGpuHardware: true } : p;
+  return (q.platform ?? "windows") === "windows" ? { ...q, hostFonts: true, hostFontsFull: true } : q;
 }

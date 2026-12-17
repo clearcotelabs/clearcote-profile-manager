@@ -26,6 +26,7 @@ import type { ImportedCookie } from "./migrate";
 import { withShaderDialect, shaderDialectWarning } from "./shaderdialect";
 import { seedWidevine, unseedWidevine, widevineArgs, claimsChromeBrand, widevineDecision, CDM_HOST_VERIFY_SYMBOL, WIDEVINE_HELD_BACK_NOTE } from "./widevine";
 import { applyRealComputer } from "./realcomputer";
+import { hostHardware } from "./hosthardware";
 import { applyDirectStun, directStunArgs, DIRECT_STUN_SWITCH } from "./directstun";
 import { extensionsForLaunch, withExtensionArgs } from "./extensions";
 import { seedAutofillPrefs } from "./autofillpref";
@@ -429,6 +430,7 @@ export function buildArgs(p: Profile, userDataDir: string, engineMajor?: number)
     hostTimezone: p.proxy?.trim() ? undefined : hostTimezone(),
     profileAcceptLanguage: p.fingerprintProfile ? profileAcceptLanguage(p.fingerprintProfile) : undefined,
     profileHardware: p.fingerprintProfile ? profileHardware(p.fingerprintProfile) : undefined,
+    hostHardware: p.realGpuHardware ? hostHardware() : undefined,
     // gzip+base64 exactly as the SDK does — it keeps a ~40 KB capture inside Chromium's
     // command-line length limit, and the engine gunzips + parses it.
     encodeProfile: (ref) => {

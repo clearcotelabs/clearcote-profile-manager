@@ -62,6 +62,9 @@ describe.skipIf(!READY)("editor UI — the category rail in a real browser", () 
     page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     // These cases use the category rail; Simple (the default since 0.23) has its own suite.
     await page.addInitScript(() => localStorage.setItem("clearcote.editor.mode", "all"));
+    await page.addInitScript(() =>
+      localStorage.setItem("clearcote.mock.gpu", JSON.stringify({ vendor: "nvidia", name: "NVIDIA GeForce RTX 4070", deviceId: 0x2786, kind: "gpu", hardware: { hardwareConcurrency: 24, deviceMemory: 32 } })),
+    );
     // A renderer exception means the editor is broken even when the DOM still looks right.
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -313,7 +316,7 @@ describe.skipIf(!READY)("editor UI — the category rail in a real browser", () 
     const canvas = page.locator('[data-field="canvasNoise"] input[type=checkbox]');
     const webgl = page.locator('[data-field="webglNoise"] input[type=checkbox]');
     expect(await canvas.isDisabled()).toBe(false);
-    expect(await textOf('[data-field="canvasNoise"]')).toContain("Turning it off turns WebGL noise off too");
+    expect(await textOf('[data-field="canvasNoise"]')).toContain("turning it off turns WebGL noise off too");
     expect(await textOf('[data-field="webglNoise"]')).toContain("Only WebGL.");
     // Canvas 2D noise off takes WebGL noise with it (one WebGL read path kept noise otherwise, SC 358); back on
     // leaves WebGL as it is.
@@ -332,7 +335,7 @@ describe.skipIf(!READY)("editor UI — the category rail in a real browser", () 
     expect(await canvas.isChecked(), "value kept").toBe(true);
     expect(await webgl.isChecked(), "value kept").toBe(false);
     expect(await textOf('[data-field="canvasNoise"]')).toContain("Noise is off above, so this box changes nothing.");
-    expect(await textOf('[data-field="canvasNoise"]')).not.toContain("Turning it off turns WebGL noise off too");
+    expect(await textOf('[data-field="canvasNoise"]')).not.toContain("turning it off turns WebGL noise off too");
     if (process.env.CLEARCOTE_UI_SHOT_NOISE_OFF) await page.screenshot({ path: process.env.CLEARCOTE_UI_SHOT_NOISE_OFF });
     await master.check();
     await until(() => textOf("pre"), /^(?![\s\S]*--disable-fingerprint-noise)/, "the master switch gone");
@@ -359,6 +362,27 @@ describe.skipIf(!READY)("editor UI — the category rail in a real browser", () 
     await until(async () => String(await spoof.isDisabled()), /^false$/, "live again");
     await toggle.click();
     await until(async () => String(await page.locator('[data-field="gpuStringSpoof"]').count()), /^0$/, "folded again");
+  }, 30000);
+
+  it("Use real GPU (0.54.0) brings this computer's cores and memory, which a value under Hardware overrides", async () => {
+    await rail("Rendering").click();
+    await untilHeading(/^Rendering$/);
+    const real = page.locator('[data-field="disableGpuFingerprint"] input[type=checkbox]');
+    await real.check();
+    await until(() => textOf("pre"), /--fingerprint-hardware-concurrency=24[\s\S]*--fingerprint-device-memory=32/, "this computer's values in the preview");
+    await untilChip(/coherent/);
+    if (process.env.CLEARCOTE_UI_SHOT_REALGPU) await page.screenshot({ path: process.env.CLEARCOTE_UI_SHOT_REALGPU });
+    await rail("Hardware").click();
+    await untilHeading(/^Hardware$/);
+    const cores = page.locator('[data-field="hardwareConcurrency"] select');
+    await cores.selectOption("16");
+    await until(() => textOf("pre"), /--fingerprint-hardware-concurrency=16[\s\S]*--fingerprint-device-memory=32/, "the chosen cores, this computer's memory");
+    if (process.env.CLEARCOTE_UI_SHOT_REALGPU) await page.screenshot({ path: process.env.CLEARCOTE_UI_SHOT_REALGPU.replace(".png", "-hardware.png") });
+    await cores.selectOption("");
+    await rail("Rendering").click();
+    await untilHeading(/^Rendering$/);
+    await real.uncheck();
+    await until(() => textOf("pre"), /^(?![\s\S]*--fingerprint-(hardware-concurrency|device-memory)=)/, "both gone with the box");
   }, 30000);
 
   it("Bluetooth (0.45.0) sits in Hardware, sends nothing by default and its switch when chosen", async () => {

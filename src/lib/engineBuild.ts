@@ -29,6 +29,17 @@ export interface EngineBuildSources {
   target?: { mode: string; licensed?: boolean; major?: number } | null;
 }
 
+/** PRO rebuild from which every way to read a WebGL picture follows the WebGL noise box alone. Measured on 3 seeds with
+ *  Canvas 2D noise off and WebGL noise on: r73 disagrees through drawImage and createImageBitmap, r74 still through
+ *  createImageBitmap, r76 nowhere (2026-12-17). */
+export const MIN_REVISION_WEBGL_NOISE_ALONE = 76;
+
+/** True when Canvas 2D noise can be off with WebGL noise on without a page seeing two versions of one WebGL picture. False
+ *  also when the build cannot be told: the caller then keeps the two together, which is right on every build. */
+export function webglNoiseStandsAlone(build: EngineBuild): boolean {
+  return build.tier !== "free" && (build.revision ?? 0) >= MIN_REVISION_WEBGL_NOISE_ALONE;
+}
+
 interface ListedRevision {
   version: string;
   major: number;

@@ -134,6 +134,10 @@ export interface Profile {
   /** --disable-gpu-fingerprint: report the host's REAL GPU/WebGL instead of a spoofed one. The
    *  most coherent option when the persona/profile GPU can't match the host's actual render. */
   disableGpuFingerprint?: boolean;
+  /** With disableGpuFingerprint: CPU threads and memory are this computer's own (electron/hosthardware.ts) unless the
+   *  profile sets them, so they fit the card it shows. Set by ticking "Use real GPU" since 0.54; a profile that had the
+   *  box on before keeps its persona's values, so its machine never changes under it. */
+  realGpuHardware?: boolean;
   /** Per-eTLD+1 farbling noise (canvas + WebGL; audio and client rects never get noise). Default ON. Set false to emit
    *  --disable-fingerprint-noise — natural, unperturbed surfaces that read as untampered to strict
    *  ML detectors (pair with a captured profile). Identity spoofs (UA/screen/GPU/persona) stay on. */
@@ -355,13 +359,14 @@ export function resolveTlsProfile(p: Profile): string | null {
  * `--fingerprint-platform`) and the donor languages inside a captured profile. Both are cosmetic
  * here; the launcher supplies the real values.
  */
-export function profileToArgs(p: Profile, opts: { engineMajor?: number; hostPlatform?: FpArgsOptions["hostPlatform"] } = {}): string[] {
+export function profileToArgs(p: Profile, opts: Pick<FpArgsOptions, "engineMajor" | "hostPlatform" | "hostHardware"> = {}): string[] {
   const args = fingerprintArgs(p as FpInput, {
     redactSecrets: true,
     // The engine major the editor resolved (src/lib/engineBuild.ts engineMajor), for the switches that follow a
     // Chrome version. Unknown leaves them out, as the launch does.
     engineMajor: opts.engineMajor,
     hostPlatform: opts.hostPlatform,
+    hostHardware: opts.hostHardware,
     // Without a proxy the launcher sends this computer's timezone; the preview runs on the same computer.
     hostTimezone: p.proxy?.trim() ? undefined : hostTimezone(),
     encodeProfile: (ref) => `<gzip+base64 of ${p.fingerprintProfileMeta?.label || ref}>`,
