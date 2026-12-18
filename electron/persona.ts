@@ -65,6 +65,29 @@ export class PersonaServiceError extends Error {
 const tokens = new Map<string, { token: string; exp: number }>();
 const facts = new Map<string, HostFacts>();
 const probes = new Map<string, boolean>();
+/** Selector + host -> the CPU threads the generator drew for it, so a capped profile's later launches fetch once. */
+const draws = new Map<string, number>();
+
+/** The switch that sets a profile's CPU threads; with it on a launch, the engine shows its value and not the persona's. */
+export const THREADS_SWITCH = "fingerprint-hardware-concurrency";
+/** The lowest thread count the generator draws. A profile is not capped below it: a 2-thread server would otherwise
+ *  make every new profile say 2, a count no generated profile has. */
+export const MIN_THREADS_CAP = 4;
+
+/**
+ * What a new profile's CPU threads are capped at on a computer with `hostThreads` threads: that count, and never
+ * below MIN_THREADS_CAP. Unknown (the CPU list cannot be read) leaves the persona's value.
+ *
+ * Why a cap: a profile that says fewer threads than the computer has is limited to that many by the engine, so a
+ * page that times parallel work measures what it reads. One that says MORE still measures the computer: r77 on a
+ * 24-thread CPU, a profile saying 32 ran 20 times faster on 32 workers than on one, like one saying 24 (19 times),
+ * and a checker that compares the two says so. Of 300 new Windows profiles, 22 % drew more than 16 threads and 7 %
+ * more than 28 (2026-12-18).
+ */
+export function threadsCap(hostThreads: number | undefined): number | undefined {
+  return typeof hostThreads === "number" && Number.isInteger(hostThreads) && hostThreads > 0
+    ? Math.max(hostThreads, MIN_THREADS_CAP) : undefined;
+}
 
 function parseSwitch(arg: string): [string, string] | null {
   if (!arg.startsWith("--") || arg.length === 2) return null;
@@ -343,6 +366,18 @@ export function personaGpuFromToken(token: string): { vendor: string; renderer: 
   }
 }
 
+/** The CPU threads a persona token declares (what the generator drew; a threads switch on the launch does not change it), or null. */
+export function personaThreadsFromToken(token: string): number | null {
+  try {
+    const payload = JSON.parse(Buffer.from(token.split(".")[0], "base64url").toString("utf8")) as
+      { p?: { persona?: { hardware_concurrency?: unknown } } };
+    const n = payload?.p?.persona?.hardware_concurrency;
+    return typeof n === "number" && Number.isInteger(n) && n > 0 ? n : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Where the persona's GPU comes from: the profile's GPU fields, an imported device, or the engine's own pick. */
 export function gpuSource(sel: Selector, profileJson: string | null): "options" | "profile" | "engine" {
   if (sel["fingerprint-gpu-vendor"] !== undefined || sel["fingerprint-gpu-renderer"] !== undefined) return "options";
@@ -391,28 +426,62 @@ export interface PersonaLaunch {
   env(base: Env | undefined): Env | undefined;
   /** The persona's GPU is not this computer's (gpuHostMismatch): a launch warning. */
   gpuWarning?: string;
+  /** The persona drew more CPU threads than `maxThreads`: the launch shows `to` instead of `from`. */
+  cappedThreads?: { from: number; to: number };
 }
 
 /**
  * Prepare a launch of `bin`: on an r51+ engine with a lease, fetch the persona token; `env()` then adds it to the
  * launch environment. Otherwise the args come back unchanged and `env()` is the identity.
+ *
+ * `maxThreads` (threadsCap of this computer, for a profile made with the cap): when the persona drew more CPU threads
+ * and the launch sets none itself, the launch gets `--fingerprint-hardware-concurrency=<maxThreads>` and a token for
+ * that selector. Nothing else in the persona changes with that switch (12 of 12 seeds, gen-156-s9b). The first launch
+ * of such a profile fetches twice; the draw is remembered for the rest of this run.
  */
 export async function preparePersonaLaunch(bin: string, args: readonly string[], lease: LeaseLike | null | undefined,
-  deps: { supports?: Probe; runner?: FactsRunner; fetch?: Fetcher; env?: Env; now?: () => number } = {}): Promise<PersonaLaunch> {
+  deps: { supports?: Probe; runner?: FactsRunner; fetch?: Fetcher; env?: Env; now?: () => number; maxThreads?: number } = {}): Promise<PersonaLaunch> {
   if (!lease?.token || !engineWantsPersonaToken(bin, deps.supports)) return { args: [...args], env: (b) => b };
   // A clock far off makes the engine refuse the token whatever the key: say so before the probe fails on it.
   assertClockFor(lease.token, "licence token", deps.now?.());
-  const { sel, profileJson, args: out } = selectorFromArgs(args);
+  const parsed = selectorFromArgs(args);
+  const { profileJson } = parsed;
+  let { sel, args: out } = parsed;
   const host = hostFacts(bin, out, lease.token, deps.runner, deps.env);
-  const token = await personaTokenFor(lease, sel, host, profileJson, deps.fetch);
+  const cap = deps.maxThreads;
+  const canCap = cap !== undefined && Number.isInteger(cap) && cap > 0 && !(THREADS_SWITCH in sel);
+  const drawKey = canCap ? createHash("sha256").update(JSON.stringify([Object.fromEntries(Object.entries(sel).sort()), host, profileJson])).digest("hex") : "";
+  let cappedThreads: { from: number; to: number } | undefined;
+  const capFrom = (from: number) => {
+    out = [...out, `--${THREADS_SWITCH}=${cap}`];
+    sel = { ...sel, [THREADS_SWITCH]: String(cap) };
+    cappedThreads = { from, to: cap as number };
+  };
+  const known = canCap ? draws.get(drawKey) : undefined;
+  if (known !== undefined && known > (cap as number)) capFrom(known);
+  let token = await personaTokenFor(lease, sel, host, profileJson, deps.fetch);
+  if (canCap && !cappedThreads) {
+    const drawn = personaThreadsFromToken(token);
+    if (drawn !== null) {
+      draws.set(drawKey, drawn);
+      if (drawn > (cap as number)) {
+        capFrom(drawn);
+        token = await personaTokenFor(lease, sel, host, profileJson, deps.fetch); // the engine wants a token for exactly these switches
+      }
+    }
+  }
   assertClockFor(token, "persona token", deps.now?.());
   const off = /^(1|true|yes|on)$/i.test(String((deps.env ?? process.env)[GPU_CHECK_ENV] ?? process.env[GPU_CHECK_ENV] ?? "").trim());
   const gpuWarning = off ? null : gpuHostMismatch(personaGpuFromToken(token), host, out, gpuSource(sel, profileJson));
-  return { args: out, env: (b) => injectPersonaToken(b ?? { ...process.env }, token), ...(gpuWarning ? { gpuWarning } : {}) };
+  return {
+    args: out, env: (b) => injectPersonaToken(b ?? { ...process.env }, token),
+    ...(gpuWarning ? { gpuWarning } : {}), ...(cappedThreads ? { cappedThreads } : {}),
+  };
 }
 
 export function clearPersonaCaches(): void {
   tokens.clear();
   facts.clear();
+  draws.clear();
   probes.clear();
 }

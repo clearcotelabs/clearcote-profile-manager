@@ -90,6 +90,7 @@ export function profilesFromProxyList(
       widevine: "auto", // the same default as a profile made in the editor (src/lib/newProfile.ts)
       noisePerProfile: true, // likewise
       personaSchema: 9, // likewise
+      hostThreadsCap: true, // likewise
       ...((opts.platform ?? "windows") === "windows" ? { noPersonaTouch: true, hostFonts: true, hostFontsFull: true } : {}), // this computer's fonts; no touch until the engine sends touch events (src/lib/newProfile.ts)
       proxy: parsed.raw,
       createdAt: now,

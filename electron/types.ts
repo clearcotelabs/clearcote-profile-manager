@@ -78,6 +78,11 @@ export interface Profile {
    *  profile sets them, so they fit the card it shows. Set by ticking "Use real GPU" since 0.54; a profile that had the
    *  box on before keeps its persona's values, so its machine never changes under it. */
   realGpuHardware?: boolean;
+  /** A profile made since 0.54: it never shows more CPU threads than this computer has. When its persona drew more and
+   *  the profile sets none itself, the launch shows this computer's count (never below 4; electron/persona.ts
+   *  threadsCap), because a page that times parallel work measures the computer, not the claim. A saved profile without
+   *  it keeps its persona's count, so its machine never changes under it. Not for a captured device. */
+  hostThreadsCap?: boolean;
   /** Per-eTLD+1 farbling noise; default on. false → --disable-fingerprint-noise. */
   fingerprintNoise?: boolean;
   /** false → --disable-gpu-string-spoof: report the REAL WebGL vendor/renderer and change nothing

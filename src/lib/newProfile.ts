@@ -34,6 +34,10 @@ export function newProfile(seed: string, now: string, platform: Platform = "wind
     // Its fonts are the Windows and Office fonts this computer has (electron/hostfonts.ts): the seed's own set could
     // leave some of them out (SC 363). A saved profile keeps its fonts.
     ...(platform === "windows" ? { noPersonaTouch: true, hostFonts: true, hostFontsFull: true } : {}),
+    // Never more CPU threads than this computer has (0.54): a page that times parallel work measures the computer, so
+    // a profile saying 32 on a 24-thread CPU reads as 32 with the speed of 24 (electron/persona.ts threadsCap). Of 300
+    // new Windows profiles, 22 % drew more than 16 threads. A saved profile keeps its count.
+    hostThreadsCap: true,
     createdAt: now,
     updatedAt: now,
   };
@@ -41,10 +45,11 @@ export function newProfile(seed: string, now: string, platform: Platform = "wind
 
 /** A copy of another profile's settings under a new seed, with an empty data folder (Duplicate, a template): a new
  *  identity, so it shows this computer's fonts like any new Windows profile, also when its source is older than that,
- *  and with "Use real GPU" on this computer's cores and memory (withCheck in src/lib/fields.ts). */
+ *  and with "Use real GPU" on this computer's cores and memory (withCheck in src/lib/fields.ts). Like any new profile
+ *  it never shows more CPU threads than this computer has (hostThreadsCap). */
 export function withNewFonts<
-  T extends { platform?: Platform; hostFonts?: boolean; hostFontsFull?: boolean; disableGpuFingerprint?: boolean; realGpuHardware?: boolean },
+  T extends { platform?: Platform; hostFonts?: boolean; hostFontsFull?: boolean; disableGpuFingerprint?: boolean; realGpuHardware?: boolean; hostThreadsCap?: boolean },
 >(p: T): T {
-  const q = p.disableGpuFingerprint ? { ...p, realGpuHardware: true } : p;
+  const q = { ...(p.disableGpuFingerprint ? { ...p, realGpuHardware: true } : p), hostThreadsCap: true };
   return (q.platform ?? "windows") === "windows" ? { ...q, hostFonts: true, hostFontsFull: true } : q;
 }

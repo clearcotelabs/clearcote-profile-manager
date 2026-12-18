@@ -1416,6 +1416,9 @@
   "Empty uses the persona's screen, or this display when there is no persona. On builds before 154 r36, with a seed, a captured fingerprint or Light stealth active, a typed size reaches screen.* but not the CSS media queries, so pages read two different screens, even when the size matches your own monitor. From 154 r36 on both report the typed size: typing all four of this display's values is fine, while any other size is still a faked screen the real window cannot match.": [
     "src/lib/fields.ts"
   ],
+  "Empty uses the persona's value, on a new profile never more than this computer has, or this computer's own with “Use real GPU” on.": [
+    "src/lib/fields.ts"
+  ],
   "Empty uses the persona's value, or this computer's own with “Use real GPU” on.": [
     "src/lib/fields.ts"
   ],
