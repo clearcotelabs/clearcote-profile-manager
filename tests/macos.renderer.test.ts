@@ -76,6 +76,7 @@ describe("a new profile's persona", () => {
       noPersonaTouch: true, // no touch on a new Windows profile until the engine sends touch events (SC 358)
       hostFonts: true, // this computer's own Windows and Office fonts (SC 363)
       hostFontsFull: true, // with the longer list
+      hostThreadsCap: true, // never more CPU threads than this computer has
       createdAt: "t",
       updatedAt: "t",
     });

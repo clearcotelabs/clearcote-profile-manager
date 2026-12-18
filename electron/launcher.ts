@@ -15,7 +15,7 @@ import { parseProxy, proxyProblem, startRelay, needsRelay, proxyArgs, socks5Auth
 import { geoCheck } from "./geo";
 import { pinUdpSession, relayProxyByIp, type UdpVerdict } from "./proxycheck";
 import { resolveLicenseKey, acquireLease, withRunToken, planFromToken, type LeaseSession } from "./license";
-import { engineSupportsSwitch, healStaleHostVendor, preparePersonaLaunch, staleHostVendor } from "./persona";  // r51+: server-side personas (the signed persona token)
+import { engineSupportsSwitch, healStaleHostVendor, preparePersonaLaunch, staleHostVendor, threadsCap } from "./persona";  // r51+: server-side personas (the signed persona token)
 import { proEnsureBinary, freeEnsureBinary } from "./proBinary";
 import { ProManifestError } from "./proManifest";
 import { fetchCatalog, resolveVersion } from "./catalog";
@@ -757,8 +757,12 @@ async function startBrowser(
       // probe gets this launch's env, token FILE included: the engine refuses a FREE token without the file, so a
       // probe given only CLEARCOTE_RUN_TOKEN died and every free launch failed before its persona was fetched (0.27.0).
       personaArgs = argv; // before the persona step moves a captured profile off them: what a heal keys on
-      const personaLaunch = await preparePersonaLaunch(bin, argv, lease, { env });
+      // A profile made with the cap (hostThreadsCap) never shows more CPU threads than this computer has. A captured
+      // device keeps its own count: it is that device's, picked by the user.
+      const maxThreads = p.hostThreadsCap && !p.fingerprintProfile ? threadsCap(hostHardware().hardwareConcurrency) : undefined;
+      const personaLaunch = await preparePersonaLaunch(bin, argv, lease, { env, maxThreads });
       if (personaLaunch.gpuWarning) warnings.push(personaLaunch.gpuWarning);
+      if (personaLaunch.cappedThreads) console.log(`[persona] CPU threads ${personaLaunch.cappedThreads.from} -> ${personaLaunch.cappedThreads.to}: not more than this computer has`);
       argv = personaLaunch.args;
       env = personaLaunch.env(env);
     }

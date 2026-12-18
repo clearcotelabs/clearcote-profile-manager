@@ -1863,6 +1863,7 @@
   "“{name}” goes on with this version: {by}.": "“{name}”将继续使用此版本：{by}。",
   "“{name}” keeps more site data than can be shared. Its cookies went to the team, part of its site data did not.": "“{name}”保存的网站数据超出了可共享的上限。Cookie 已发送给团队，部分网站数据没有发送。",
   "Empty uses the persona's value, or this computer's own with “Use real GPU” on.": "留空时使用人设的值；开启“使用真实 GPU”时使用本机的值。",
+  "Empty uses the persona's value, on a new profile never more than this computer has, or this computer's own with “Use real GPU” on.": "留空时使用人设的值（新建的配置文件不会超过本机的数量）；开启“使用真实 GPU”时使用本机的值。",
   "CPU cores and memory are then this computer's too, unless you set them under Hardware. The noise stays as set under Noise.": "此时 CPU 核心数和内存也会是本机的，除非你在“硬件”中另行设置。噪声保持“噪声”中的设置不变。",
   "The name a page reads then belongs to the card that draws the pixels and sets the speed. Every profile on this computer then shows the same card, and the same cores and memory where you set none.": "这样页面读到的名称就属于实际绘制像素并决定速度的那块显卡。这台电脑上的每个配置文件都会显示同一块显卡；未设置核心数和内存时，它们也相同。",
   "On builds before 159 r76, turning it off turns WebGL noise off too: with only this one off, one way of reading a WebGL picture keeps noise and the other has none, which a page can compare. Needs 150 r12 or newer.": "在 159 r76 之前的版本中，关闭后 WebGL 噪声也会关闭：如果只关闭这一项，读取 WebGL 图像的一种方式仍有噪声，另一种没有，网页可以比较两者。需要 150 r12 或更新版本。",

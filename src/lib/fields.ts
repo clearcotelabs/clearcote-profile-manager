@@ -356,7 +356,7 @@ export const FIELDS: FieldDef[] = [
       { value: "28", label: "28" },
       { value: "32", label: "32" },
     ],
-    hint: tx("Empty uses the persona's value, or this computer's own with “Use real GPU” on."),
+    hint: tx("Empty uses the persona's value, on a new profile never more than this computer has, or this computer's own with “Use real GPU” on."),
     keywords: "--fingerprint-hardware-concurrency navigator hardwareconcurrency threads cpu",
     why:
       tx("navigator.hardwareConcurrency: logical threads. Pick what the machine you claim would have; with Use real GPU on a fast card, 16 or more is typical. A count below this PC's also limits the browser to that many CPUs."),
