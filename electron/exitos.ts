@@ -22,8 +22,10 @@ export interface ExitOs {
   match: boolean;
 }
 
-/** The page asked for the SYN it saw. Set the variable to another echo with the same answer, or to "off". */
-export const TCP_ECHO_URL = "https://tls.peet.ws/api/all";
+/** The page asked for the SYN it saw: our own echo (the cc-tcp-echo service), which answers
+ *  {"os", "tcpip": {"tcp_syn": {"option_order", ...}}}. Set the variable to another echo with the same
+ *  answer, or to "off". */
+export const TCP_ECHO_URL = "https://tcp.clearcotelabs.com/";
 export const TCP_ECHO_ENV = "CLEARCOTE_TCP_ECHO_URL";
 
 export function tcpEchoUrl(env: NodeJS.ProcessEnv = process.env): string | null {
