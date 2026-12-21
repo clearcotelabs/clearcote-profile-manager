@@ -69,7 +69,7 @@ describe("Use real GPU in the editor", () => {
     expect(withCheck(on, "disableGpuFingerprint", undefined)).toEqual({ fingerprint: "s", disableGpuFingerprint: undefined });
   });
   it("a copy of an older profile with the box on is a new identity, so it gets them", () => {
-    expect(withNewFonts({ platform: "macos" as const, disableGpuFingerprint: true })).toEqual({ platform: "macos", ...ticked, hostThreadsCap: true }); // and the threads cap of any new profile
+    expect(withNewFonts({ platform: "macos" as const, disableGpuFingerprint: true })).toEqual({ platform: "macos", ...ticked, hostThreadsCap: true, avoidLookalike: true }); // and the threads cap of any new profile
     expect(withNewFonts<{ platform?: "windows"; realGpuHardware?: boolean }>({ platform: "windows" }).realGpuHardware).toBeUndefined();
   });
   it("says it once on a saved profile that still has the persona's", () => {

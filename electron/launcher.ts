@@ -6,7 +6,8 @@ import path from "node:path";
 import zlib from "node:zlib";
 import { PROFILES_DIR, FINGERPRINTS_DIR, ROOT, readSettings, writeSettings } from "./store";
 import { captureForEngine } from "./angledeviceid";
-import { markLaunched, recordGeo } from "./profiles";
+import { listProfiles, markLaunched, recordGeo, recordMachine } from "./profiles";
+import { MAX_RESEEDS, findLookalike, freshSeed, hasBrowserData, lookalikeNote, machineKey, mayReseed, withSeed } from "./lookalike";
 import { webrtcIpFollowsProxy } from "./proxyargs";
 import { Tail, DATA_FOLDER_IN_USE, type ExitFacts } from "./exitreason";
 import { dataFolderInUse } from "./profilelock";
@@ -749,6 +750,8 @@ async function startBrowser(
     // stops advancing (revoked / checked in / over the limit), and refuses a free launch without it.
     let releaseTokenFile: (() => void) | undefined;
     let personaArgs: string[] | null = null;
+    let launchMachine: string | null = null; // what this launch shows (electron/lookalike.ts), kept on the profile
+    let lookalikeSeed: string | undefined; // the seed a first start got instead of a twin's
     if (lease) {
       const bound = lease.bindLaunch();
       releaseTokenFile = bound.release;
@@ -760,7 +763,37 @@ async function startBrowser(
       // A profile made with the cap (hostThreadsCap) never shows more CPU threads than this computer has. A captured
       // device keeps its own count: it is that device's, picked by the user.
       const maxThreads = p.hostThreadsCap && !p.fingerprintProfile ? threadsCap(hostHardware().hardwareConcurrency) : undefined;
-      const personaLaunch = await preparePersonaLaunch(bin, argv, lease, { env, maxThreads });
+      let personaLaunch = await preparePersonaLaunch(bin, argv, lease, { env, maxThreads });
+      // Not the same computer as another profile here (electron/lookalike.ts). The machine is known only now. A new
+      // profile that has never been started gets another seed instead of a twin's machine; any other profile is only
+      // told. Not on the retry of a refused launch, and not for a team's profile: its seed is the team's.
+      let machine = machineKey(personaLaunch.token, personaLaunch.args);
+      if (machine && !healed) {
+        const others = listProfiles();
+        let twin = findLookalike(machine, p.id, others);
+        if (twin) {
+          const first = twin;
+          const saved = others.find((o) => o.id === p.id);
+          let seed: string | undefined;
+          if (!team && saved && mayReseed(saved, hasBrowserData(userDataDir))) {
+            for (let i = 0; twin && i < MAX_RESEEDS; i++) {
+              seed = freshSeed();
+              argv = withSeed(argv, seed);
+              personaLaunch = await preparePersonaLaunch(bin, argv, lease, { env, maxThreads });
+              machine = machineKey(personaLaunch.token, personaLaunch.args);
+              twin = findLookalike(machine, p.id, others);
+            }
+            personaArgs = argv;
+          }
+          if (seed) {
+            lookalikeSeed = seed;
+            console.log(`[lookalike] ${p.id}: new seed before the first start (same computer as ${first.id})`);
+          }
+          if (seed && !twin) warnings.push(lookalikeNote(first.name || first.id, true));
+          else if (twin && (seed || saved?.avoidLookalike)) warnings.push(lookalikeNote(twin.name || twin.id, false));
+        }
+      }
+      launchMachine = machine;
       if (personaLaunch.gpuWarning) warnings.push(personaLaunch.gpuWarning);
       if (personaLaunch.cappedThreads) console.log(`[persona] CPU threads ${personaLaunch.cappedThreads.from} -> ${personaLaunch.cappedThreads.to}: not more than this computer has`);
       argv = personaLaunch.args;
@@ -786,6 +819,7 @@ async function startBrowser(
     running.set(p.id, child);
     runningBins.set(p.id, bin);
     markLaunched(p.id); // lastLaunchedAt only, on the profile as saved now — see profiles.ts
+    if (launchMachine || lookalikeSeed) recordMachine(p.id, launchMachine, lookalikeSeed);
     if (lease) leases.set(p.id, lease);
     let heal: Promise<LaunchResult> | undefined; // set when this browser was refused for a stale host GPU vendor
     let deciding: Promise<void> | undefined; // set while its exit waits for the rest of stderr
@@ -820,7 +854,8 @@ async function startBrowser(
         // session). Take the vendor the engine named, fetch a persona for it and launch once more; only if that
         // retry cannot start is this exit reported. A refusal of the retry itself is reported as it is.
         if (canHeal && healStaleHostVendor(bin, personaArgs!, ev.stderrTail)) {
-          heal = retryLaunch(p.id, lease, () => launchOnce(asGiven, undefined, opts, true), ev);
+          // The retry keeps the seed a first start got instead of a twin's (electron/lookalike.ts): it is the one saved.
+          heal = retryLaunch(p.id, lease, () => launchOnce(lookalikeSeed ? { ...asGiven, fingerprint: lookalikeSeed } : asGiven, undefined, opts, true), ev);
           return;
         }
         browserEvents.emit("exited", ev);

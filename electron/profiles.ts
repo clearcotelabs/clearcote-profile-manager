@@ -95,6 +95,24 @@ export function markLaunched(id: string, at = new Date().toISOString()): Profile
   }
 }
 
+/**
+ * Keep the computer a launch showed on the saved profile (`machine`), and with `seed` the seed a first start gave it
+ * instead of a twin's (electron/lookalike.ts). Same discipline as markLaunched: only these fields, on the profile as
+ * saved now; never throws.
+ */
+export function recordMachine(id: string, machine: string | null, seed?: string): Profile | null {
+  try {
+    const cur = getProfile(id);
+    if (!cur) return null;
+    if ((machine === null || cur.machine === machine) && (!seed || cur.fingerprint === seed)) return cur;
+    const out: Profile = { ...cur, ...(machine !== null ? { machine } : {}), ...(seed ? { fingerprint: seed, updatedAt: new Date().toISOString() } : {}) };
+    fs.writeFileSync(profilePath(id), JSON.stringify(out, null, 2), "utf8");
+    return out;
+  } catch {
+    return null;
+  }
+}
+
 /** "scheme host:port" — how a proxy is identified without its credentials. */
 export function proxyKey(proxy: unknown): string {
   const p = parseProxy(proxy);

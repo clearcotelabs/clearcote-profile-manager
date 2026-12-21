@@ -38,6 +38,9 @@ export function newProfile(seed: string, now: string, platform: Platform = "wind
     // a profile saying 32 on a 24-thread CPU reads as 32 with the speed of 24 (electron/persona.ts threadsCap). Of 300
     // new Windows profiles, 22 % drew more than 16 threads. A saved profile keeps its count.
     hostThreadsCap: true,
+    // Not the same computer as another profile here (0.55): checked at the first start, when the persona is known
+    // (electron/lookalike.ts). A saved profile is never reseeded.
+    avoidLookalike: true,
     createdAt: now,
     updatedAt: now,
   };
@@ -48,8 +51,8 @@ export function newProfile(seed: string, now: string, platform: Platform = "wind
  *  and with "Use real GPU" on this computer's cores and memory (withCheck in src/lib/fields.ts). Like any new profile
  *  it never shows more CPU threads than this computer has (hostThreadsCap). */
 export function withNewFonts<
-  T extends { platform?: Platform; hostFonts?: boolean; hostFontsFull?: boolean; disableGpuFingerprint?: boolean; realGpuHardware?: boolean; hostThreadsCap?: boolean },
+  T extends { platform?: Platform; hostFonts?: boolean; hostFontsFull?: boolean; disableGpuFingerprint?: boolean; realGpuHardware?: boolean; hostThreadsCap?: boolean; avoidLookalike?: boolean },
 >(p: T): T {
-  const q = { ...(p.disableGpuFingerprint ? { ...p, realGpuHardware: true } : p), hostThreadsCap: true };
+  const q = { ...(p.disableGpuFingerprint ? { ...p, realGpuHardware: true } : p), hostThreadsCap: true, avoidLookalike: true };
   return (q.platform ?? "windows") === "windows" ? { ...q, hostFonts: true, hostFontsFull: true } : q;
 }

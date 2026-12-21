@@ -428,6 +428,8 @@ export interface PersonaLaunch {
   gpuWarning?: string;
   /** The persona drew more CPU threads than `maxThreads`: the launch shows `to` instead of `from`. */
   cappedThreads?: { from: number; to: number };
+  /** The persona token of this launch (absent when this engine needs none): what electron/lookalike.ts reads. */
+  token?: string;
 }
 
 /**
@@ -474,7 +476,7 @@ export async function preparePersonaLaunch(bin: string, args: readonly string[],
   const off = /^(1|true|yes|on)$/i.test(String((deps.env ?? process.env)[GPU_CHECK_ENV] ?? process.env[GPU_CHECK_ENV] ?? "").trim());
   const gpuWarning = off ? null : gpuHostMismatch(personaGpuFromToken(token), host, out, gpuSource(sel, profileJson));
   return {
-    args: out, env: (b) => injectPersonaToken(b ?? { ...process.env }, token),
+    args: out, env: (b) => injectPersonaToken(b ?? { ...process.env }, token), token,
     ...(gpuWarning ? { gpuWarning } : {}), ...(cappedThreads ? { cappedThreads } : {}),
   };
 }
