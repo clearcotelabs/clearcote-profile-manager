@@ -91,6 +91,7 @@ export function profilesFromProxyList(
       noisePerProfile: true, // likewise
       personaSchema: 9, // likewise
       hostThreadsCap: true, // likewise
+      avoidLookalike: true, // likewise
       ...((opts.platform ?? "windows") === "windows" ? { noPersonaTouch: true, hostFonts: true, hostFontsFull: true } : {}), // this computer's fonts; no touch until the engine sends touch events (src/lib/newProfile.ts)
       proxy: parsed.raw,
       createdAt: now,

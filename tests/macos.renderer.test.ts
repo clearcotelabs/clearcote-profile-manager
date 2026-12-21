@@ -77,6 +77,7 @@ describe("a new profile's persona", () => {
       hostFonts: true, // this computer's own Windows and Office fonts (SC 363)
       hostFontsFull: true, // with the longer list
       hostThreadsCap: true, // never more CPU threads than this computer has
+      avoidLookalike: true, // not the same computer as another profile here
       createdAt: "t",
       updatedAt: "t",
     });

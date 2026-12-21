@@ -142,6 +142,7 @@ export function migrateImport(text: string, filename?: string) {
         noisePerProfile: true, // likewise
         personaSchema: 9, // likewise
         hostThreadsCap: true, // likewise
+        avoidLookalike: true, // likewise
         ...((m.platform ?? fallback) === "windows" ? { noPersonaTouch: true, hostFonts: true, hostFontsFull: true } : {}), // this computer's fonts; no touch until the engine sends touch events (src/lib/newProfile.ts)
         ...(m.notes ? { notes: m.notes } : {}),
         ...(m.tags ? { tags: m.tags } : {}),

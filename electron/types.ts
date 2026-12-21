@@ -83,6 +83,13 @@ export interface Profile {
    *  threadsCap), because a page that times parallel work measures the computer, not the claim. A saved profile without
    *  it keeps its persona's count, so its machine never changes under it. Not for a captured device. */
   hostThreadsCap?: boolean;
+  /** A profile made since 0.55: before its FIRST start, when its persona is the same computer (graphics card, screen,
+   *  CPU threads, memory) as another profile here, it gets another seed, because a site that sees two such profiles on
+   *  one IP address tends to count them as one visitor (electron/lookalike.ts). A started profile is never changed. */
+  avoidLookalike?: boolean;
+  /** The computer this profile showed at its last start: "card|WxH|threads|memory" (electron/lookalike.ts machineKey).
+   *  Written by the launcher only; what a new profile is compared with. */
+  machine?: string;
   /** Per-eTLD+1 farbling noise; default on. false → --disable-fingerprint-noise. */
   fingerprintNoise?: boolean;
   /** false → --disable-gpu-string-spoof: report the REAL WebGL vendor/renderer and change nothing
