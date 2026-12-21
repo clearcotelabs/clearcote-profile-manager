@@ -23,6 +23,7 @@ import net from "node:net";
 import dgram from "node:dgram";
 import dns from "node:dns/promises";
 import { geoCheck } from "./geo";
+import { exitOs, type ExitOs } from "./exitos";
 import { parseProxy, proxyProblem, type ParsedProxy } from "./proxyargs";
 import type { GeoResult, Profile } from "./types";
 
@@ -42,6 +43,9 @@ export interface ProxyCheck {
   udpSkipped?: boolean;
   /** The UDP test moved the session: where it exited before the test and where it exits now. */
   moved?: { from: string; to: string };
+  /** What kind of computer the exit's TCP packets look like, next to what the profile reports.
+   *  Absent when it could not be told. */
+  exitOs?: ExitOs;
   error?: string;
 }
 
@@ -250,19 +254,19 @@ export async function checkProxy(profile: Profile, opts: CheckOptions = {}): Pro
 
   // No UDP test: the exit and the speed only. An HTTP proxy cannot carry UDP, which needs no test.
   if (!socks5 || !(opts.udp || profile.socks5Udp)) {
-    const { g, ms } = await lookup();
+    const [{ g, ms }, os] = await Promise.all([lookup(), exitOs(px, profile.platform)]);
     const udpPart = socks5 ? { udpSkipped: true } : { udp: "not-socks" as const, udpDetail: "An HTTP proxy only carries ordinary connections, never UDP." };
     if (!g.ok) return { ok: false, error: g.error || "The proxy did not work.", geo: g, ...udpPart };
-    return { ok: true, ms, geo: g, ...udpPart };
+    return { ok: true, ms, geo: g, ...udpPart, ...(os ? { exitOs: os } : {}) };
   }
 
   // UDP test: where it exits now, the test, then where it exits after — in that order, never in
   // parallel, so the address reported is the one the session stays on, and a move is named.
   const before = await lookup();
   const udp = await probeSocksUdp(px);
-  const after = await lookup();
+  const [after, os] = await Promise.all([lookup(), exitOs(px, profile.platform)]);
   const geo = after.g.ok ? after.g : before.g;
   const moved = before.g.ok && after.g.ok && before.g.ip && after.g.ip && before.g.ip !== after.g.ip ? { from: before.g.ip, to: after.g.ip } : undefined;
   if (!geo.ok) return { ok: false, error: geo.error || "The proxy did not work.", geo, udp: udp.udp, udpDetail: udp.detail };
-  return { ok: true, ms: after.g.ok ? after.ms : before.ms, geo, udp: udp.udp, udpDetail: udp.detail, ...(moved ? { moved } : {}) };
+  return { ok: true, ms: after.g.ok ? after.ms : before.ms, geo, udp: udp.udp, udpDetail: udp.detail, ...(moved ? { moved } : {}), ...(os ? { exitOs: os } : {}) };
 }

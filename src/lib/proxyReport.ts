@@ -55,6 +55,21 @@ export function webrtcIpLine(stored: (Pick<Profile, "webrtcIp" | "lastGeo"> & Pa
   };
 }
 
+const OS_NAME = { windows: "Windows", linux: "Linux/Android", macos: "macOS/iOS" } as const;
+
+/** One line on the exit's network packets: only when they look like another kind of computer than the
+ *  profile reports. The proxy's exit device sends them, so only another exit changes it. */
+export function exitOsLine(o: ProxyCheck["exitOs"]): { tone: Tone; text: string } | null {
+  if (!o || o.match) return null;
+  return {
+    tone: "warn",
+    text: t("This exit's network packets look like {exit}, while the profile reports {profile}. Some checkers flag that. The proxy's exit device sends them, so only another exit or proxy changes it.", {
+      exit: OS_NAME[o.looks],
+      profile: OS_NAME[o.claims],
+    }),
+  };
+}
+
 /** Check with Relay UDP off: why UDP was left alone. The editor offers "Test UDP" next to it. */
 export const UDP_NOT_TESTED =
   tx("UDP not tested: with “Relay UDP through the proxy” off the browser sends none through this proxy, and a test can move a sticky session to another exit.");
@@ -90,7 +105,9 @@ export function describeCheck(c: ProxyCheck, stored?: Pick<Profile, "webrtcIp" |
   if (c.moved) lines.push(t("The UDP test moved this session from {from} to {to}. It stays on {to} from now on.", { from: c.moved.from, to: c.moved.to }));
   const w = webrtcIpLine(stored, g.ip);
   if (w) lines.push(w.text);
-  return { tone: w?.tone === "warn" ? "warn" : "ok", lines };
+  const os = exitOsLine(c.exitOs);
+  if (os) lines.push(os.text);
+  return { tone: w?.tone === "warn" || os ? "warn" : "ok", lines };
 }
 
 /** The message after a launch: where the profile exits, whether its region follows the proxy, and

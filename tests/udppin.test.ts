@@ -22,7 +22,8 @@ const timeline: string[] = [];
 /** The exits the stubbed lookup answers with, in turn (the last one repeats). */
 let exits: string[] = ["81.2.3.4"];
 const geoCheck = vi.hoisted(() => vi.fn());
-vi.mock("../electron/geo", () => ({ geoCheck }));
+// The exit's packet echo ("exitos") is not part of these rules: it has no page to ask here and stays silent.
+vi.mock("../electron/geo", () => ({ geoCheck, fetchText: async () => Promise.reject(new Error("no echo in this test")) }));
 
 const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), "ccpm-udppin-"));
 vi.mock("electron", () => ({ app: { getPath: () => ROOT } }));

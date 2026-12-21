@@ -1868,5 +1868,6 @@
   "The name a page reads then belongs to the card that draws the pixels and sets the speed. Every profile on this computer then shows the same card, and the same cores and memory where you set none.": "这样页面读到的名称就属于实际绘制像素并决定速度的那块显卡。这台电脑上的每个配置文件都会显示同一块显卡；未设置核心数和内存时，它们也相同。",
   "On builds before 159 r76, turning it off turns WebGL noise off too: with only this one off, one way of reading a WebGL picture keeps noise and the other has none, which a page can compare. Needs 150 r12 or newer.": "在 159 r76 之前的版本中，关闭后 WebGL 噪声也会关闭：如果只关闭这一项，读取 WebGL 图像的一种方式仍有噪声，另一种没有，网页可以比较两者。需要 150 r12 或更新版本。",
   "This profile shows this computer's graphics card, but the CPU cores and memory were drawn for another card and may not fit it.": "此配置文件显示本机的显卡，但 CPU 核心数和内存是为另一块显卡选取的，可能与它不匹配。",
-  "Untick and tick “Use real GPU” to use this computer's cores and memory, or set them under Hardware. Sites where this profile is signed in will then see different hardware.": "取消勾选再重新勾选“使用真实 GPU”即可使用本机的核心数和内存，或在“硬件”中设置。此配置文件已登录的网站随后会看到不同的硬件。"
+  "Untick and tick “Use real GPU” to use this computer's cores and memory, or set them under Hardware. Sites where this profile is signed in will then see different hardware.": "取消勾选再重新勾选“使用真实 GPU”即可使用本机的核心数和内存，或在“硬件”中设置。此配置文件已登录的网站随后会看到不同的硬件。",
+  "This exit's network packets look like {exit}, while the profile reports {profile}. Some checkers flag that. The proxy's exit device sends them, so only another exit or proxy changes it.": "此出口的网络数据包看起来像 {exit}，而配置文件报告的是 {profile}。部分检测工具会标记这一点。数据包由代理的出口设备发送，因此只有更换出口或代理才能改变。"
 }
