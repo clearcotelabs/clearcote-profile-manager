@@ -721,11 +721,11 @@ export function fingerprintArgs(input: FpInput, opts: FpArgsOptions = {}): strin
   // (eTLD+1), so every site sees the same result. No effect with the noise off. Gated on the engine
   // in the launcher, with a warning (gateNoiseSwitches).
   if (p.noisePerProfile === true) args.push(`--${NOISE_PER_PROFILE_SWITCH}`);
-  // Persona schema, as the SDK's personaSchema: 9 for a new profile (8 for one made by 0.42.9 to 0.48.x), nothing for a
+  // Persona schema, as the SDK's personaSchema: 10 for a new profile (9 for one made by 0.49 to 0.56, 8 by 0.42.9 to 0.48.x), nothing for a
   // saved profile without the key (the persona service's default, 7, so its machine never changes). A
   // --fingerprint-schema the user put in Extra flags wins and is not doubled. Only engines that take their persona from
   // the service (156 r51+) draw it; an older one derives its own identity, as before.
-  if (Number.isInteger(p.personaSchema) && (p.personaSchema as number) >= 1 && (p.personaSchema as number) <= 9 &&
+  if (Number.isInteger(p.personaSchema) && (p.personaSchema as number) >= 1 && (p.personaSchema as number) <= 10 &&
       !p.extraArgs?.some((a) => a.startsWith("--fingerprint-schema=")))
     args.push(`--fingerprint-schema=${p.personaSchema}`);
 
