@@ -72,7 +72,7 @@ describe("a new profile's persona", () => {
       geoip: true,
       widevine: "auto",
       noisePerProfile: true,
-      personaSchema: 9,
+      personaSchema: 10,
       noPersonaTouch: true, // no touch on a new Windows profile until the engine sends touch events (SC 358)
       hostFonts: true, // this computer's own Windows and Office fonts (SC 363)
       hostFontsFull: true, // with the longer list

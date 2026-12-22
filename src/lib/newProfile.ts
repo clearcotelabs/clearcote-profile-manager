@@ -24,10 +24,11 @@ export function newProfile(seed: string, now: string, platform: Platform = "wind
     // computer gives, instead of a different one per site, which a widget embedded on many sites can compare.
     // A saved profile keeps what it has (missing = per site), so its canvas never changes under it.
     noisePerProfile: true,
-    // Persona schema 9 for a new profile (after 0.48.x; 8 from 0.42.9): the machine model re-weighted on real Windows,
+    // Persona schema 10 for a new profile (since 0.57; 9 from 0.49, 8 from 0.42.9): schema 9 with more NVIDIA graphics
+    // cards in the shares real Windows computers show, and no taskbar on about 3 % instead of 11 %. 9 is the machine model re-weighted on real Windows,
     // macOS and Linux traffic (threads, memory, screens, GPU mix, audio rates, macOS versions). A saved profile keeps
-    // what it has (8, or missing = 7), so its machine never changes.
-    personaSchema: 9,
+    // what it has (9, 8, or missing = 7), so its machine never changes.
+    personaSchema: 10,
     // No touch screen on a new Windows profile (0.50): r73 gives a touch persona 10 touch points but no touch events,
     // which a page can tell (9 of 9 touch profiles, SC 358, 2026-12-10); 6 of 300 new profiles drew touch. Sent as
     // 0 touch points at launch unless "Touch points" or "This computer" says otherwise. A saved profile keeps its touch.

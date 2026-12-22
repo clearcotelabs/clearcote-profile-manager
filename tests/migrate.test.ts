@@ -161,7 +161,7 @@ describe("migrateImport + importCookies (handlers)", () => {
     expect(p).toMatchObject({ name: "Alpha", tags: ["a", "b"], proxy: "http://1.1.1.1:80", geoip: true });
     expect(p.widevine).toBe("auto"); // Auto, like a profile made in the editor
     expect(p.noisePerProfile).toBe(true); // noise per profile, like a profile made in the editor
-    expect(p.personaSchema).toBe(9); // persona schema 9, likewise
+    expect(p.personaSchema).toBe(10); // persona schema 10, likewise
     // this computer's fonts, for a Windows profile; with no platform in the file, a Mac makes a Mac profile
     expect(p.hostFonts).toBe(process.platform === "darwin" ? undefined : true);
     expect(p.hostFontsFull).toBe(p.hostFonts);

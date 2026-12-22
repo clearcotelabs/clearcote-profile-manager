@@ -119,7 +119,8 @@ export interface Profile {
   hostFontsFull?: boolean;
   /** r60: true = --fingerprint-noise-per-profile (one canvas/WebGL noise seed per profile, not per site). */
   noisePerProfile?: boolean;
-  /** Persona schema (--fingerprint-schema, as the SDK's personaSchema): 9 for a profile made after 0.48.x (the machine
+  /** Persona schema (--fingerprint-schema, as the SDK's personaSchema): 10 for a profile made since 0.57 (schema 9 with
+   * more NVIDIA graphics cards and the real share of screens without a taskbar); 9 for one made by 0.49 to 0.56 (the machine
    * model re-weighted on real Windows, macOS and Linux traffic, persona service gen-156-s9b+); 8 for one made by 0.42.9
    * to 0.48.x (Windows re-weight, gen-156-s8b+); missing = the service default (7). A saved profile keeps what it has,
    * so its screen, memory and touch never change. A --fingerprint-schema in Extra flags wins. */
