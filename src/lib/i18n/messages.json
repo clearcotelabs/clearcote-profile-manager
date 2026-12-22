@@ -4387,6 +4387,9 @@
   "This computer: {facts}": [
     "src/components/DevicesView.tsx"
   ],
+  "This exit's network packets look like {exit}, while the profile reports {profile}. Some checkers flag that. The proxy's exit device sends them, so only another exit or proxy changes it.": [
+    "src/lib/proxyReport.ts"
+  ],
   "This frees {size}. It downloads again, and is verified again, on the next launch that needs it.": [
     "src/components/StorageSection.tsx"
   ],

@@ -224,7 +224,7 @@ function connectTcp(host: string, port: number, timeoutMs: number): Promise<net.
 }
 
 /** GET an http:// or https:// URL through `proxy` and return the decoded body. */
-async function fetchText(url: string, proxy: ParsedProxy | null, timeoutMs: number): Promise<string> {
+export async function fetchText(url: string, proxy: ParsedProxy | null, timeoutMs: number): Promise<string> {
   const { secure, host, port, path } = parseHttpUrl(url);
   const { sock, absoluteForm } = secure
     ? { sock: await startTls(await tunnelThrough(proxy, host, port, timeoutMs), host, timeoutMs), absoluteForm: false }
