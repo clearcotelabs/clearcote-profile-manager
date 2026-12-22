@@ -17,6 +17,16 @@ export const metadata: Metadata = {
   keywords: ["browser profiles", "antidetect browser", "fingerprint", "multi-account", "profile manager", "Clearcote"],
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
+  // Google Search wants a square icon of 48px or more, so the .ico and PNG go first; the SVG stays for browsers.
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+      { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon.svg", sizes: "any", type: "image/svg+xml" },
+    ],
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+  },
   openGraph: {
     type: "website",
     url: "/",
