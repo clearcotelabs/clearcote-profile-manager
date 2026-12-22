@@ -47,6 +47,7 @@ import {
 } from "./crlset";
 import { spawnBrowser } from "./winlaunch";
 import { engineMajorFromExe } from "./enginemajor";
+import { softwareGlArgsHere } from "./softgl";
 import { clearActivePort, debugPortArgs, endpointFor, waitForActivePort } from "./devtools";
 import { linuxFontEnv, linuxLocaleEnv } from "./linuxfonts";
 import { bundleExecutable } from "./macos";
@@ -726,6 +727,8 @@ async function startBrowser(
     args.push(...proxyEgressArgs(!!proxy, p.extraArgs, quicRelay));
     // Real STUN without a proxy: only next to the address looked up above, and never next to a proxy switch.
     args.push(...directStunArgs(args, direct.ownIp));
+    // Linux without a graphics card: WebGL and WebGPU in software, where there was none (electron/softgl.ts).
+    args.push(...(await softwareGlArgsHere(args, (name) => engineSupportsSwitch(bin, name))));
     // One --enable-features and one --disable-features: Chromium keeps only the last of each.
     let argv = mergeFeatureFlags(args);
     // r57 noise style: dropped on an older engine, which already behaves the way they would ask for.
