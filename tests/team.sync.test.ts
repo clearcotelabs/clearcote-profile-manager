@@ -221,11 +221,17 @@ describe("joining", () => {
 
 describe("what the folder shows to whoever stores it", () => {
   it("no names, no proxies, no secrets: in contents or in file names", async () => {
-    anna.add("anna-bank-x1", { name: "Anna Bank", proxy: "http://user:hunter2@proxy.example:8080", totp: "JBSWY3DP" });
-    await anna.team.share(["anna-bank-x1"]);
+    // Long names: a short one ("bob") turns up by chance in the base64 of a random key.
+    cloud = new Cloud();
+    anna = new Computer(cloud);
+    expect(await anna.team.create("/shared", "Corner Bakery", "Annabelle")).toEqual({ ok: true });
+    cloud.deliver();
+    await joined("Bartholomew");
+    anna.add("anna-bankaccount-x1", { name: "Anna Bankaccount", proxy: "http://user:hunter2@proxy.example:8080", totp: "JBSWY3DP" });
+    await anna.team.share(["anna-bankaccount-x1"]);
     cloud.deliver();
     const all = [...cloud.files].map(([k, v]) => `${k}\n${v.toString("latin1")}`).join("\n").toLowerCase();
-    for (const s of ["bank", "hunter2", "proxy.example", "jbswy3dp", "shop", "bob"]) expect(all).not.toContain(s);
+    for (const s of ["bankaccount", "hunter2", "proxy.example", "jbswy3dp", "corner", "bakery", "annabelle", "bartholomew"]) expect(all).not.toContain(s);
   });
   it("a file copied over another one does not open", async () => {
     anna.add("p1");
