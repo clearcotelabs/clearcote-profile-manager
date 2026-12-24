@@ -487,6 +487,21 @@ describe.skipIf(!READY)("usability pass — in a real browser", () => {
     await banner.waitFor(); // a new start asks again
   }, T);
 
+  it("Check now brings the banner back after Later, without a restart", async () => {
+    const { page } = await fresh({ update: RELEASE });
+    const download = page.getByRole("button", { name: "Download", exact: true });
+    await download.waitFor();
+    await page.getByRole("button", { name: "Later" }).click();
+    expect(await download.count()).toBe(0);
+    await page.keyboard.press("Control+Comma");
+    const dlg = page.getByRole("dialog", { name: "Settings" });
+    await dlg.getByRole("button", { name: "Updates" }).click();
+    await dlg.getByRole("button", { name: "Check now" }).click();
+    await dlg.getByText("Version 9.9.9 is available — see the banner.").waitFor();
+    await dlg.getByRole("button", { name: "Done" }).click();
+    await until(() => download.isVisible(), (v) => v, "the banner's Download button");
+  }, T);
+
   it("the Settings switch turns the check off, is remembered, and Check now still works", async () => {
     const { page } = await fresh({ update: RELEASE });
     await page.getByText("Version 9.9.9 is available").waitFor();
@@ -508,6 +523,9 @@ describe.skipIf(!READY)("usability pass — in a real browser", () => {
     expect(await dlg.getByRole("switch", { name: "Check for updates when the app starts" }).getAttribute("aria-checked")).toBe("false");
     await dlg.getByRole("button", { name: "Check now" }).click();
     await dlg.getByText("Version 9.9.9 is available — see the banner.").waitFor();
+    // The message points at the banner, so the banner has to be there.
+    await dlg.getByRole("button", { name: "Done" }).click();
+    await until(() => page.getByRole("button", { name: "Download", exact: true }).isVisible(), (v) => v, "the banner's Download button");
   }, T);
 
   // ── Theme ──────────────────────────────────────────────────────────────────

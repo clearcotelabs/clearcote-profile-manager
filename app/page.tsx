@@ -266,7 +266,8 @@ function Manager() {
   // itself while the app driving it cannot.
   const [update, setUpdate] = useState<UpdateInfo | null>(null);
   const [updDl, setUpdDl] = useState<{ pct: number; seenMB: number; totalMB: number } | null>(null);
-  const [updFile, setUpdFile] = useState<{ path: string; verified: boolean } | null>(null);
+  // `version`: Check now can find a newer release after this one was downloaded, and its banner must not offer this file.
+  const [updFile, setUpdFile] = useState<{ path: string; verified: boolean; version: string } | null>(null);
   const [updBusy, setUpdBusy] = useState(false);
   const [updErr, setUpdErr] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -1013,15 +1014,15 @@ function Manager() {
     setUpdDl(null);
     try {
       const r = await api.update.download(update);
-      if (r.ok && r.path) setUpdFile({ path: r.path, verified: !!r.verified });
+      if (r.ok && r.path) setUpdFile({ path: r.path, verified: !!r.verified, version: update.latest });
       else setUpdErr(r.error || t("Download failed."));
     } finally {
       setUpdBusy(false);
       setUpdDl(null);
     }
   }
-  // "Later" hides the suggestion for this session only; it comes back on the next start unless
-  // update checks are turned off in Settings.
+  // "Later" hides the suggestion for this session only; it comes back on the next start (unless
+  // update checks are turned off in Settings) or when Settings → Updates → Check now finds it again.
   function laterUpdate() {
     setUpdate(null);
   }
@@ -1779,7 +1780,7 @@ function Manager() {
         {update && (
           <UpdateBanner
             update={update}
-            file={updFile}
+            file={updFile?.version === update.latest ? updFile : null}
             busy={updBusy}
             progress={updDl}
             error={updErr}
@@ -2157,6 +2158,7 @@ function Manager() {
             setSettings(s);
             refreshTarget();
           }}
+          onUpdateFound={setUpdate}
           onSaveSettings={async (patch) => {
             const next = { ...settings, ...patch };
             setSettings(next);

@@ -7,7 +7,7 @@
 // focus, scroll locking) now comes from the shared Dialog, and only the panel scrolls.
 
 import { useEffect, useId, useState } from "react";
-import { api, type Settings, type LicenseStatus, type CloudAccount, type TeamStatus } from "@/lib/ipc";
+import { api, type Settings, type LicenseStatus, type CloudAccount, type TeamStatus, type UpdateInfo } from "@/lib/ipc";
 import { needsHelper } from "@/lib/webPreview";
 import Dialog, { DialogFooter, DialogHeader } from "./Dialog";
 import StorageSection from "./StorageSection";
@@ -139,6 +139,7 @@ export default function SettingsModal({
   onPick,
   onSaveSettings,
   onSettingsReload,
+  onUpdateFound,
   autoStartLogin = false,
   onClose,
   initialSection = "browser",
@@ -150,6 +151,8 @@ export default function SettingsModal({
   onSaveSettings: (patch: Partial<Settings>) => Promise<void> | void;
   /** Settings changed outside this window (a key saved by "Use my Clearcote account"): here they are. */
   onSettingsReload?: (s: Settings) => void;
+  /** Check now found a newer release: the page shows its banner, which the message here points at. */
+  onUpdateFound: (u: UpdateInfo) => void;
   /** Opened from "Use my Clearcote account": start the sign-in straight away. */
   autoStartLogin?: boolean;
   onClose: () => void;
@@ -280,6 +283,7 @@ export default function SettingsModal({
     setUpdMsg(null);
     try {
       const u = await api.update.check(true);
+      if (u?.available) onUpdateFound(u);
       setUpdMsg(
         !u
           ? t("Could not reach GitHub.")

@@ -33,7 +33,7 @@ export default function UpdateBanner({
   /** A Mac: the download is a disk image, and Gatekeeper (not SmartScreen) is what warns. */
   macos?: boolean;
   onDownload: () => void;
-  /** Hide it until the app next starts. */
+  /** Hide it until the app next starts, or Check now finds it again. */
   onLater: () => void;
   onRun: () => void;
   onReveal: () => void;
