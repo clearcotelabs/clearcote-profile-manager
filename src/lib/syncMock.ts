@@ -47,7 +47,7 @@ export function buildSyncMock(readProfiles: () => Profile[]): SyncApi {
         row.steps.push({ kind: "type", action: "Search", text: "example", replayed: i > 0, probability: i > 0 ? null : 1 });
         if (run.confirm) {
           row.status = "waiting_approval";
-          row.pending = { kind: "click", label: "Place order", role: "button" };
+          row.pending = { kind: "click", label: "Place order", role: "button", item: "Blue mug, large 2 pieces $24.00 Place order" };
           row.detail = 'stopped before "Place order", which can\'t be taken back: confirm to go ahead';
           changed();
         } else finish(run, row, i);
