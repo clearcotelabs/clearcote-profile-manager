@@ -110,6 +110,7 @@ describe.skipIf(!READY)("run a task — in a real browser", () => {
     await until(() => row("shop-02").getAttribute("data-status"), (s) => s === "needs_input", "shop-02 missing a value");
     await until(() => row("shop-03").getAttribute("data-status"), (s) => s === "needs_input", "shop-03 missing values");
     expect(await row("shop-01").innerText()).toContain("Place order");
+    expect(await row("shop-01").locator("[data-task-pending-item]").innerText()).toContain("Blue mug, large 2 pieces");
     await page.locator("[data-task-approve-all]").click();
     await until(() => row("shop-01").getAttribute("data-status"), (s) => s === "done", "shop-01 done");
     expect(await page.locator("[data-task-summary]").innerText()).toMatch(/1 of 3 done.*finished/);

@@ -222,7 +222,8 @@ different screens, languages or cookie banners still do the right thing.
   dialog prefilled; **Run again with these values** repeats a past run. Edit, duplicate, delete (with
   undo). A saved task runs again from what Jet learned, so a repeat needs no model.
 - **Ask before a click that can't be undone.** On by default: each profile stops before sending, buying,
-  booking or deleting, and the run board lets you approve them one by one or all at once.
+  booking or deleting, and the run board lets you approve them one by one or all at once. It shows the row
+  the button belongs to (whose "Remove" it is; needs Jet 0.5.7 or newer).
 - **Pacing.** How many run at once, and a random wait between starts, so a batch never acts in step.
 - **How it connects.** A task's launches open a local DevTools port (`--remote-debugging-port=0`, read
   back from `DevToolsActivePort`), and a Jet worker attaches to it. **Settings → Tasks → Allow

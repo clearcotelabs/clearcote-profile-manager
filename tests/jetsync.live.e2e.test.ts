@@ -57,10 +57,10 @@ function shop() {
       const password = u.searchParams.get("password") || "";
       signins.push({ email, password });
       res.end(
-        page(`<h1>Your basket</h1><p>Signed in as ${email.replace(/[<>&"]/g, "")}</p><p>1 × Blue mug, £8.00</p>
+        page(`<h1>Your basket</h1><p>Signed in as ${email.replace(/[<>&"]/g, "")}</p><ul><li>1 × Blue mug, £8.00
           <form action="/done" method="get"><input type="hidden" name="email" value="${email.replace(/[<>&"]/g, "")}">
           <input type="hidden" name="password" value="${password.replace(/[<>&"]/g, "")}">
-          <button type="submit">Place order</button></form>`),
+          <button type="submit">Place order</button></form></li></ul>`),
       );
     } else if (u.pathname === "/done") {
       orders.push({ email: u.searchParams.get("email") || "", password: u.searchParams.get("password") || "" });
@@ -149,6 +149,7 @@ describe.skipIf(!READY)("e2e — one task on two profiles, through real Jet work
       // The first profile: worked out with the model, stops before the irreversible click.
       await until("profile A waits for approval", () => row("live-a")?.status === "waiting_approval");
       expect(row("live-a")!.pending?.label).toMatch(/Place order/);
+      expect(row("live-a")!.pending?.item).toContain("Blue mug"); // what the button belongs to (Jet 0.5.7+)
       expect(s.orders).toEqual([]);
       expect(s.signins).toEqual([{ email: "ana@example.com", password: "pw-Ana-81!" }]);
       mgr.approve(runId, "live-a");
@@ -160,6 +161,7 @@ describe.skipIf(!READY)("e2e — one task on two profiles, through real Jet work
       await until("profile B waits for approval", () => row("live-b")?.status === "waiting_approval");
       expect(s.signins[1]).toEqual({ email: "tom@example.com", password: "pw-Tom-27!" });
       expect(s.orders).toHaveLength(1);
+      expect(row("live-b")!.pending?.item).toContain("Blue mug");
       mgr.approve(runId, "live-b");
       await until("profile B done", () => row("live-b")?.status === "done");
       expect(s.orders[1]).toEqual({ email: "tom@example.com", password: "pw-Tom-27!" });

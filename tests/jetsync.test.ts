@@ -409,6 +409,22 @@ describe("approvals and stopping", () => {
     expect(run.rows.map((r) => r.status)).toEqual(["done", "cancelled"]);
   });
 
+  it("a waiting row says what its button belongs to, with secret values hidden", async () => {
+    const pending = { kind: "click", label: "Remove", role: "button", nth: 1, item: " 2 Pieter Jansen pieter@example.com pw-hunter2 Remove " };
+    const h = harness({
+      profiles: [P("a", { vars: [{ key: "password", value: "pw-hunter2", secret: true }] })],
+      script: (w, msg) => {
+        if (msg.cmd === "run") w.out({ type: "needs_confirmation", pending, detail: "stopped before Remove" });
+      },
+    });
+    startOk(h, { profileIds: ["a"], goal: "Remove Pieter Jansen, {{password}}" });
+    await until(h.mgr, (r) => r[0].rows[0].status === "waiting_approval");
+    const shown = h.mgr.list()[0].rows[0].pending;
+    expect(shown).toMatchObject({ kind: "click", label: "Remove", role: "button" });
+    expect(shown!.item).toMatch(/^2 Pieter Jansen pieter@example\.com \S+ Remove$/);
+    expect(JSON.stringify(h.mgr.list())).not.toContain("pw-hunter2");
+  });
+
   it("approve without a profile approves every waiting row", async () => {
     const h = harness({ script: confirming });
     const id = startOk(h, { profileIds: ["a", "b", "c"], goal: "Buy it", concurrency: 3 });

@@ -166,9 +166,17 @@ function Row({
       </div>
       {row.status === "waiting_approval" && row.pending && (
         <div className="mt-1.5 flex items-center gap-2 text-xs">
-          <span className="min-w-0 flex-1 truncate text-fog/70">
-            {t("Next: {action}", { action: `${row.pending.kind ?? "click"} “${row.pending.label}”` })}
-          </span>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-fog/70" title={row.pending.label}>
+              {t("Next: {action}", { action: row.pending.kind === "key" ? row.pending.label : `${row.pending.kind ?? "click"} “${row.pending.label}”` })}
+            </div>
+            {/* Whose "Remove" it is: approving without it is approving blind. It wraps instead of being cut at the name. */}
+            {row.pending.item && (
+              <div className="mt-0.5 line-clamp-3 break-words text-fog" title={row.pending.item} data-task-pending-item="1">
+                “{row.pending.item}”
+              </div>
+            )}
+          </div>
           <button className={btn + " border-warn/50 text-warn"} onClick={onApprove} data-task-approve={row.profileId}>
             {t("Approve")}
           </button>

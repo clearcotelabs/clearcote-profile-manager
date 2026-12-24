@@ -48,7 +48,8 @@ export interface SyncRow {
   status: RowStatus;
   detail?: string;
   steps: StepSummary[];
-  pending?: { kind?: string; label: string; role?: string };
+  /** `item`: the text of the row or card the control is in, or for Enter the field and what was typed (Jet 0.5.7+). */
+  pending?: { kind?: string; label: string; role?: string; item?: string };
   /** learned, replayed, shortcut or repaired (Jet's result.skill.used). */
   skill?: string;
   usd?: number;
@@ -500,9 +501,10 @@ export class SyncManager extends EventEmitter {
         return;
       }
       case "needs_confirmation": {
-        const pend = (ev.pending ?? {}) as { kind?: string; label?: string; role?: string };
+        const pend = (ev.pending ?? {}) as { kind?: string; label?: string; role?: string; item?: unknown };
         row.status = "waiting_approval";
         row.pending = { kind: pend.kind, label: mask(String(pend.label ?? "")), role: pend.role };
+        if (typeof pend.item === "string" && pend.item.trim()) row.pending.item = mask(pend.item.trim());
         row.detail = typeof ev.detail === "string" ? mask(ev.detail) : undefined;
         this.changed();
         return;
