@@ -16,7 +16,7 @@ const url = process.argv[2] || "http://localhost:8090/";
 const executablePath = process.env.CHROME;
 if (!executablePath) throw new Error("Set CHROME to a Chromium/Chrome binary.");
 
-const logo = `<svg viewBox="0 0 36 36" width="64" height="64" fill="none"><defs><linearGradient id="g" x1="6" y1="5" x2="30" y2="31" gradientUnits="userSpaceOnUse"><stop stop-color="#19c9bb"/><stop offset="0.55" stop-color="#46b6ff"/><stop offset="1" stop-color="#8b6dff"/></linearGradient></defs><rect x="3" y="3" width="30" height="30" rx="11" fill="url(#g)" stroke="#0d0f14" stroke-width="2.4"/><path d="M25 12.5 A 8 8 0 1 0 25 23.5 c 5.2 0 6.2 -4.2 1.4 -5.2" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="25" cy="12.5" r="3.6" fill="#fff" stroke="#0d0f14" stroke-width="1.6"/><circle cx="26.1" cy="12.5" r="1.6" fill="#0d0f14"/></svg>`;
+const logo = `<svg viewBox="0 0 36 36" width="64" height="64" fill="none"><rect x="3" y="3" width="30" height="30" rx="11" fill="#12b9ad" stroke="#0d0f14" stroke-width="2.4"/><path d="M25 12.5 A 8 8 0 1 0 25 23.5 c 5.2 0 6.2 -4.2 1.4 -5.2" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="25" cy="12.5" r="3.8" fill="#fff" stroke="#0d0f14" stroke-width="1.6"/><circle cx="26" cy="12.5" r="1.8" fill="#0d0f14"/></svg>`;
 
 const card = (shot) => `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -48,8 +48,8 @@ try {
   const app = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   await app.goto(url, { waitUntil: "networkidle" });
   await app.getByText("Online shop — seller account").waitFor({ timeout: 20000 });
-  // The app itself, below the preview bar.
-  const shot = await app.screenshot({ clip: { x: 150, y: 72, width: 1140, height: 640 } });
+  // The app itself, below the preview bar and right of the sidebar.
+  const shot = await app.screenshot({ clip: { x: 244, y: 72, width: 1140, height: 640 } });
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   await page.setContent(card(shot), { waitUntil: "networkidle" });
   const out = path.join(ROOT, "public", "og.png");
