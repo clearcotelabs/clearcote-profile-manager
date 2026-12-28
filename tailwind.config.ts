@@ -12,9 +12,11 @@ const config: Config = {
         surface: "rgb(var(--c-surface) / <alpha-value>)", // cards & raised panels
         panel: "rgb(var(--c-panel) / <alpha-value>)", // sidebar (a shade under the paper on light)
         fog: "rgb(var(--c-fg) / <alpha-value>)", // foreground text
-        accent: "rgb(var(--c-accent) / <alpha-value>)", // Clear Cyan (teal on light)
-        sky: "rgb(var(--c-sky) / <alpha-value>)", // gradient midpoint / highlights
-        iris: "rgb(var(--c-iris) / <alpha-value>)", // iridescent sheen
+        accent: "rgb(var(--c-accent) / <alpha-value>)", // teal for text and small marks
+        sky: "rgb(var(--c-sky) / <alpha-value>)", // blue, only where it carries a meaning
+        iris: "rgb(var(--c-iris) / <alpha-value>)", // ink: marks that sit beside the accent (cloud, "you set this")
+        // the logo's flat teal, for filled buttons and bars, and the ink on it: the same in both themes
+        brand: { DEFAULT: "#12b9ad", ink: "#0d0f14" },
         // status — theme-aware (see app/globals.css), so they stay legible on the light theme
         ok: "rgb(var(--c-ok) / <alpha-value>)",
         warn: "rgb(var(--c-warn) / <alpha-value>)",
@@ -27,17 +29,13 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["Inter", "Segoe UI", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["Space Grotesk", "Inter", "Segoe UI", "system-ui", "sans-serif"],
         mono: ["JetBrains Mono", "ui-monospace", "Consolas", "SFMono-Regular", "monospace"],
       },
       boxShadow: {
         card: "var(--card-shadow)", // soft lift on light, none on dark
       },
-      backgroundImage: {
-        // signature gradient · #38e0d6 → #6ee7ff → #a78bfa (same vivid sheen in both themes)
-        sheen: "linear-gradient(135deg, #38e0d6 0%, #6ee7ff 55%, #a78bfa 100%)",
-      },
       keyframes: {
-        blend: { "0%,100%": { filter: "hue-rotate(0deg)" }, "50%": { filter: "hue-rotate(45deg)" } },
         bob: { "0%,100%": { transform: "translateY(0) rotate(-1deg)" }, "50%": { transform: "translateY(-7px) rotate(1deg)" } },
         blink: { "0%,92%,100%": { transform: "scaleY(1)" }, "96%": { transform: "scaleY(0.1)" } },
         float: { "0%,100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-9px)" } },
@@ -45,7 +43,6 @@ const config: Config = {
         twinkle: { "0%,100%": { opacity: "0.2", transform: "scale(0.7)" }, "50%": { opacity: "1", transform: "scale(1)" } },
       },
       animation: {
-        blend: "blend 8s ease-in-out infinite",
         bob: "bob 5s ease-in-out infinite",
         blink: "blink 5s ease-in-out infinite",
         float: "float 6s ease-in-out infinite",

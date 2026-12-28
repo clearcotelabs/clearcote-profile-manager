@@ -51,7 +51,7 @@ export default function TaskValues({ value, onChange }: { value?: ProfileVar[]; 
               onChange={(e) => set(i, { value: e.target.value })}
             />
             <label className="flex shrink-0 items-center gap-1.5 text-xs text-fog/60">
-              <input type="checkbox" className="accent-[#38e0d6]" checked={!!r.secret} onChange={(e) => set(i, { secret: e.target.checked || undefined })} />
+              <input type="checkbox" className="accent-brand" checked={!!r.secret} onChange={(e) => set(i, { secret: e.target.checked || undefined })} />
               {t("Secret")}
             </label>
             <button className="shrink-0 px-1 text-fog/40 hover:text-danger" onClick={() => remove(i)} aria-label={t("Remove")}>

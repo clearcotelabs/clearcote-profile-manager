@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#07080a", colorScheme: "dark light" };
+export const viewport: Viewport = { themeColor: "#131210", colorScheme: "dark light" };
 
 // What the page is, for search engines (schema.org SoftwareApplication).
 const jsonLd = JSON.stringify({

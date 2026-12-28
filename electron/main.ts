@@ -44,7 +44,7 @@ function createWindow(): void {
     y: restored.bounds?.y,
     minWidth: MIN_W,
     minHeight: MIN_H,
-    backgroundColor: "#07080a", // Ink
+    backgroundColor: "#131210", // Ink
     title: "Clearcote Profile Manager",
     autoHideMenuBar: true,
     webPreferences: {
@@ -228,7 +228,7 @@ function openViewer(profileId: string): boolean {
     height: 860,
     minWidth: 640,
     minHeight: 480,
-    backgroundColor: "#07080a",
+    backgroundColor: "#131210",
     title: `${s.name} — Cloud`,
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false },

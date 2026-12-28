@@ -130,7 +130,7 @@ export default function LibraryModal({
         </div>
         {smallCount > 0 && (
           <label className="mt-2 flex items-center gap-2 text-[11px] text-fog/45">
-            <input type="checkbox" className="accent-[#38e0d6]" checked={hideSmall} onChange={(e) => setHideSmall(e.target.checked)} />
+            <input type="checkbox" className="accent-brand" checked={hideSmall} onChange={(e) => setHideSmall(e.target.checked)} />
             <span>
               {smallCount === 1
                 ? t("Hide 1 capture with a display too small to contain a browser window (under {w}×{h}) — the window would be bigger than its own screen.", {

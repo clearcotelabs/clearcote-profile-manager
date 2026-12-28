@@ -53,7 +53,7 @@ export default function CloudFields({ profile, onChange }: { profile: Profile; o
           <input
             type="radio"
             name="cloud-exit"
-            className="mt-1 accent-[#38e0d6]"
+            className="mt-1 accent-brand"
             checked={exit === "profile"}
             disabled={!proxy}
             onChange={() => set("exit", "profile")}
@@ -71,7 +71,7 @@ export default function CloudFields({ profile, onChange }: { profile: Profile; o
           <input
             type="radio"
             name="cloud-exit"
-            className="mt-1 accent-[#38e0d6]"
+            className="mt-1 accent-brand"
             checked={exit === "managed"}
             onChange={() => set("exit", "managed")}
           />
@@ -110,7 +110,7 @@ export default function CloudFields({ profile, onChange }: { profile: Profile; o
         <label className={row}>
           <input
             type="checkbox"
-            className="mt-1 accent-[#38e0d6]"
+            className="mt-1 accent-brand"
             checked={c.keepCookies !== false}
             onChange={(e) => set("keepCookies", e.target.checked ? undefined : false)}
           />
@@ -124,7 +124,7 @@ export default function CloudFields({ profile, onChange }: { profile: Profile; o
         <label className={row}>
           <input
             type="checkbox"
-            className="mt-1 accent-[#38e0d6]"
+            className="mt-1 accent-brand"
             checked={!!c.adblock}
             onChange={(e) => set("adblock", e.target.checked || undefined)}
           />
@@ -136,7 +136,7 @@ export default function CloudFields({ profile, onChange }: { profile: Profile; o
         <label className={row}>
           <input
             type="checkbox"
-            className="mt-1 accent-[#38e0d6]"
+            className="mt-1 accent-brand"
             checked={!!c.record}
             onChange={(e) => set("record", e.target.checked || undefined)}
           />

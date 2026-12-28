@@ -383,7 +383,7 @@ export default function SettingsModal({
                         <input
                           type="radio"
                           name="close-behavior"
-                          className="accent-[#38e0d6]"
+                          className="accent-brand"
                           checked={(settings.closeBehavior ?? "ask") === v}
                           onChange={() => onSaveSettings({ closeBehavior: v })}
                         />
@@ -774,7 +774,7 @@ export default function SettingsModal({
           <span className="mr-auto text-[11px] text-fog/35">
             {t("Changes save as you make them — the licence key saves with Save.")}
           </span>
-          <button className="rounded-lg bg-sheen px-4 py-1.5 text-sm font-semibold text-[#07080a]" onClick={onClose}>
+          <button className="rounded-lg bg-brand px-4 py-1.5 text-sm font-semibold text-brand-ink" onClick={onClose}>
             {t("Done")}
           </button>
         </DialogFooter>

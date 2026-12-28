@@ -293,7 +293,7 @@ function holdViewerTab(id: string): Window | null {
   try {
     if (w.location.href === "about:blank") {
       w.document.title = t("Starting the cloud browser…");
-      w.document.body.style.cssText = "margin:0;background:#07080a;color:#e6e9ee;font:15px Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh";
+      w.document.body.style.cssText = "margin:0;background:#131210;color:#f0ede4;font:15px Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh";
       w.document.body.textContent = t("Starting the cloud browser…");
     }
   } catch {

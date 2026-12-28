@@ -91,7 +91,7 @@ function ConfirmDialog({ opts, onSettle }: { opts: ConfirmOptions; onSettle: (v:
             "rounded-lg px-3.5 py-1.5 text-sm font-semibold " +
             // text-surface flips with the theme exactly as --c-danger does (dark text on the light rose,
             // white on the deep one), so the button reads ~7:1 / ~6:1 instead of white-on-rose-400.
-            (danger ? "bg-danger text-surface hover:opacity-90" : "bg-sheen text-[#07080a] hover:opacity-95")
+            (danger ? "bg-danger text-surface hover:opacity-90" : "bg-brand text-brand-ink hover:opacity-95")
           }
           onClick={() => onSettle(true)}
         >

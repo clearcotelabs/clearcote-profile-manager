@@ -23,7 +23,7 @@ import { TASK_EXAMPLES, suggestedExamples, type TaskExample } from "@/lib/taskEx
 const SUGGEST_KEY = "clearcote.tasks.suggested";
 
 const ghost = "rounded-lg border border-line px-2.5 py-1 text-[11px] font-medium text-fog/80 hover:bg-elevate transition disabled:opacity-40";
-const primary = "rounded-lg bg-sheen px-3.5 py-1.5 text-[12px] font-semibold text-[#07080a] disabled:opacity-40";
+const primary = "rounded-lg bg-brand px-3.5 py-1.5 text-[12px] font-semibold text-brand-ink disabled:opacity-40";
 const head = "text-[10px] font-semibold uppercase tracking-[0.08em] text-fog/40";
 const input =
   "w-full rounded-lg border border-line bg-ink/70 px-3 py-2 text-sm text-fog outline-none placeholder:text-fog/30 focus:border-accent/60 focus:ring-1 focus:ring-accent/40";
@@ -502,7 +502,7 @@ function Params({
                   <span className="flex-1" />
                   {!builtin && (
                     <label className="inline-flex items-center gap-1.5 text-[11px] text-fog/60">
-                      <input type="checkbox" className="accent-[#38e0d6]" checked={!!p.secret} onChange={(e) => change(p.name, { secret: e.target.checked })} data-param-secret="1" />
+                      <input type="checkbox" className="accent-brand" checked={!!p.secret} onChange={(e) => change(p.name, { secret: e.target.checked })} data-param-secret="1" />
                       {t("Secret")}
                     </label>
                   )}
@@ -609,7 +609,7 @@ function EditForm({
         </p>
       </div>
       <label className="mt-3 flex items-start gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm text-fog/80">
-        <input type="checkbox" className="mt-0.5 accent-[#38e0d6]" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />
+        <input type="checkbox" className="mt-0.5 accent-brand" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />
         <span>{t("Ask me before a click that can't be undone (sending, buying, deleting)")}</span>
       </label>
       {err && (

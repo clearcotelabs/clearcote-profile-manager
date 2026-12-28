@@ -16,7 +16,7 @@ import { useConfirm } from "./Confirm";
 import { SlotText } from "./StepTimeline";
 
 const ghost = "rounded-lg border border-line px-2.5 py-1 text-[11px] font-medium text-fog/80 hover:bg-elevate transition disabled:opacity-40";
-const primary = "rounded-lg bg-sheen px-3.5 py-1.5 text-[12px] font-semibold text-[#07080a] disabled:opacity-40";
+const primary = "rounded-lg bg-brand px-3.5 py-1.5 text-[12px] font-semibold text-brand-ink disabled:opacity-40";
 const cell =
   "min-w-0 rounded-md border border-line bg-ink/70 px-2 py-1 text-xs text-fog outline-none placeholder:text-fog/25 focus:border-accent/60";
 const tiny = "rounded-md px-1.5 py-0.5 text-[11px] text-fog/50 hover:bg-elevate hover:text-fog disabled:opacity-30";

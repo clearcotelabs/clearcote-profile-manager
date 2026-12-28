@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -8,50 +8,46 @@
    Channel vars (--c-*) hold "R G B" so Tailwind's /alpha modifiers work.
    --line / --elevate are full rgba (theme-aware hairlines + subtle fills). */
 :root {
-  /* Dark — the default. Deep, glossy Ink base with the brand palette. */
-  --c-ink: 7 8 10; /* #07080a */
-  --c-surface: 13 15 19; /* #0d0f13 */
-  --c-fg: 230 233 238; /* #e6e9ee */
-  --c-accent: 56 224 214; /* #38e0d6 Clear Cyan */
-  --c-sky: 110 231 255; /* #6ee7ff */
-  --c-iris: 167 139 250; /* #a78bfa */
-  --line: rgba(255, 255, 255, 0.1);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --elevate: rgba(255, 255, 255, 0.05);
-  --scrollthumb: #1b2030;
-  --sheen-a: rgba(56, 224, 214, 0.1);
-  --sheen-b: rgba(167, 139, 250, 0.06);
+  /* Dark — the default. The site's warm near-black, with one teal accent. */
+  --c-ink: 19 18 16; /* #131210 */
+  --c-surface: 31 28 24; /* #1f1c18 */
+  --c-fg: 240 237 228; /* #f0ede4 */
+  --c-accent: 47 211 197; /* #2fd3c5 teal for text and small marks */
+  --c-sky: 111 188 255; /* #6fbcff, only where blue carries a meaning */
+  --c-iris: 240 237 228; /* what used to be violet is ink, as on the site's dashboard */
+  --line: rgba(240, 237, 228, 0.1);
+  --line-strong: rgba(240, 237, 228, 0.18);
+  --elevate: rgba(240, 237, 228, 0.06);
+  --scrollthumb: #474238;
   /* Status colours. Light tints on dark, deep shades on light — a -300/-400 tint on white paper
      fails contrast, which is what the fixed Tailwind shades did. */
   --c-ok: 52 211 153; /* emerald-400 */
   --c-warn: 251 191 36; /* amber-400 */
   --c-danger: 251 113 133; /* rose-400 */
   /* sidebar tint, and the lift under cards/tables (dark relies on the borders alone) */
-  --c-panel: 13 15 19;
+  --c-panel: 28 26 22;
   --card-shadow: 0 0 #0000;
   --scrim: rgba(0, 0, 0, 0.6);
 }
 
 html.light {
   /* Light — warm paper base, deepened teal accent for contrast (brand light variant). */
-  --c-ink: 248 247 242; /* #f8f7f2 warm paper page bg */
+  --c-ink: 251 250 245; /* #fbfaf5 warm paper page bg */
   --c-surface: 255 255 255; /* white cards */
-  --c-fg: 22 26 33; /* #161a21 near-ink text */
-  --c-accent: 15 118 110; /* #0f766e deep teal: 5:1 on paper as text, paper text on it as a fill */
-  --c-sky: 3 105 161; /* #0369a1 */
-  --c-iris: 109 74 230; /* #6d4ae6 */
+  --c-fg: 13 15 20; /* #0d0f14 ink */
+  --c-accent: 14 125 114; /* #0e7d72 deep teal: AA on paper as text, paper text on it as a fill */
+  --c-sky: 11 111 184; /* #0b6fb8 */
+  --c-iris: 13 15 20; /* ink */
   --line: rgba(13, 15, 20, 0.11);
   --line-strong: rgba(13, 15, 20, 0.2);
   --elevate: rgba(13, 15, 20, 0.045);
-  --scrollthumb: #cfd3db;
-  --sheen-a: rgba(56, 224, 214, 0.14);
-  --sheen-b: rgba(167, 139, 250, 0.1);
+  --scrollthumb: #cfcaba;
   --c-ok: 4 120 87; /* emerald-700 */
   --c-warn: 180 83 9; /* amber-700 */
   --c-danger: 190 18 60; /* rose-700 */
-  --c-panel: 241 240 233; /* #f1f0e9 sidebar, a shade under the paper */
+  --c-panel: 242 239 229; /* #f2efe5 sidebar, a shade under the paper */
   --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.04);
-  --scrim: rgba(22, 26, 33, 0.32);
+  --scrim: rgba(13, 15, 20, 0.32);
   color-scheme: light;
 }
 
@@ -82,6 +78,15 @@ html.light {
   border-color: rgb(var(--c-accent) / 0.6);
 }
 
+/* A border without a (working) colour class is a hairline, not Tailwind's fixed light grey, which is near-white on dark. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+  }
+}
+
 html,
 body {
   height: 100%;
@@ -93,7 +98,7 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* thin, glossy scrollbars (theme-aware) */
+/* thin scrollbars (theme-aware) */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -106,15 +111,34 @@ body {
   background: transparent;
 }
 
-/* subtle iridescent top sheen, echoing the clear-coat idea */
-.app-sheen::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto 0;
-  height: 260px;
-  background: radial-gradient(60% 100% at 50% 0%, var(--sheen-a), var(--sheen-b) 45%, transparent 75%);
-  pointer-events: none;
-  z-index: 0;
+/* The teal band behind the header, as on clearcotelabs.com. Ink on teal in both themes, so the colours are set here
+   again for everything inside it; ink at the usual low alphas is too faint on teal, hence one firmer step. */
+.brand-band {
+  --c-ink: 255 255 255;
+  --c-surface: 255 255 255;
+  --c-fg: 13 15 20;
+  --c-accent: 13 15 20;
+  --c-sky: 13 15 20;
+  --c-iris: 13 15 20;
+  --c-ok: 13 15 20;
+  --c-warn: 13 15 20;
+  --c-danger: 127 16 40;
+  --line: rgba(13, 15, 20, 0.35);
+  --line-strong: rgba(13, 15, 20, 0.6);
+  --elevate: rgba(13, 15, 20, 0.08);
+  background: #12b9ad;
+  color: #0d0f14;
+  color-scheme: light;
+}
+.brand-band [class*="text-fog/"] {
+  color: rgb(13 15 20 / 0.82);
+}
+
+/* headings in the site's display face */
+h1,
+h2 {
+  font-family: "Space Grotesk", Inter, "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 /* respect users who prefer less motion */

@@ -84,7 +84,7 @@ export default function ProfileInspector(
         <div className="flex flex-wrap gap-1.5">
           {props.cloud ? (
             <>
-              <button className="flex-1 rounded-lg bg-sheen px-3 py-1.5 text-xs font-semibold text-[#07080a] disabled:opacity-50" onClick={props.onCloudOpen} disabled={props.cloud.status !== "running"}>
+              <button className="flex-1 rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-brand-ink disabled:opacity-50" onClick={props.onCloudOpen} disabled={props.cloud.status !== "running"}>
                 {t("Open window")}
               </button>
               <button className={ghost} onClick={props.onCloudStop} disabled={props.cloud.status === "stopping"}>
@@ -98,7 +98,7 @@ export default function ProfileInspector(
           ) : (
             <>
               <button
-                className="flex-1 rounded-lg bg-sheen px-3 py-1.5 text-xs font-semibold text-[#07080a] hover:opacity-95 disabled:opacity-50"
+                className="flex-1 rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-brand-ink hover:opacity-95 disabled:opacity-50"
                 onClick={props.onLaunch}
                 disabled={props.launching || props.cloudStarting}
               >

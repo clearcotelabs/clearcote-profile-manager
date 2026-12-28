@@ -267,7 +267,7 @@ export default function ProfileCard(props: CardProps) {
           onChange={() => {}}
           onClick={(e) => props.onToggleSelect({ range: e.shiftKey })}
           className={
-            "mt-1 h-4 w-4 shrink-0 accent-[#38e0d6] transition-opacity " +
+            "mt-1 h-4 w-4 shrink-0 accent-brand transition-opacity " +
             (props.selecting || props.selected ? "opacity-100" : "opacity-0 focus:opacity-100 group-hover:opacity-100")
           }
         />
@@ -380,7 +380,7 @@ export default function ProfileCard(props: CardProps) {
         {inCloud ? (
           <>
             <button
-              className="flex-1 rounded-lg bg-sheen px-3 py-1.5 text-xs font-semibold text-[#07080a] hover:opacity-95 disabled:opacity-50"
+              className="flex-1 rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-brand-ink hover:opacity-95 disabled:opacity-50"
               onClick={props.onCloudOpen}
               disabled={cloud!.status !== "running"}
             >
@@ -420,7 +420,7 @@ export default function ProfileCard(props: CardProps) {
                 </div>
                 <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-line">
                   <div
-                    className="h-full rounded-full bg-sheen transition-[width] duration-200"
+                    className="h-full rounded-full bg-brand transition-[width] duration-200"
                     style={{ width: `${download.pct}%` }}
                   />
                 </div>
@@ -435,7 +435,7 @@ export default function ProfileCard(props: CardProps) {
         ) : (
           <>
             <button
-              className="flex-1 rounded-lg bg-sheen px-3 py-1.5 text-xs font-semibold text-[#07080a] hover:opacity-95"
+              className="flex-1 rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-brand-ink hover:opacity-95"
               onClick={props.onLaunch}
             >
               {t("Launch")}

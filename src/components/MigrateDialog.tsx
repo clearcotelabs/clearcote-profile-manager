@@ -72,7 +72,7 @@ export default function MigrateDialog({
           </ul>
         </div>
         <div className="flex flex-none justify-end gap-2 border-t border-line bg-ink/40 px-5 py-3">
-          <button className="rounded-lg bg-sheen px-3.5 py-1.5 text-sm font-semibold text-[#07080a] hover:opacity-95" onClick={onClose}>
+          <button className="rounded-lg bg-brand px-3.5 py-1.5 text-sm font-semibold text-brand-ink hover:opacity-95" onClick={onClose}>
             {t("Done")}
           </button>
         </div>
@@ -147,7 +147,7 @@ export default function MigrateDialog({
           {t("Cancel")}
         </button>
         <button
-          className="rounded-lg bg-sheen px-3.5 py-1.5 text-sm font-semibold text-[#07080a] hover:opacity-95 disabled:opacity-40"
+          className="rounded-lg bg-brand px-3.5 py-1.5 text-sm font-semibold text-brand-ink hover:opacity-95 disabled:opacity-40"
           disabled={busy || !text.trim()}
           onClick={() => void submit()}
         >

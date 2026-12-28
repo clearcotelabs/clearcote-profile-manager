@@ -24,8 +24,8 @@ export function Wordmark({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <LogoMark />
-      <span className="text-[15px] font-semibold tracking-tight text-fog">
-        Clear<span className="text-fog/60">cote</span>
+      <span className="font-display text-[17px] font-bold tracking-tight text-fog">
+        Clearcote
       </span>
     </span>
   );
