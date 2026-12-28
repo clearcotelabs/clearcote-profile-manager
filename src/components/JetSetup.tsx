@@ -16,7 +16,7 @@ const input =
   "w-full min-w-0 rounded-lg bg-ink/70 border border-line px-3 py-1.5 text-sm text-fog placeholder-fog/30 outline-none focus:border-accent/60 focus:ring-1 focus:ring-accent/40 font-mono";
 const btn =
   "shrink-0 rounded-lg border border-line-strong px-3 py-1.5 text-xs font-medium text-fog/80 hover:bg-elevate transition disabled:opacity-40 disabled:hover:bg-transparent";
-const btnPrimary = "shrink-0 rounded-lg bg-sheen px-3 py-1.5 text-xs font-semibold text-[#07080a] disabled:opacity-40";
+const btnPrimary = "shrink-0 rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-brand-ink disabled:opacity-40";
 
 type Mark = "ok" | "todo" | "busy" | "off";
 

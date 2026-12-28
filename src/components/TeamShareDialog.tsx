@@ -33,7 +33,7 @@ export default function TeamShareDialog({ title, onShare, onClose }: { title: st
         <button className="rounded-lg border border-line-strong px-3.5 py-1.5 text-sm text-fog/80 hover:bg-elevate" onClick={onClose}>
           {t("Cancel")}
         </button>
-        <button className="rounded-lg bg-sheen px-3.5 py-1.5 text-sm font-semibold text-[#07080a] hover:opacity-95" onClick={() => onShare(logins)}>
+        <button className="rounded-lg bg-brand px-3.5 py-1.5 text-sm font-semibold text-brand-ink hover:opacity-95" onClick={() => onShare(logins)}>
           {t("Share")}
         </button>
       </DialogFooter>

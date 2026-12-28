@@ -188,7 +188,7 @@ export default function BulkCreateDialog({
           </div>
         </div>
         <label htmlFor={ids.geo} className="mt-3 flex items-start gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm text-fog/80">
-          <input id={ids.geo} type="checkbox" className="mt-0.5 accent-[#38e0d6]" checked={geoip} onChange={(e) => setGeoip(e.target.checked)} />
+          <input id={ids.geo} type="checkbox" className="mt-0.5 accent-brand" checked={geoip} onChange={(e) => setGeoip(e.target.checked)} />
           <span>
             {tRich(
               "<b>Match each proxy's location</b> — timezone, language and position follow the proxy's exit region at launch.",
@@ -246,7 +246,7 @@ export default function BulkCreateDialog({
           {t("Cancel")}
         </button>
         <button
-          className="rounded-lg bg-sheen px-4 py-1.5 text-sm font-semibold text-[#07080a] disabled:opacity-40"
+          className="rounded-lg bg-brand px-4 py-1.5 text-sm font-semibold text-brand-ink disabled:opacity-40"
           disabled={n === 0 || busy}
           onClick={create}
         >

@@ -76,7 +76,7 @@ function Row(props: RowProps) {
           onChange={() => {}}
           onClick={(e) => props.onToggleSelect({ range: e.shiftKey })}
           className={
-            "h-3.5 w-3.5 accent-[#38e0d6] transition-opacity " +
+            "h-3.5 w-3.5 accent-brand transition-opacity " +
             (props.selecting || props.selected ? "opacity-100" : "opacity-0 focus:opacity-100 group-hover:opacity-100")
           }
         />
@@ -149,7 +149,7 @@ function Row(props: RowProps) {
             </button>
           ) : (
             <button
-              className="rounded-md bg-sheen px-2.5 py-1 text-[11px] font-semibold text-[#07080a] hover:opacity-95 disabled:opacity-50"
+              className="rounded-md bg-brand px-2.5 py-1 text-[11px] font-semibold text-brand-ink hover:opacity-95 disabled:opacity-50"
               onClick={props.onLaunch}
               disabled={busyHere}
             >

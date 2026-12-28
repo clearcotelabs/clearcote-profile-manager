@@ -15,7 +15,7 @@ import Dialog, { DialogFooter, DialogHeader } from "./Dialog";
 import type { Profile } from "@/types/profile";
 
 const ghost = "rounded-lg border border-line px-2.5 py-1 text-[11px] font-medium text-fog/80 hover:bg-elevate transition disabled:opacity-40";
-const primary = "shrink-0 rounded-lg bg-sheen px-3 py-1.5 text-xs font-semibold text-[#07080a] hover:opacity-95 disabled:opacity-40";
+const primary = "shrink-0 rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-brand-ink hover:opacity-95 disabled:opacity-40";
 const field =
   "w-full rounded-lg border border-line bg-ink/70 px-3 py-2 text-sm text-fog placeholder-fog/30 outline-none focus:border-accent/60";
 

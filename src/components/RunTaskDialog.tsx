@@ -32,7 +32,7 @@ const cell =
   "w-full min-w-0 rounded-md border border-line bg-ink/70 px-2 py-1 text-xs text-fog outline-none placeholder:text-fog/25 focus:border-accent/60";
 const label = "block text-[11px] font-medium uppercase tracking-wide text-fog/45 mb-1";
 const btnGhost = "rounded-lg border border-line-strong px-3.5 py-1.5 text-sm text-fog/80 hover:bg-elevate";
-const btnPrimary = "rounded-lg bg-sheen px-4 py-1.5 text-sm font-semibold text-[#07080a] disabled:opacity-40";
+const btnPrimary = "rounded-lg bg-brand px-4 py-1.5 text-sm font-semibold text-brand-ink disabled:opacity-40";
 const chip = "rounded-md border border-line px-2 py-0.5 font-mono text-[11px] text-fog/70 hover:border-accent/50 hover:text-fog";
 
 /** The profile with the values typed in the dialog added to (or replacing) its task values. */
@@ -288,7 +288,7 @@ export default function RunTaskDialog({
                   <label className="flex items-center gap-2 rounded px-1 py-0.5 text-fog/75 hover:bg-elevate">
                     <input
                       type="checkbox"
-                      className="accent-[#38e0d6]"
+                      className="accent-brand"
                       checked={chosen.includes(p.id)}
                       onChange={(e) => setChosen((c) => (e.target.checked ? [...c, p.id] : c.filter((x) => x !== p.id)))}
                       data-run-pick-profile={p.id}
@@ -396,7 +396,7 @@ export default function RunTaskDialog({
                           data-run-value={s}
                         />
                         <label className="inline-flex items-center gap-1 text-[10px] text-fog/45">
-                          <input type="checkbox" className="accent-[#38e0d6]" checked={isSecret(s)} onChange={(e) => setSecretOverride((o) => ({ ...o, [s]: e.target.checked }))} />
+                          <input type="checkbox" className="accent-brand" checked={isSecret(s)} onChange={(e) => setSecretOverride((o) => ({ ...o, [s]: e.target.checked }))} />
                           {t("secret")}
                         </label>
                       </>
@@ -425,7 +425,7 @@ export default function RunTaskDialog({
                             <label className="ml-2 inline-flex items-center gap-1 text-[10px] text-fog/45">
                               <input
                                 type="checkbox"
-                                className="accent-[#38e0d6]"
+                                className="accent-brand"
                                 checked={isSecret(s)}
                                 onChange={(e) => setSecretOverride((o) => ({ ...o, [s]: e.target.checked }))}
                               />
@@ -503,7 +503,7 @@ export default function RunTaskDialog({
 
         {runnableCount > 1 && (
           <label htmlFor={ids.trial} className="mt-4 flex items-start gap-2.5 rounded-lg border border-accent/30 bg-accent/5 px-3 py-2.5 text-sm text-fog/80">
-            <input id={ids.trial} type="checkbox" className="mt-0.5 accent-[#38e0d6]" checked={trial} onChange={(e) => setTrial(e.target.checked)} data-run-trial="1" />
+            <input id={ids.trial} type="checkbox" className="mt-0.5 accent-brand" checked={trial} onChange={(e) => setTrial(e.target.checked)} data-run-trial="1" />
             <span>
               {tRich("<b>Try it on {name} first</b> — Jet learns the task there. When it worked, the run board offers the other {n} in one click.", {
                 b: (s) => <span className="font-medium text-fog">{s}</span>,
@@ -515,7 +515,7 @@ export default function RunTaskDialog({
         )}
 
         <label htmlFor={ids.confirm} className="mt-3 flex items-start gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm text-fog/80">
-          <input id={ids.confirm} type="checkbox" className="mt-0.5 accent-[#38e0d6]" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} data-run-confirm="1" />
+          <input id={ids.confirm} type="checkbox" className="mt-0.5 accent-brand" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} data-run-confirm="1" />
           <span>
             {tRich("<b>Ask me before a click that can't be undone</b> — sending, buying, booking, deleting. Each profile waits there; approve them one by one or all at once.", {
               b: (s) => <span className="font-medium text-fog">{s}</span>,
@@ -547,14 +547,14 @@ export default function RunTaskDialog({
             {t("Each profile waits a random time in this range before it starts, so a batch never acts in step. Your licence's browser limit still applies.")}
           </p>
           <label htmlFor={ids.close} className="mt-3 flex items-center gap-2.5 text-sm text-fog/70">
-            <input id={ids.close} type="checkbox" className="accent-[#38e0d6]" checked={closeWhenDone} onChange={(e) => setCloseWhenDone(e.target.checked)} />
+            <input id={ids.close} type="checkbox" className="accent-brand" checked={closeWhenDone} onChange={(e) => setCloseWhenDone(e.target.checked)} />
             {t("Close the browsers this task opened when it ends")}
           </label>
         </details>
 
         <div className="mt-3 flex flex-wrap items-center gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm text-fog/80" data-run-save="1">
           <label className="flex items-center gap-2.5">
-            <input type="checkbox" className="accent-[#38e0d6]" checked={save} onChange={(e) => setSave(e.target.checked)} data-run-save-toggle="1" />
+            <input type="checkbox" className="accent-brand" checked={save} onChange={(e) => setSave(e.target.checked)} data-run-save-toggle="1" />
             {task ? t("Update the saved task") : t("Save as a task")}
           </label>
           {save && (

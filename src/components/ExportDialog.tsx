@@ -45,7 +45,7 @@ export default function ExportDialog({
           <input
             id={boxId}
             type="checkbox"
-            className="mt-0.5 accent-[#38e0d6]"
+            className="mt-0.5 accent-brand"
             checked={secrets}
             onChange={(e) => setSecrets(e.target.checked)}
           />
@@ -66,7 +66,7 @@ export default function ExportDialog({
         </button>
         <button
           ref={ref}
-          className="rounded-lg bg-sheen px-3.5 py-1.5 text-sm font-semibold text-[#07080a] hover:opacity-95"
+          className="rounded-lg bg-brand px-3.5 py-1.5 text-sm font-semibold text-brand-ink hover:opacity-95"
           onClick={() => onExport(secrets)}
         >
           {t("Export…")}

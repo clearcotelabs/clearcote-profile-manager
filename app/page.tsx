@@ -1641,7 +1641,7 @@ function Manager() {
 
   return (
     // data-ready: set once hydrated and the shortcuts are live — what the UI tests wait for.
-    <main className="app-sheen relative min-h-screen" data-ready={mounted ? "1" : undefined}>
+    <main className="relative min-h-screen" data-ready={mounted ? "1" : undefined}>
       <div className="relative z-10 flex min-h-screen">
       {/* The workspace column: always there from 768 px, a drawer below that. */}
       <div className="sticky top-0 hidden h-screen md:block">{sidebar}</div>
@@ -1652,9 +1652,9 @@ function Manager() {
         </div>
       )}
       <div className="min-w-0 flex-1">
-      <div className={"mx-auto max-w-6xl px-6 py-6 animate-fade-up " + (selected.size ? "pb-24" : "")}>
-        {/* Header */}
-        <header className="flex flex-wrap items-center justify-between gap-4">
+        {/* Header: the site's teal band, the same in both themes (.brand-band in globals.css) */}
+        <div className="brand-band">
+        <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-3.5">
           <div className="flex items-center gap-3">
             <button
               className={btnGhost + " w-8 px-0 md:hidden"}
@@ -1665,8 +1665,8 @@ function Manager() {
             </button>
             <LogoMark className="h-8 w-8" />
             <div>
-              <h1 className="text-[15px] font-semibold tracking-tight">
-                Clear<span className="text-fog/55">cote</span>{" "}
+              <h1 className="text-[17px] font-bold tracking-tight">
+                Clearcote{" "}
                 <span className="text-fog/45 font-normal">{t("Profile Manager")}</span>
               </h1>
               <div className="text-xs text-fog/40">{t("A clear coat for your browser identity.")}</div>
@@ -1734,9 +1734,9 @@ function Manager() {
             <button className={btnGhost} onClick={() => setSettingsOpen("general")} title={t("Settings ({shortcut})", { shortcut: shortcutLabel(",", host) })}>
               {t("Settings")}
             </button>
-            <div className="flex shadow-[0_0_20px_-6px_rgba(56,224,214,0.6)]" data-new-split="1">
+            <div className="flex" data-new-split="1">
               <button
-                className="rounded-l-lg bg-sheen px-3.5 py-1.5 text-xs font-semibold text-[#07080a] hover:opacity-95 transition"
+                className="rounded-l-lg bg-brand-ink px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 transition"
                 onClick={() => openEditor(freshProfile())}
                 title={t("New profile ({shortcut})", { shortcut: shortcutLabel("N", host) })}
               >
@@ -1745,7 +1745,7 @@ function Manager() {
               <Menu
                 label={t("New from a template")}
                 trigger="▾"
-                triggerClassName="h-full rounded-r-lg border-l border-[#07080a]/25 bg-sheen px-2 py-1.5 text-xs font-bold text-[#07080a] hover:opacity-95 transition"
+                triggerClassName="h-full rounded-r-lg border-l border-white/25 bg-brand-ink px-2 py-1.5 text-xs font-bold text-white hover:opacity-90 transition"
                 items={[
                   ...(templates.length
                     ? templates.slice(0, 12).map((tpl, i) => ({
@@ -1770,6 +1770,8 @@ function Manager() {
             </div>
           </div>
         </header>
+        </div>
+      <div className={"mx-auto max-w-6xl px-6 pb-6 pt-1 animate-fade-up " + (selected.size ? "pb-24" : "")}>
 
         {!isEl && (
           <div className="mt-4 rounded-lg border border-iris/25 bg-iris/5 px-3 py-2 text-xs text-iris">
@@ -1965,7 +1967,7 @@ function Manager() {
             <div className="relative">
               <span aria-hidden className="pointer-events-none absolute -left-5 top-5 h-1.5 w-1.5 rounded-full bg-accent animate-twinkle" />
               <span aria-hidden className="pointer-events-none absolute right-1 -top-1 h-1 w-1 rounded-full bg-iris animate-twinkle [animation-delay:1s]" />
-              <span aria-hidden className="pointer-events-none absolute -right-6 bottom-14 h-1.5 w-1.5 rounded-full bg-sky animate-twinkle [animation-delay:2.1s]" />
+              <span aria-hidden className="pointer-events-none absolute -right-6 bottom-14 h-1.5 w-1.5 rounded-full bg-accent animate-twinkle [animation-delay:2.1s]" />
               <Mascot
                 animate={profiles.length === 0}
                 className={profiles.length === 0 ? "w-56 max-w-[58vw]" : "w-28 opacity-70"}
@@ -1990,7 +1992,7 @@ function Manager() {
             {profiles.length === 0 ? (
               <div className="mt-6 flex flex-wrap justify-center gap-2">
                 <button
-                  className="rounded-lg bg-sheen px-5 py-2.5 text-sm font-semibold text-[#07080a] shadow-[0_0_26px_-6px_rgba(56,224,214,0.55)] transition hover:opacity-95 active:scale-[0.98]"
+                  className="rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink transition hover:opacity-95 active:scale-[0.98]"
                   onClick={() => openEditor(freshProfile())}
                 >
                   {t("+ Create your first profile")}

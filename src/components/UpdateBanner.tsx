@@ -52,7 +52,7 @@ export default function UpdateBanner({
               {t("What's new")}
             </button>
             <button
-              className="rounded-lg bg-sheen px-3 py-1 text-xs font-semibold text-[#07080a] disabled:opacity-40"
+              className="rounded-lg bg-brand px-3 py-1 text-xs font-semibold text-brand-ink disabled:opacity-40"
               onClick={onDownload}
               disabled={busy || !update.asset}
               title={update.asset?.name || t("No matching download — use the release page")}
@@ -65,7 +65,7 @@ export default function UpdateBanner({
           </>
         ) : (
           <>
-            <button className="rounded-lg bg-sheen px-3 py-1 text-xs font-semibold text-[#07080a]" onClick={onRun}>
+            <button className="rounded-lg bg-brand px-3 py-1 text-xs font-semibold text-brand-ink" onClick={onRun}>
               {macos ? t("Open disk image") : t("Run installer")}
             </button>
             <button className={btnGhost} onClick={onReveal}>
@@ -78,7 +78,7 @@ export default function UpdateBanner({
       {progress && (
         <div className="mt-2">
           <div className="h-1 w-full overflow-hidden rounded bg-line">
-            <div className="h-full bg-sheen transition-all" style={{ width: `${progress.pct}%` }} />
+            <div className="h-full bg-brand transition-all" style={{ width: `${progress.pct}%` }} />
           </div>
           <p className="mt-1 tabular-nums text-[11px] text-fog/40">
             {progress.pct}% · {progress.seenMB.toFixed(1)} / {progress.totalMB.toFixed(1)} MB

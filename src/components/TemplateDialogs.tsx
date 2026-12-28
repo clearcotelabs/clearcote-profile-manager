@@ -13,7 +13,7 @@ const input =
   "w-full rounded-lg border border-line bg-ink/70 px-3 py-2 text-sm text-fog outline-none placeholder:text-fog/30 focus:border-accent/60 focus:ring-1 focus:ring-accent/40";
 const label = "block text-[11px] font-medium uppercase tracking-wide text-fog/45 mb-1";
 const btnGhost = "rounded-lg border border-line-strong px-3.5 py-1.5 text-sm text-fog/80 hover:bg-elevate";
-const btnPrimary = "rounded-lg bg-sheen px-4 py-1.5 text-sm font-semibold text-[#07080a] disabled:opacity-40";
+const btnPrimary = "rounded-lg bg-brand px-4 py-1.5 text-sm font-semibold text-brand-ink disabled:opacity-40";
 
 /** Two side-by-side choices, as radio buttons. */
 function Choice<T extends string>({
@@ -43,7 +43,7 @@ function Choice<T extends string>({
             <input
               type="radio"
               name={name}
-              className="mt-1 accent-[#38e0d6]"
+              className="mt-1 accent-brand"
               checked={value === o.value}
               onChange={() => onChange(o.value)}
             />

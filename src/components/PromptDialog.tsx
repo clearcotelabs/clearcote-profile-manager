@@ -79,7 +79,7 @@ export default function PromptDialog({
           <button
             type="submit"
             disabled={!ok}
-            className="rounded-lg bg-sheen px-3.5 py-1.5 text-sm font-semibold text-[#07080a] hover:opacity-95 disabled:opacity-40"
+            className="rounded-lg bg-brand px-3.5 py-1.5 text-sm font-semibold text-brand-ink hover:opacity-95 disabled:opacity-40"
           >
             {confirmLabel}
           </button>

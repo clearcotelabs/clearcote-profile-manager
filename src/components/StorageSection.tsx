@@ -16,7 +16,7 @@ export const fmtSize = (b: number) =>
 
 const btn =
   "shrink-0 rounded-lg border border-line-strong px-3 py-1.5 text-xs font-medium text-fog/80 hover:bg-elevate transition disabled:opacity-40 disabled:hover:bg-transparent";
-const primary = "shrink-0 rounded-lg bg-sheen px-3 py-1.5 text-xs font-semibold text-[#07080a] hover:opacity-95 disabled:opacity-40";
+const primary = "shrink-0 rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-brand-ink hover:opacity-95 disabled:opacity-40";
 const h = "text-[13px] font-semibold text-fog";
 
 function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -55,7 +55,7 @@ function ClearProfilesDialog({ picked, onSettle }: { picked: ProfileSize[]; onSe
         (mode === value ? (value === "all" ? "border-danger/60 bg-danger/5" : "border-accent/60 bg-accent/5") : "border-line hover:bg-elevate")
       }
     >
-      <input type="radio" name="clear-mode" className="mt-0.5 accent-[#38e0d6]" checked={mode === value} onChange={() => setMode(value)} />
+      <input type="radio" name="clear-mode" className="mt-0.5 accent-brand" checked={mode === value} onChange={() => setMode(value)} />
       <span className="min-w-0">
         <span className="block text-sm font-medium text-fog/90">{label}</span>
         <span className="mt-0.5 block text-xs leading-relaxed text-fog/55">{body}</span>
@@ -91,7 +91,7 @@ function ClearProfilesDialog({ picked, onSettle }: { picked: ProfileSize[]; onSe
         <button
           className={
             "rounded-lg px-3.5 py-1.5 text-sm font-semibold " +
-            (mode === "all" ? "bg-danger text-surface hover:opacity-90" : "bg-sheen text-[#07080a] hover:opacity-95")
+            (mode === "all" ? "bg-danger text-surface hover:opacity-90" : "bg-brand text-brand-ink hover:opacity-95")
           }
           onClick={() => onSettle(mode)}
         >
@@ -320,7 +320,7 @@ export default function StorageSection({
               {dl && (
                 <span className="mt-1.5 block">
                   <span className="block h-1.5 w-full overflow-hidden rounded-full bg-line">
-                    <span className="block h-full rounded-full bg-sheen" style={{ width: `${dl.pct}%` }} />
+                    <span className="block h-full rounded-full bg-brand" style={{ width: `${dl.pct}%` }} />
                   </span>
                   <span className="mt-1 block tabular-nums text-fog/45">
                     {dl.pct}% · {dl.seenMB} / {dl.totalMB} MB
@@ -417,7 +417,7 @@ export default function StorageSection({
           <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-2.5">
             <input
               type="checkbox"
-              className="accent-[#38e0d6]"
+              className="accent-brand"
               checked={allPicked}
               ref={(el) => {
                 if (el) el.indeterminate = picked.length > 0 && !allPicked;
@@ -450,7 +450,7 @@ export default function StorageSection({
               <li key={p.id} className="flex items-center gap-3 px-4 py-2.5">
                 <input
                   type="checkbox"
-                  className="accent-[#38e0d6]"
+                  className="accent-brand"
                   checked={!p.running && selected.has(p.id)}
                   onChange={(e) => toggle(p.id, e.target.checked)}
                   disabled={p.running || busy !== null}

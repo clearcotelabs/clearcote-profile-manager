@@ -500,7 +500,7 @@ export default function ProfileEditor({
         >
           <input
             type="checkbox"
-            className="mt-0.5 accent-[#38e0d6]"
+            className="mt-0.5 accent-brand"
             checked={on}
             disabled={disabled}
             onChange={(e) =>
@@ -1547,7 +1547,7 @@ export default function ProfileEditor({
                 {t("Cancel")}
               </button>
               <button
-                className="whitespace-nowrap rounded-lg bg-sheen px-4 py-1.5 text-sm font-semibold text-[#07080a] disabled:opacity-40"
+                className="whitespace-nowrap rounded-lg bg-brand px-4 py-1.5 text-sm font-semibold text-brand-ink disabled:opacity-40"
                 disabled={!canSave}
                 onClick={() => onSave(profile)}
                 title={t("Save ({shortcut})", { shortcut: shortcutLabel("S", hostPlatform()) })}

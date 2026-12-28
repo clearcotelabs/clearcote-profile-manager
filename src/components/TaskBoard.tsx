@@ -218,7 +218,7 @@ function TrialBanner({ run, rest, onContinue, onDismiss }: { run: SyncRun; rest:
           : t("It did not finish on {name}. Open the row to see the last steps, then change the task and try again.", { name: row?.name ?? "" })}
       </span>
       {ok ? (
-        <button className="rounded-md bg-sheen px-2.5 py-1 text-[11px] font-semibold text-[#07080a]" onClick={onContinue} data-task-continue="1">
+        <button className="rounded-md bg-brand px-2.5 py-1 text-[11px] font-semibold text-brand-ink" onClick={onContinue} data-task-continue="1">
           {rest === 1 ? t("Run on the other profile") : t("Run on the other {n}", { n: rest })}
         </button>
       ) : (
