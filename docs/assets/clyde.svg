@@ -1,0 +1,18 @@
+<svg viewBox="28 48 180 141" width="240" height="188" role="img" aria-label="Clyde, the Clearcote chameleon" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M86 150C44 158 32 122 58 112C74 106 86 118 78 128C72 135 60 132 64 122" stroke="#0d0f14" stroke-width="20" stroke-linecap="round"/>
+<path d="M86 150C44 158 32 122 58 112C74 106 86 118 78 128C72 135 60 132 64 122" stroke="#12b9ad" stroke-width="14" stroke-linecap="round"/>
+<g fill="#12b9ad" stroke="#0d0f14" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M96 140v36a9 9 0 0 0 18 0v-36M150 140v36a9 9 0 0 0 18 0v-36"/>
+<path d="M99 178l-7 6M108 178l7 6M153 178l-7 6M162 178l7 6"/>
+<path d="M120 76l9-20 9 20z"/>
+<path d="M138 78l8-15 8 15z"/>
+<ellipse cx="116" cy="120" rx="62" ry="46"/>
+<circle cx="170" cy="104" r="34"/>
+<path d="M176 120q14 10 28-2" fill="none"/>
+<circle cx="168" cy="98" r="19"/>
+</g>
+<circle cx="201" cy="100" r="2.4" fill="#0d0f14"/>
+<circle cx="168" cy="98" r="12" fill="#fff" stroke="#0d0f14" stroke-width="2"/>
+<circle cx="171" cy="98" r="5.5" fill="#0d0f14"/>
+<circle cx="173" cy="95.5" r="1.8" fill="#fff"/>
+</svg>
