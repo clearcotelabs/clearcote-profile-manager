@@ -1,4 +1,19 @@
+<div align="center">
+
+<img src="docs/assets/readme-banner.png" alt="Clearcote Profile Manager: one browser identity per profile, next to Clyde the chameleon" width="100%" />
+
 # Clearcote Profile Manager
+
+**One browser identity per profile.**
+
+[![Release](https://img.shields.io/github/v/release/clearcotelabs/clearcote-profile-manager?label=release&filter=v*&style=flat-square&labelColor=0d0f14&color=12b9ad)](https://github.com/clearcotelabs/clearcote-profile-manager/releases)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-12b9ad?style=flat-square&labelColor=0d0f14&color=12b9ad)](https://github.com/clearcotelabs/clearcote-profile-manager/releases)
+[![License](https://img.shields.io/badge/license-BSD--3--Clause-12b9ad?style=flat-square&labelColor=0d0f14&color=12b9ad)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-join-12b9ad?logo=discord&logoColor=white&style=flat-square&labelColor=0d0f14&color=12b9ad)](https://discord.gg/WxvCjAnXZm)
+
+[Website](https://www.clearcotelabs.com/?utm_source=github&utm_medium=readme&utm_content=hero-nav) · [Docs](https://www.clearcotelabs.com/docs?utm_source=github&utm_medium=readme&utm_content=hero-nav) · [Pricing](https://www.clearcotelabs.com/pricing?utm_source=github&utm_medium=readme&utm_content=hero-nav) · [Web version](https://app.clearcotelabs.com) · [Download](https://github.com/clearcotelabs/clearcote-profile-manager/releases) · [Discord](https://discord.gg/WxvCjAnXZm)
+
+</div>
 
 A desktop app to **create, save, organize, and launch [Clearcote](https://github.com/clearcotelabs/clearcote-browser) browser profiles** — one coherent, persistent identity per profile (fingerprint seed + proxy + persistent storage), opened as a normal interactive browser window you drive yourself.
 
@@ -25,7 +40,7 @@ A desktop app to **create, save, organize, and launch [Clearcote](https://github
 
 ![Table view](docs/screenshots/table-view.png)
 
-**Empty state — meet Clyde, the Clearcote chameleon** (he bobs, blinks, and shifts hue)
+**Empty state — meet Clyde, the Clearcote chameleon** (he bobs and blinks)
 
 ![Empty state with Clyde the chameleon](docs/screenshots/empty-state.png)
 
@@ -403,6 +418,20 @@ npm run dist:mac      # macOS: one .dmg per CPU (arm64, x64), ad-hoc signed
 > each platform on its own native runner.
 
 > **Note — NSIS installer on Windows:** electron-builder fetches `winCodeSign`, whose archive contains macOS symlinks. Extracting them needs symlink privilege, so on Windows **enable Developer Mode** (Settings → For developers) *or* run the build from an elevated shell once; otherwise `electron-builder` errors with *"Cannot create symbolic link"*. The portable `win-unpacked` build does not require this.
+
+## More from Clearcote
+
+<img src="docs/assets/clyde.svg" alt="Clyde, the Clearcote chameleon" width="120" align="right" />
+
+| | |
+|---|---|
+| [Clearcote Browser](https://github.com/clearcotelabs/clearcote-browser) | The browser itself, with SDKs for Python, Node.js and .NET |
+| [Jet](https://github.com/clearcotelabs/clearcote-jet) | An agent that does a task on a website for you |
+| [Profiles](https://github.com/clearcotelabs/clearcote-profiles) | Ready-to-use device profiles from real machines |
+| [Tracker](https://github.com/clearcotelabs/clearcote-tracker) | Which websites work in a hosted Clearcote browser |
+| [Hermes plugin](https://github.com/clearcotelabs/hermes-browser-clearcote) | Clearcote as the browser for Hermes Agent |
+
+[Website](https://www.clearcotelabs.com/?utm_source=github&utm_medium=readme&utm_content=more) · [Docs](https://www.clearcotelabs.com/docs?utm_source=github&utm_medium=readme&utm_content=more) · [Pricing](https://www.clearcotelabs.com/pricing?utm_source=github&utm_medium=readme&utm_content=more) · [Discord](https://discord.gg/WxvCjAnXZm)
 
 ## License
 
