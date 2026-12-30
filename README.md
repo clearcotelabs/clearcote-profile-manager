@@ -428,7 +428,7 @@ npm run dist:mac      # macOS: one .dmg per CPU (arm64, x64), ad-hoc signed
 | [Clearcote Browser](https://github.com/clearcotelabs/clearcote-browser) | The browser itself, with SDKs for Python, Node.js and .NET |
 | [Jet](https://github.com/clearcotelabs/clearcote-jet) | An agent that does a task on a website for you |
 | [Profiles](https://github.com/clearcotelabs/clearcote-profiles) | Ready-to-use device profiles from real machines |
-| [Tracker](https://github.com/clearcotelabs/clearcote-tracker) | Which websites work in a hosted Clearcote browser |
+| [Tracker](https://github.com/clearcotelabs/clearcote-tracker) | Which websites work in the Clearcote browser |
 | [Hermes plugin](https://github.com/clearcotelabs/hermes-browser-clearcote) | Clearcote as the browser for Hermes Agent |
 
 [Website](https://www.clearcotelabs.com/?utm_source=github&utm_medium=readme&utm_content=more) · [Docs](https://www.clearcotelabs.com/docs?utm_source=github&utm_medium=readme&utm_content=more) · [Pricing](https://www.clearcotelabs.com/pricing?utm_source=github&utm_medium=readme&utm_content=more) · [Discord](https://discord.gg/WxvCjAnXZm)
