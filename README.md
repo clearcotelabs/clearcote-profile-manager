@@ -15,6 +15,8 @@
 
 </div>
 
+<img src="docs/assets/how-it-helps.gif" alt="Three accounts in one browser get mixed up. With the Profile Manager each account has its own browser with its own logins, proxy and identity, and is still logged in the next day." width="100%" />
+
 A desktop app to **create, save, organize, and launch [Clearcote](https://github.com/clearcotelabs/clearcote-browser) browser profiles** — one coherent, persistent identity per profile (fingerprint seed + proxy + persistent storage), opened as a normal interactive browser window you drive yourself.
 
 ![Clearcote Profile Manager](docs/screenshots/profile-manager.png)
