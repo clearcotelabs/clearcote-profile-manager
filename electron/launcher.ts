@@ -1041,6 +1041,7 @@ async function startFirefox(
       "locale:region": lang.region,
       ...(lang.all ? { "locale:all": lang.all } : {}),
       ...(timezone ? { timezone } : {}),
+      showcursor: false, // the browser draws a red marker at the mouse unless told not to
     });
 
     const child = await spawnBrowser(bin, firefox.firefoxArgs(dataDir, startUrlArg(p.startUrl) ?? undefined), {
