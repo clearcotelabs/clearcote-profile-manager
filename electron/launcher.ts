@@ -980,7 +980,7 @@ async function startFirefox(
   if (opts.automation) return { ok: false, error: "Tasks run in Chromium profiles only. This profile uses Firefox." };
   const s = readSettings();
   const licenseKey = resolveLicenseKey(s.licenseKey);
-  if (!licenseKey) return { ok: false, error: "Firefox is in a private test and needs a licence key enabled for it. Add your key in Settings.", code: "FIREFOX_NEEDS_PRO" };
+  if (!licenseKey) return { ok: false, error: "Firefox is part of Clearcote Pro. Add your Pro licence key in Settings.", code: "FIREFOX_NEEDS_PRO" };
   const proxy = parseProxy(p.proxy);
   const unusable = firefox.firefoxProxyProblem(proxy);
   if (unusable) return { ok: false, error: unusable };

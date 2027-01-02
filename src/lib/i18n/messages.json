@@ -194,6 +194,9 @@
   "A cookies.txt file, or the JSON a cookie extension (Cookie-Editor, EditThisCookie) or another antidetect browser exports. They go into the browser the next time this profile opens, so you stay signed in.": [
     "src/components/MigrateDialog.tsx"
   ],
+  "A different browser family": [
+    "src/components/BrowserPicker.tsx"
+  ],
   "A free key runs the same licensed build, one browser at a time. Sign in with GitHub, open Licenses and click Get it free. It lasts 30 days and renews for free.": [
     "src/components/SettingsModal.tsx"
   ],
@@ -2537,6 +2540,9 @@
   "New task": [
     "src/components/TasksView.tsx"
   ],
+  "New · Pro": [
+    "src/components/BrowserPicker.tsx"
+  ],
   "Newer version available: {names}.": [
     "src/components/ExtensionsView.tsx"
   ],
@@ -2833,9 +2839,6 @@
   "Only does something with a proxy set. Needs build 152 r22 or newer.": [
     "src/lib/fields.ts"
   ],
-  "Only starts with a key we enabled": [
-    "src/components/BrowserPicker.tsx"
-  ],
   "Only the name. Off is the narrow half of “Use real GPU”. Needs 150 r12 or newer.": [
     "src/lib/fields.ts"
   ],
@@ -3043,9 +3046,6 @@
   "Preview": [
     "src/components/BulkCreateDialog.tsx",
     "src/lib/launchTarget.ts"
-  ],
-  "Private test": [
-    "src/components/BrowserPicker.tsx"
   ],
   "Profile": [
     "src/components/RunTaskDialog.tsx"
