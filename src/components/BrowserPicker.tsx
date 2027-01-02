@@ -66,9 +66,9 @@ export default function BrowserPicker({ profile, windows, onChange }: { profile:
           <Choice kind="firefox" on={kind === "firefox"} disabled={fixed || !windows} onPick={() => pick("firefox")}>
             <span className="flex items-center gap-1.5 text-sm font-semibold">
               Firefox
-              <span className="rounded-full bg-[#7c2df0] px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-white">{t("New · Pro")}</span>
+              <span className="rounded-full bg-[#7c2df0] px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-white">{t("Private test")}</span>
             </span>
-            <span className="block text-[11px] text-fog/50">{windows ? t("A different browser family") : t("Windows only for now")}</span>
+            <span className="block text-[11px] text-fog/50">{windows ? t("Only starts with a key we enabled") : t("Windows only for now")}</span>
           </Choice>
         </div>
         {fixed && <p className="mt-1.5 text-[11px] text-fog/45">{t("Fixed after the first launch: one browser cannot read the other's cookies.")}</p>}

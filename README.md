@@ -211,10 +211,11 @@ set no location) and the Geolocation API reports the host's real position — ge
 derived from the proxy on its own. The lookup speaks SOCKS5 with authentication directly, so it works
 through the same residential proxies the browser uses.
 
-## Firefox profiles (Pro)
+## Firefox profiles (private test)
 
-With a **Pro** key on **Windows**, a new profile can use Clearcote's Firefox-based browser instead of the Chromium one: pick
-it at the top of the editor. The choice is fixed once the profile is saved, because the two browsers cannot open each
+On **Windows**, a new profile can use Clearcote's Firefox-based browser instead of the Chromium one: pick it at the top of
+the editor. Firefox is in a private test: it only starts with a licence key that Clearcote has enabled for it. Other keys,
+Pro included, are refused at launch. The choice is fixed once the profile is saved, because the two browsers cannot open each
 other's profile folders. Firefox profiles are purple in the list.
 
 Each Firefox profile has its own fingerprint from Clearcote's service and keeps it, together with its cookies and logins.
@@ -225,8 +226,7 @@ Not available for Firefox profiles yet: cloud sessions, tasks on many profiles, 
 fingerprints, your own hardware values, imported cookies, team logins, and SOCKS proxies that need a login (HTTP proxies with
 a login work). The app says so at launch when a profile has one of these set.
 
-Based on Mozilla Firefox (MPL-2.0). Clearcote is not affiliated with Mozilla. Source of each build:
-[clearcotelabs.com/firefox/source](https://www.clearcotelabs.com/firefox/source).
+Based on Mozilla Firefox (MPL-2.0). Clearcote is not affiliated with Mozilla.
 
 ## Run a task on many profiles
 
