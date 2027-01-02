@@ -64,7 +64,7 @@ export function inView(
 /** "windows · Chrome 156" — the persona a profile claims, short, for a table cell. */
 export function personaLabel(p: Profile): string {
   const os = p.platform || "";
-  const brand = p.brand || "Chrome";
+  const brand = p.browser === "firefox" ? "Firefox" : p.brand || "Chrome";
   const ver = (p.brandVersion || "").split(".")[0];
   return [os, ver ? `${brand} ${ver}` : brand].filter(Boolean).join(" · ");
 }
