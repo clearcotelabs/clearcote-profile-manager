@@ -17,6 +17,8 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import Dialog, { DialogHeader } from "./Dialog";
+import BrowserPicker from "./BrowserPicker";
+import { browserKind, fitsBrowser } from "@/lib/browserKind";
 import {
   CATEGORIES,
   FIELDS,
@@ -263,6 +265,7 @@ export default function ProfileEditor({
     [profile, onChange],
   );
 
+  const kind = browserKind(profile);
   const issues = useMemo(() => {
     const build = engineBuild(profile.browserVersion, { revisions, versions, target: launchTarget });
     return coherenceIssues(profile as unknown as Record<string, unknown>, {
@@ -273,8 +276,8 @@ export default function ProfileEditor({
       hostScreen: hostScreen(),
       capturedScreenWarning: profile.fingerprintProfileMeta?.screenWarning,
       hostGpuVendor: hostGpu?.vendor,
-    });
-  }, [profile, hostGpu, revisions, versions, launchTarget]);
+    }).filter((i) => fitsBrowser(kind, i.field));
+  }, [kind, profile, hostGpu, revisions, versions, launchTarget]);
   const summary = coherenceSummary(issues);
 
   /** Jump to the field an issue blames: switch category, clear the search, scroll and flash it.
@@ -418,7 +421,7 @@ export default function ProfileEditor({
     .join("");
 
   // The switches a proxy adds, said in words — they show in the launch command and get asked about.
-  const protectedList = protectedSwitches(profile);
+  const protectedList = kind === "firefox" ? [] : protectedSwitches(profile);
   const protectedView = (
     <ul className="mt-2 flex flex-col gap-2">
       {protectedList.map((s) => (
@@ -441,9 +444,10 @@ export default function ProfileEditor({
 
   const results = query.trim() ? searchFields(query) : null;
   const shown = (results ?? (simple ? essentialFields() : fieldsIn(cat))).filter(
-    (f) => !f.showWhen || f.showWhen(profile as unknown as Record<string, unknown>),
+    (f) => fitsBrowser(kind, f.key) && (!f.showWhen || f.showWhen(profile as unknown as Record<string, unknown>)),
   );
-  const hiddenSet = simple ? setOutsideEssentials(profile as unknown as Record<string, unknown>) : 0;
+  const categories = CATEGORIES.filter((c) => fieldsIn(c.id).some((f) => fitsBrowser(kind, f.key)));
+  const hiddenSet = simple && kind === "chrome" ? setOutsideEssentials(profile as unknown as Record<string, unknown>) : 0;
 
   // ── Field rendering ────────────────────────────────────────────────────────
   function why(f: FieldDef) {
@@ -1229,9 +1233,9 @@ export default function ProfileEditor({
           <>
             <p className="mt-1 text-xs text-fog/70">
               {t("Nothing to choose: this profile gets its own consistent computer, made from its seed.")}
-              {profile.geoip !== false ? " " + t("With a proxy, its time zone and language follow the proxy's country.") : ""}
+              {profile.geoip !== false || kind === "firefox" ? " " + t("With a proxy, its time zone and language follow the proxy's country.") : ""}
             </p>
-            {renderLibrary && (
+            {renderLibrary && kind === "chrome" && (
               <button type="button" className={btnGhost + " mt-2 py-1 text-xs"} onClick={() => setLibOpen(true)} data-simple-library="1">
                 {t("Use a real computer instead…")}
               </button>
@@ -1362,8 +1366,8 @@ export default function ProfileEditor({
                 />
               </div>
               <ul className="flex min-h-0 flex-col gap-0.5 overflow-y-auto px-2 pb-2.5 max-sm:flex-row max-sm:overflow-x-auto">
-                {CATEGORIES.map((c) => {
-                  const n = countSet(profile as unknown as Record<string, unknown>, c.id);
+                {categories.map((c) => {
+                  const n = kind === "firefox" ? 0 : countSet(profile as unknown as Record<string, unknown>, c.id);
                   const hasIssue = issues.some((i) => fieldByKey(i.field)?.cat === c.id);
                   const on = c.id === cat && !results;
                   return (
@@ -1416,6 +1420,9 @@ export default function ProfileEditor({
                     detail: fromTemplate.detail,
                   })}
                 </p>
+              )}
+              {!results && (simple || cat === "identity") && (
+                <BrowserPicker profile={profile} windows={hostPlatform() === "windows"} onChange={onChange} />
               )}
               {/* Above every category: a new profile opens on Identity, the proxy lives under Network. */}
               {clipProxy && !profile.proxy && (
@@ -1508,7 +1515,9 @@ export default function ProfileEditor({
                           ? t("1 set")
                           : moreSet > 1
                             ? t("{n} set", { n: moreSet })
-                            : t("Platform, screen, start page, group, tags and notes")}
+                            : kind === "firefox"
+                              ? t("Start page, group, tags and notes")
+                              : t("Platform, screen, start page, group, tags and notes")}
                       </span>
                     </button>
                     {moreOpen && (
@@ -1530,6 +1539,7 @@ export default function ProfileEditor({
           {/* Footer — preview follows you across categories, because it is feedback, not a setting. */}
           <div className="flex-none border-t border-line bg-ink/40">
             <div className="flex items-center gap-2 px-5 py-2.5">
+{kind === "chrome" && (
               <button
                 className="flex items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-1 text-xs text-fog/50 hover:text-fog"
                 onClick={() => setPrevOpen((v) => !v)}
@@ -1537,6 +1547,7 @@ export default function ProfileEditor({
               >
                 <span className={"transition-transform " + (prevOpen ? "rotate-90" : "")}>›</span> {t("Launch command")}
               </button>
+              )}
               <span className="flex-1" />
               {dirty && (
                 <span className="flex items-center gap-1.5 whitespace-nowrap text-[11px] text-fog/45" role="status">
@@ -1576,7 +1587,7 @@ export default function ProfileEditor({
                 {protectedView}
               </div>
             )}
-            {prevOpen && (
+            {prevOpen && kind === "chrome" && (
               <pre className="max-h-28 overflow-auto px-5 pb-3 font-mono text-[11px] leading-relaxed text-fog/60">
                 {envLines}
                 {browserCommandName(hostPlatform())} {args.join(" \\\n  ")}

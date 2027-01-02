@@ -42,7 +42,7 @@ const FR = "fr-FR,fr,en-US,en";
 const NL = "nl-NL,nl,en-US,en";
 const ES_419 = "es-419,es";
 const ZH_TW = "zh-TW,zh,en-US,en";
-const LANG_BY_CC: Record<string, string> = {
+export const LANG_BY_CC: Record<string, string> = {
   US: "en-US,en", GB: EN_GB, IE: EN_GB, CA: EN_GB, AU: EN_GB, NZ: EN_GB, IN: EN_GB, SG: EN_GB,
   DE: DE, AT: DE, CH: DE, FR: FR, BE: NL, NL: NL,
   ES: "es-ES,es", MX: ES_419, AR: ES_419, IT: "it-IT,it,en-US,en",

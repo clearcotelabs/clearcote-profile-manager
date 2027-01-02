@@ -17,13 +17,17 @@ import { closeSync, openSync } from "node:fs";
 import path from "node:path";
 
 export const LOCK_FILE = "lockfile";
+/** Firefox keeps this one open in the same way; it stays behind, closed, when the browser stops. */
+export const FIREFOX_LOCK_FILE = "parent.lock";
 
 export function dataFolderInUse(userDataDir: string, platform: NodeJS.Platform = process.platform): boolean {
   if (platform !== "win32") return false;
-  try {
-    closeSync(openSync(path.join(userDataDir, LOCK_FILE), "r+"));
-    return false;
-  } catch (e) {
-    return (e as NodeJS.ErrnoException)?.code === "EBUSY";
-  }
+  return [LOCK_FILE, FIREFOX_LOCK_FILE].some((name) => {
+    try {
+      closeSync(openSync(path.join(userDataDir, name), "r+"));
+      return false;
+    } catch (e) {
+      return (e as NodeJS.ErrnoException)?.code === "EBUSY";
+    }
+  });
 }

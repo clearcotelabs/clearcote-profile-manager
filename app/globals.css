@@ -14,6 +14,7 @@
   --c-fg: 240 237 228; /* #f0ede4 */
   --c-accent: 47 211 197; /* #2fd3c5 teal for text and small marks */
   --c-sky: 111 188 255; /* #6fbcff, only where blue carries a meaning */
+  --c-fox: 176 124 255;
   --c-iris: 240 237 228; /* what used to be violet is ink, as on the site's dashboard */
   --line: rgba(240, 237, 228, 0.1);
   --line-strong: rgba(240, 237, 228, 0.18);
@@ -37,6 +38,7 @@ html.light {
   --c-fg: 13 15 20; /* #0d0f14 ink */
   --c-accent: 14 125 114; /* #0e7d72 deep teal: AA on paper as text, paper text on it as a fill */
   --c-sky: 11 111 184; /* #0b6fb8 */
+  --c-fox: 124 45 240;
   --c-iris: 13 15 20; /* ink */
   --line: rgba(13, 15, 20, 0.11);
   --line-strong: rgba(13, 15, 20, 0.2);
@@ -119,6 +121,7 @@ body {
   --c-fg: 13 15 20;
   --c-accent: 13 15 20;
   --c-sky: 13 15 20;
+  --c-fox: 124 45 240;
   --c-iris: 13 15 20;
   --c-ok: 13 15 20;
   --c-warn: 13 15 20;

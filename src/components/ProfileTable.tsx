@@ -8,7 +8,8 @@ import { t } from "@/lib/i18n";
 import { displayName, geoLabel, proxySummary, relativeTime, versionInfo } from "@/lib/profileList";
 import { personaLabel } from "@/lib/workspace";
 import Menu from "./Menu";
-import { profileMenuItems, TeamChip, type CardProps } from "./ProfileCard";
+import { FirefoxMark, profileMenuItems, TeamChip, type CardProps } from "./ProfileCard";
+import { browserKind } from "@/lib/browserKind";
 
 export interface RowProps extends CardProps {
   /** Why this profile needs attention, if it does (the Issues column). */
@@ -85,8 +86,9 @@ function Row(props: RowProps) {
         <Status p={props} />
       </td>
       <td className="max-w-[16rem] px-2 py-2">
-        <div className="truncate text-[13px] font-medium" title={name}>
-          {name}
+        <div className="flex min-w-0 items-center gap-1.5 text-[13px] font-medium" title={name}>
+          {browserKind(p) === "firefox" && <FirefoxMark className="h-4 w-4" />}
+          <span className="truncate">{name}</span>
         </div>
         {p.group && <div className="truncate text-[11px] text-fog/40">{p.group}</div>}
         {props.team && <TeamChip team={props.team} onResolve={props.onResolve} />}
@@ -108,7 +110,7 @@ function Row(props: RowProps) {
       </td>
       <td className="hidden max-w-[12rem] px-2 py-2 text-[12px] text-fog/60 xl:table-cell">
         <span className="block truncate">{personaLabel(p)}</span>
-        {version.kind !== "latest" && <span className="block truncate text-[11px] text-iris">{t(version.label)}</span>}
+        {version.kind !== "latest" && browserKind(p) === "chrome" && <span className="block truncate text-[11px] text-iris">{t(version.label)}</span>}
       </td>
       <td className="hidden max-w-[12rem] px-2 py-2 lg:table-cell">
         <div className="flex flex-wrap gap-1">

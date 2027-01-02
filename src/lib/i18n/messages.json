@@ -194,6 +194,9 @@
   "A cookies.txt file, or the JSON a cookie extension (Cookie-Editor, EditThisCookie) or another antidetect browser exports. They go into the browser the next time this profile opens, so you stay signed in.": [
     "src/components/MigrateDialog.tsx"
   ],
+  "A different browser family": [
+    "src/components/BrowserPicker.tsx"
+  ],
   "A free key runs the same licensed build, one browser at a time. Sign in with GitHub, open Licenses and click Get it free. It lasts 30 days and renews for free.": [
     "src/components/SettingsModal.tsx"
   ],
@@ -552,6 +555,7 @@
     "src/components/ProfileEditor.tsx"
   ],
   "Browser": [
+    "src/components/BrowserPicker.tsx",
     "src/components/SettingsModal.tsx",
     "src/lib/fields.ts"
   ],
@@ -1333,6 +1337,9 @@
   "Downloaded, but the release published no checksums, so nothing could be verified. Check it by hand before running it.": [
     "src/components/UpdateBanner.tsx"
   ],
+  "Downloading Firefox…": [
+    "src/components/ProfileCard.tsx"
+  ],
   "Downloading build {n}…": [
     "src/components/ProfileCard.tsx"
   ],
@@ -1457,6 +1464,9 @@
   ],
   "Every selected profile has a value for each.": [
     "src/components/RunTaskDialog.tsx"
+  ],
+  "Every setting, and the cloud": [
+    "src/components/BrowserPicker.tsx"
   ],
   "Every shared profile stays on this computer as a personal one. The team keeps its own copies. To come back you need the invite code.": [
     "src/components/TeamSection.tsx"
@@ -1626,6 +1636,9 @@
   "Fix →": [
     "src/components/ProfileEditor.tsx",
     "src/components/ProfileInspector.tsx"
+  ],
+  "Fixed after the first launch: one browser cannot read the other's cookies.": [
+    "src/components/BrowserPicker.tsx"
   ],
   "Folder": [
     "src/components/ExtensionsView.tsx"
@@ -2527,6 +2540,9 @@
   "New task": [
     "src/components/TasksView.tsx"
   ],
+  "New · Pro": [
+    "src/components/BrowserPicker.tsx"
+  ],
   "Newer version available: {names}.": [
     "src/components/ExtensionsView.tsx"
   ],
@@ -2892,6 +2908,9 @@
   ],
   "Opening": [
     "src/components/TaskBoard.tsx"
+  ],
+  "Opens in the Firefox-based browser": [
+    "src/components/ProfileCard.tsx"
   ],
   "Or start from an example": [
     "src/components/TasksView.tsx"
@@ -3875,6 +3894,9 @@
     "src/components/RunTaskDialog.tsx",
     "src/components/TasksView.tsx",
     "src/lib/fields.ts"
+  ],
+  "Start page, group, tags and notes": [
+    "src/components/ProfileEditor.tsx"
   ],
   "Starting in the cloud…": [
     "src/components/ProfileCard.tsx",
@@ -4991,6 +5013,9 @@
   ],
   "Windows on Arm": [
     "src/lib/helperRelease.ts"
+  ],
+  "Windows only for now": [
+    "src/components/BrowserPicker.tsx"
   ],
   "Windows will warn on first run — choose More info → Run anyway.": [
     "src/components/UpdateBanner.tsx"

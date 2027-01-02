@@ -1523,7 +1523,7 @@ function Manager() {
         first,
         { id: `d:${p.id}`, section: sec, label: t("Details of {name}", { name }), keywords: kw, run: () => setDetailsId(p.id) },
         { id: `e:${p.id}`, section: sec, label: t("Edit {name}", { name }), keywords: kw, run: () => openEditor(p) },
-        ...(live ? [] : [{ id: `c:${p.id}`, section: sec, label: t("Run {name} in the cloud", { name }), keywords: kw, run: () => void cloudStart(p) }]),
+        ...(live || p.browser === "firefox" ? [] : [{ id: `c:${p.id}`, section: sec, label: t("Run {name} in the cloud", { name }), keywords: kw, run: () => void cloudStart(p) }]),
       ];
     });
     return { commands, profileCommands };

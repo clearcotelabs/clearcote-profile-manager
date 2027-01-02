@@ -12,7 +12,8 @@ import TotpCode from "./TotpCode";
 import { personaLabel } from "@/lib/workspace";
 import { formatBytes, formatEur } from "../../electron/cloudtext";
 import Menu from "./Menu";
-import { profileMenuItems, type CardProps } from "./ProfileCard";
+import { FirefoxMark, profileMenuItems, type CardProps } from "./ProfileCard";
+import { browserKind } from "@/lib/browserKind";
 
 const ghost = "rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-fog/80 hover:bg-elevate transition disabled:opacity-40";
 const box = "rounded-xl border border-line bg-ink/40 p-3";
@@ -61,6 +62,7 @@ export default function ProfileInspector(
       }}
     >
       <div className="flex items-start gap-2 border-b border-line px-4 py-3">
+        {browserKind(p) === "firefox" && <FirefoxMark />}
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-base font-semibold" title={name}>
             {name}
@@ -104,9 +106,11 @@ export default function ProfileInspector(
               >
                 {props.launching ? t("Launching…") : props.cloudStarting ? t("Starting in the cloud…") : t("Launch")}
               </button>
-              <button className={ghost} onClick={props.onCloudStart} disabled={props.launching || props.cloudStarting}>
-                {t("Run in the cloud")}
-              </button>
+              {browserKind(p) === "chrome" && (
+                <button className={ghost} onClick={props.onCloudStart} disabled={props.launching || props.cloudStarting}>
+                  {t("Run in the cloud")}
+                </button>
+              )}
             </>
           )}
           <button className={ghost} onClick={() => props.onEdit()}>
@@ -180,7 +184,7 @@ export default function ProfileInspector(
           <div className={label}>{t("Identity")}</div>
           <dl className="mt-1.5 grid grid-cols-[6.5rem_1fr] gap-x-2 gap-y-1 text-xs">
             <Fact k={t("Persona")} v={personaLabel(p)} />
-            <Fact k={t("Browser version")} v={t(version.label)} />
+            <Fact k={t("Browser version")} v={browserKind(p) === "firefox" ? "Firefox" : t(version.label)} />
             <Fact k={t("Fingerprint seed")} v={p.fingerprint} mono />
             {p.fingerprintProfile && <Fact k={t("Captured fingerprint")} v={p.fingerprintProfileMeta?.label || t("captured profile")} />}
             <Fact k={t("Timezone")} v={p.timezone || (p.geoip ? t("follows the proxy") : t("persona default"))} />

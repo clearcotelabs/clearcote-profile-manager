@@ -51,6 +51,9 @@ export interface Profile {
   // ---- Clearcote identity (maps to engine switches) ----
   /** --fingerprint seed (int or string). Drives the coherent persona. Same seed ⇒ same identity. */
   fingerprint: string;
+  /** Which browser opens this profile: unset or "chrome" is the Chromium-based one, "firefox" the one based on Firefox
+   *  (Pro, Windows; electron/firefox.ts). Chosen once: cookies and fingerprint of one mean nothing to the other. */
+  browser?: "chrome" | "firefox";
   /** Browser build to launch: "latest" (default — newest of your tier: Pro→150, free→149), a
    *  major ("150" / "149"), an exact version, or a REVISION-pinned PRO rebuild
    *  ("150.0.7871.114-r10", or just "r10" for the newest PRO build at that revision).

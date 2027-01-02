@@ -14,6 +14,8 @@ import { dataFolderInUse } from "./profilelock";
 import { stopGracefully, type StopOutcome } from "./procstop";
 import { parseProxy, proxyProblem, startRelay, needsRelay, proxyArgs, socks5AuthSupportWarning, socks5UdpSupportWarning, type Relay } from "./proxy";
 import { geoCheck } from "./geo";
+import * as firefox from "./firefox";
+import { hostGpuCached } from "./hostgpu";
 import { pinUdpSession, relayProxyByIp, type UdpVerdict } from "./proxycheck";
 import { resolveLicenseKey, acquireLease, withRunToken, planFromToken, type LeaseSession } from "./license";
 import { engineSupportsSwitch, healStaleHostVendor, preparePersonaLaunch, staleHostVendor, threadsCap } from "./persona";  // r51+: server-side personas (the signed persona token)
@@ -557,6 +559,10 @@ async function startBrowser(
   const unreadable = proxyProblem(p.proxy);
   if (unreadable) return { ok: false, error: unreadable };
 
+  const dataDir = p.userDataDir || path.join(PROFILES_DIR, p.id, "userdata");
+  if (firefox.isFirefox(p)) return startFirefox(p, dataDir, onDownload, opts, team);
+  if (firefox.hasFirefoxProfile(dataDir)) return { ok: false, error: "This profile's data belongs to Firefox. Set its browser back to Firefox, or make a new profile." };
+
   // Resolve the binary + its tier from the profile's browserVersion (explicit path wins).
   // A configured license key unlocks PRO builds; the gated PRO engine also needs a
   // floating-concurrency lease whose run-token is injected as CLEARCOTE_RUN_TOKEN. A FREE
@@ -959,6 +965,126 @@ async function startBrowser(
   }
 }
 
+/** Profiles running the Firefox-based browser: they are closed in another way (electron/firefox.ts). */
+const firefoxRunning = new Set<string>();
+
+/** Launch the Firefox-based browser (Pro, Windows). Everything that differs from Chrome is in electron/firefox.ts. */
+async function startFirefox(
+  p: Profile,
+  dataDir: string,
+  onDownload: ((ev: DownloadProgress) => void) | undefined,
+  opts: LaunchOptions,
+  team?: TeamRun,
+): Promise<LaunchResult> {
+  if (process.platform !== "win32") return { ok: false, error: "Firefox profiles run on Windows only for now." };
+  if (opts.automation) return { ok: false, error: "Tasks run in Chromium profiles only. This profile uses Firefox." };
+  const s = readSettings();
+  const licenseKey = resolveLicenseKey(s.licenseKey);
+  if (!licenseKey) return { ok: false, error: "Firefox is part of Clearcote Pro. Add your Pro licence key in Settings.", code: "FIREFOX_NEEDS_PRO" };
+  const proxy = parseProxy(p.proxy);
+  const unusable = firefox.firefoxProxyProblem(proxy);
+  if (unusable) return { ok: false, error: unusable };
+  if (!firefox.hasFirefoxProfile(dataDir) && firefox.hasChromeProfile(dataDir)) {
+    return { ok: false, error: "This profile already has Chromium data, which Firefox cannot use. Make a new profile for Firefox." };
+  }
+  const warnings = [...(team?.warnings ?? []), ...firefox.firefoxIgnores(p, readPending(p.id).length, !!s.automation)];
+  if (team?.watch) warnings.push("The team's logins are not shared in Firefox profiles yet: this one keeps its own on each computer.");
+
+  let lease: LeaseSession | null = null;
+  let relay: Relay | null = null;
+  try {
+    const bin = await firefox.firefoxBinary(licenseKey, s.licenseApiBase, (pct, seenMB, totalMB) =>
+      onDownload?.({ id: p.id, version: "Firefox", pct, seenMB, totalMB }));
+    const version = firefox.firefoxVersion(bin);
+
+    // Clock, language and place follow the proxy's exit. Behind a proxy an unknown exit stops the launch: this
+    // computer's own clock next to another country's address is the first thing a site compares.
+    let { timezone, acceptLanguage, location } = p;
+    if (proxy && (!timezone || !acceptLanguage || !location)) {
+      const geo = await geoCheck(p);
+      if (!geo.ok && !timezone) return { ok: false, error: `The proxy's location could not be looked up (${geo.error}). Check the proxy, or set a timezone on the profile.` };
+      if (geo.ok) {
+        timezone ||= geo.timezone;
+        acceptLanguage ||= geo.acceptLanguage;
+        if (!location && geo.lat != null && geo.lon != null) location = `${geo.lat},${geo.lon}`;
+        recordGeo(p.id, geo, p.proxy);
+      }
+    }
+    const lang = firefox.splitLanguage(acceptLanguage);
+
+    const kept = firefox.readMarker(dataDir);
+    const seed = firefox.seedText(p.fingerprint);
+    const same = kept?.seed === seed ? kept : null; // another seed on the profile is another computer, as in Chromium
+    const vendor = same?.gpu ?? (await hostGpuCached()).vendor;
+    const gpu = vendor === "unknown" ? "none" : vendor;
+
+    lease = await acquireLease({ licenseKey, licenseApiBase: s.licenseApiBase });
+    if (!lease) return { ok: false, error: "No licence seat for this launch." };
+    rememberPlan(lease);
+    const persona = await firefox.fetchFirefoxPersona({
+      token: lease.token, seed, version, gpu, lang: `${lang.language}-${lang.region}`, ...(same ? { pool: same.pool } : {}),
+    });
+
+    fs.mkdirSync(dataDir, { recursive: true });
+    if (!same) firefox.writeMarker(dataDir, { v: 1, seed, pool: persona.pool, gpu });
+    if (proxy && needsRelay(proxy)) relay = await startRelay(proxy);
+    const at = relay ? new URL(relay.url) : null;
+    fs.writeFileSync(path.join(dataDir, "user.js"), firefox.userJs(firefox.launchPrefs({
+      persona: persona.prefs,
+      proxy,
+      place: firefox.splitLocation(location),
+      ...(at ? { relay: { host: at.hostname, port: Number(at.port) } } : {}),
+    })));
+    const env = firefox.firefoxEnv({
+      ...persona.config,
+      "locale:language": lang.language,
+      "locale:region": lang.region,
+      ...(lang.all ? { "locale:all": lang.all } : {}),
+      ...(timezone ? { timezone } : {}),
+    });
+
+    const child = await spawnBrowser(bin, firefox.firefoxArgs(dataDir, startUrlArg(p.startUrl) ?? undefined), {
+      detached: false, env, stdio: ["ignore", "ignore", "pipe"],
+    });
+    const tail = new Tail();
+    child.stderr?.on("data", (d: Buffer) => tail.push(d));
+    const startedAt = Date.now();
+    running.set(p.id, child);
+    firefoxRunning.add(p.id);
+    runningBins.set(p.id, bin);
+    leases.set(p.id, lease);
+    if (relay) relays.set(p.id, relay);
+    markLaunched(p.id);
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      running.delete(p.id);
+      firefoxRunning.delete(p.id);
+      runningBins.delete(p.id);
+      relays.get(p.id)?.stop();
+      relays.delete(p.id);
+      void leases.get(p.id)?.stop();
+      leases.delete(p.id);
+      team?.ended(null);
+    };
+    child.on("exit", (code, signal) => {
+      const leaseRefusal = leases.get(p.id)?.refusal;
+      const asked = stopping.has(p.id) || quitting;
+      cleanup();
+      if (!asked) browserEvents.emit("exited", { id: p.id, code, signal, stderrTail: tail.text(), leaseRefusal, ranForMs: Date.now() - startedAt });
+    });
+    child.on("error", cleanup);
+    team?.ready();
+    return { ok: true, pid: child.pid, pro: true, warnings: warnings.length ? warnings : undefined };
+  } catch (e) {
+    relay?.stop();
+    relays.delete(p.id);
+    void lease?.stop();
+    return { ok: false, error: String((e as Error)?.message || e), code: (e as { code?: string })?.code };
+  }
+}
+
 /**
  * Close a profile's browser the way its own window would, force it only if it will not go, and
  * resolve once the process has exited AND its licence slot has been checked back in — so a caller
@@ -977,7 +1103,9 @@ export async function stop(id: string, opts: { timeoutMs?: number } = {}): Promi
   try {
     // The last look at its cookies; a browser that hangs is not waited for.
     await Promise.race([jars.get(id)?.read(), new Promise((r) => setTimeout(r, 1500).unref())]);
-    const outcome = await stopGracefully(c, { timeoutMs: opts.timeoutMs });
+    const outcome = firefoxRunning.has(id)
+      ? await stopGracefully(c, { timeoutMs: opts.timeoutMs, requestClose: firefox.closeFirefox, forceClose: firefox.killFirefox })
+      : await stopGracefully(c, { timeoutMs: opts.timeoutMs });
     await lease?.stop(); // the exit handler started the check-in; this waits for it
     return outcome;
   } finally {

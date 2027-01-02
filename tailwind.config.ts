@@ -14,6 +14,7 @@ const config: Config = {
         fog: "rgb(var(--c-fg) / <alpha-value>)", // foreground text
         accent: "rgb(var(--c-accent) / <alpha-value>)", // teal for text and small marks
         sky: "rgb(var(--c-sky) / <alpha-value>)", // blue, only where it carries a meaning
+        fox: "rgb(var(--c-fox) / <alpha-value>)", // purple: profiles of the Firefox-based browser
         iris: "rgb(var(--c-iris) / <alpha-value>)", // ink: marks that sit beside the accent (cloud, "you set this")
         // the logo's flat teal, for filled buttons and bars, and the ink on it: the same in both themes
         brand: { DEFAULT: "#12b9ad", ink: "#0d0f14" },
@@ -37,6 +38,7 @@ const config: Config = {
       },
       keyframes: {
         bob: { "0%,100%": { transform: "translateY(0) rotate(-1deg)" }, "50%": { transform: "translateY(-7px) rotate(1deg)" } },
+        hop: { "0%": { transform: "translateY(0) scale(1)" }, "35%": { transform: "translateY(-12px) scale(1.06,.96)" }, "70%": { transform: "translateY(0) scale(.97,1.04)" }, "100%": { transform: "none" } },
         blink: { "0%,92%,100%": { transform: "scaleY(1)" }, "96%": { transform: "scaleY(0.1)" } },
         float: { "0%,100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-9px)" } },
         "fade-up": { from: { opacity: "0", transform: "translateY(12px)" }, to: { opacity: "1", transform: "translateY(0)" } },
@@ -44,6 +46,7 @@ const config: Config = {
       },
       animation: {
         bob: "bob 5s ease-in-out infinite",
+        hop: "hop 0.45s ease-out",
         blink: "blink 5s ease-in-out infinite",
         float: "float 6s ease-in-out infinite",
         "fade-up": "fade-up 0.5s cubic-bezier(0.16,1,0.3,1) both",

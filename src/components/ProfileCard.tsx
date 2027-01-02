@@ -15,6 +15,8 @@ import { actionLabel, type LaunchNotice, type NoticeAction } from "@/lib/launchE
 import { displayName, geoLabel, pinRefusedOnFree, proxySummary, relativeTime, versionInfo } from "@/lib/profileList";
 import TotpCode from "./TotpCode";
 import Menu, { type MenuItem } from "./Menu";
+import { LogoMark } from "./LogoMark";
+import { browserKind } from "@/lib/browserKind";
 import { t } from "@/lib/i18n";
 
 export interface CardProps {
@@ -86,7 +88,7 @@ export function profileMenuItems(props: CardProps): (MenuItem | "separator")[] {
           { label: t("Edit"), onSelect: () => props.onEdit() },
           "separator" as const,
         ]
-      : !running && !launching && !cloudStarting
+      : !running && !launching && !cloudStarting && browserKind(p) === "chrome"
         ? [{ label: t("Run in the cloud"), onSelect: props.onCloudStart }, "separator" as const]
         : []),
     { label: t("Duplicate"), onSelect: props.onDuplicate },
@@ -125,14 +127,24 @@ export function profileMenuItems(props: CardProps): (MenuItem | "separator")[] {
   ];
 }
 
-type Tone = "plain" | "accent" | "iris" | "warn";
+type Tone = "plain" | "accent" | "iris" | "warn" | "fox";
 
 const TONES: Record<Tone, string> = {
   plain: "bg-elevate text-fog/55",
   accent: "bg-accent/10 text-accent",
   iris: "bg-iris/10 text-iris",
   warn: "bg-warn/10 text-warn",
+  fox: "bg-fox/15 font-semibold text-fox",
 };
+
+/** The purple logo on everything that opens in the Firefox-based browser. */
+export function FirefoxMark({ className = "h-6 w-6" }: { className?: string }) {
+  return (
+    <span title={t("Opens in the Firefox-based browser")} className="shrink-0" data-firefox-mark>
+      <LogoMark firefox className={className} />
+    </span>
+  );
+}
 
 function Chip({ children, tone = "plain", title }: { children: React.ReactNode; tone?: Tone; title?: string }) {
   return (
@@ -202,13 +214,14 @@ function CloudGlyph({ className = "h-3.5 w-3.5" }: { className?: string }) {
 
 export default function ProfileCard(props: CardProps) {
   const { profile: p, running, launching, download, notice, current, cloud, cloudStarting } = props;
+  const fox = browserKind(p) === "firefox";
   const inCloud = !!cloud;
   /** Busy anywhere: on this PC or in the cloud. Deleting waits for both. */
   const busy = running || inCloud || cloudStarting;
   const name = displayName(p);
   const launched = relativeTime(p.lastLaunchedAt);
   const version = versionInfo(p.browserVersion);
-  const pinWarn = current?.plan === "free" && pinRefusedOnFree(p.browserVersion, current);
+  const pinWarn = !fox && current?.plan === "free" && pinRefusedOnFree(p.browserVersion, current);
   const proxy = proxySummary(p.proxy);
   const geo = geoLabel(p);
   const note = p.notes?.trim().split(/\r?\n/)[0];
@@ -256,7 +269,9 @@ export default function ProfileCard(props: CardProps) {
           ? "border-accent/70 bg-accent/5"
           : running || inCloud
             ? "border-accent/40"
-            : "border-line hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_10px_30px_-14px_rgba(56,224,214,0.35)]")
+            : fox
+              ? "border-fox/30 hover:-translate-y-0.5 hover:border-fox/60 hover:shadow-[0_10px_30px_-14px_rgba(139,61,255,0.5)]"
+              : "border-line hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_10px_30px_-14px_rgba(56,224,214,0.35)]")
       }
     >
       <div className="flex items-start justify-between gap-2">
@@ -271,6 +286,7 @@ export default function ProfileCard(props: CardProps) {
             (props.selecting || props.selected ? "opacity-100" : "opacity-0 focus:opacity-100 group-hover:opacity-100")
           }
         />
+        {fox && <FirefoxMark className="mt-0.5 h-6 w-6 transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-110" />}
         <div className="min-w-0 flex-1">
           <div className="truncate font-medium" title={name}>
             {name}
@@ -308,6 +324,9 @@ export default function ProfileCard(props: CardProps) {
 
       <div className="mt-3 flex flex-wrap gap-1.5">
         {props.team && <TeamChip team={props.team} onResolve={props.onResolve} />}
+        {fox ? (
+          <Chip tone="fox">Firefox</Chip>
+        ) : (
         <Chip
           tone={pinWarn ? "warn" : version.kind === "latest" ? "plain" : "iris"}
           title={
@@ -321,6 +340,7 @@ export default function ProfileCard(props: CardProps) {
           {pinWarn ? "▲ " : ""}
           {t(version.label)}
         </Chip>
+        )}
         {geo ? (
           <Chip tone="accent" title={t(geo.title)}>
             {geo.text}
@@ -330,7 +350,7 @@ export default function ProfileCard(props: CardProps) {
         )}
         {p.platform && <Chip>{p.platform}</Chip>}
         {p.timezone && <Chip>{p.timezone}</Chip>}
-        {p.geoip && (
+        {p.geoip && !fox && (
           <Chip tone="accent" title={t("Timezone, language and location follow the proxy's exit region")}>
             geoip
           </Chip>
@@ -413,7 +433,7 @@ export default function ProfileCard(props: CardProps) {
             {download ? (
               <>
                 <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-fog/70">
-                  <span className="truncate">{t("Downloading build {n}…", { n: download.version.split(".")[0] })}</span>
+                  <span className="truncate">{fox ? t("Downloading Firefox…") : t("Downloading build {n}…", { n: download.version.split(".")[0] })}</span>
                   <span className="shrink-0 tabular-nums">
                     {download.pct}% · {download.seenMB}/{download.totalMB} MB
                   </span>
@@ -435,19 +455,19 @@ export default function ProfileCard(props: CardProps) {
         ) : (
           <>
             <button
-              className="flex-1 rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-brand-ink hover:opacity-95"
+              className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold hover:opacity-95 ${fox ? "bg-[#7c2df0] text-white" : "bg-brand text-brand-ink"}`}
               onClick={props.onLaunch}
             >
               {t("Launch")}
             </button>
-            <button
+            {!fox && <button
               className={`${btnGhost} inline-flex items-center gap-1.5`}
               onClick={props.onCloudStart}
               title={t("Run this profile on Clearcote's servers instead of this PC. Billed per GB of traffic.")}
               aria-label={t("Run {name} in the cloud", { name })}
             >
               <CloudGlyph /> {t("Cloud")}
-            </button>
+            </button>}
           </>
         )}
         {!inCloud && (
