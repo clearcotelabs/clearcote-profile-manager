@@ -1,6 +1,7 @@
 // Pure helpers behind the workspace layout: the sidebar's views, the table's columns and the Proxies
 // page. No React, no Electron, so each rule is pinned by tests/workspace.test.ts.
 
+import { browserKind, fitsBrowser } from "./browserKind";
 import type { Profile } from "@/types/profile";
 import { parseProxy } from "../../electron/proxyargs";
 import { coherenceIssues, type CoherenceContext, type Issue } from "./coherence";
@@ -24,7 +25,9 @@ const WEEK = 7 * 24 * 3600_000;
  *  soft warning would be ignored within a day. */
 export function profileErrors(p: Profile, ctx: CoherenceContext = {}): Issue[] {
   try {
-    return coherenceIssues(p as unknown as Record<string, unknown>, ctx).filter((i) => i.severity === "error");
+    return coherenceIssues(p as unknown as Record<string, unknown>, ctx).filter(
+      (i) => i.severity === "error" && fitsBrowser(browserKind(p), i.field),
+    );
   } catch {
     return [];
   }

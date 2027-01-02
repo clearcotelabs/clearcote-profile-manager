@@ -146,7 +146,7 @@ const inFlight = new Map<string, { promise: Promise<string>; listeners: Set<ProP
 /** Download + verify + extract a build from its resolved metadata; return the chrome(.exe) path.
  *  Cached per tag (works for both FREE and PRO — only the URL source differs). SHA-256 is the
  *  trust anchor. Throws on any mismatch or failure. */
-function ensureFromMeta(meta: BuildMeta, onProgress?: ProProgress): Promise<string> {
+export function ensureFromMeta(meta: BuildMeta, onProgress?: ProProgress): Promise<string> {
   const running = inFlight.get(meta.tag);
   if (running) {
     if (onProgress) running.listeners.add(onProgress);

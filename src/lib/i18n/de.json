@@ -1869,5 +1869,13 @@
   "On builds before 159 r76, turning it off turns WebGL noise off too: with only this one off, one way of reading a WebGL picture keeps noise and the other has none, which a page can compare. Needs 150 r12 or newer.": "Bei Builds vor 159 r76 schaltet Ausschalten auch WebGL-Rauschen aus: Ist nur dieses aus, behält ein Leseweg eines WebGL-Bildes das Rauschen und der andere nicht, was eine Seite vergleichen kann. Benötigt 150 r12 oder neuer.",
   "This profile shows this computer's graphics card, but the CPU cores and memory were drawn for another card and may not fit it.": "Dieses Profil zeigt die Grafikkarte dieses Computers, aber CPU-Kerne und Arbeitsspeicher wurden für eine andere Karte gewählt und passen vielleicht nicht dazu.",
   "Untick and tick “Use real GPU” to use this computer's cores and memory, or set them under Hardware. Sites where this profile is signed in will then see different hardware.": "Schalten Sie „Echte GPU verwenden“ aus und wieder ein, um Kerne und Arbeitsspeicher dieses Computers zu verwenden, oder legen Sie sie unter Hardware fest. Websites, bei denen dieses Profil angemeldet ist, sehen dann andere Hardware.",
-  "This exit's network packets look like {exit}, while the profile reports {profile}. Some checkers flag that. The proxy's exit device sends them, so only another exit or proxy changes it.": "Die Netzwerkpakete dieses Ausgangs sehen nach {exit} aus, während das Profil {profile} meldet. Manche Prüfseiten markieren das. Die Pakete sendet das Ausgangsgerät des Proxys, daher ändert das nur ein anderer Ausgang oder Proxy."
+  "This exit's network packets look like {exit}, while the profile reports {profile}. Some checkers flag that. The proxy's exit device sends them, so only another exit or proxy changes it.": "Die Netzwerkpakete dieses Ausgangs sehen nach {exit} aus, während das Profil {profile} meldet. Manche Prüfseiten markieren das. Die Pakete sendet das Ausgangsgerät des Proxys, daher ändert das nur ein anderer Ausgang oder Proxy.",
+  "Every setting, and the cloud": "Alle Einstellungen und die Cloud",
+  "Private test": "Privater Test",
+  "Only starts with a key we enabled": "Startet nur mit einem freigeschalteten Schlüssel",
+  "Windows only for now": "Vorerst nur für Windows",
+  "Fixed after the first launch: one browser cannot read the other's cookies.": "Nach dem ersten Start festgelegt: Ein Browser kann die Cookies des anderen nicht lesen.",
+  "Opens in the Firefox-based browser": "Öffnet im Firefox-basierten Browser",
+  "Downloading Firefox…": "Firefox wird heruntergeladen…",
+  "Start page, group, tags and notes": "Startseite, Gruppe, Tags und Notizen"
 }

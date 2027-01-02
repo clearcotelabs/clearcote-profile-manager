@@ -552,6 +552,7 @@
     "src/components/ProfileEditor.tsx"
   ],
   "Browser": [
+    "src/components/BrowserPicker.tsx",
     "src/components/SettingsModal.tsx",
     "src/lib/fields.ts"
   ],
@@ -1333,6 +1334,9 @@
   "Downloaded, but the release published no checksums, so nothing could be verified. Check it by hand before running it.": [
     "src/components/UpdateBanner.tsx"
   ],
+  "Downloading Firefox…": [
+    "src/components/ProfileCard.tsx"
+  ],
   "Downloading build {n}…": [
     "src/components/ProfileCard.tsx"
   ],
@@ -1457,6 +1461,9 @@
   ],
   "Every selected profile has a value for each.": [
     "src/components/RunTaskDialog.tsx"
+  ],
+  "Every setting, and the cloud": [
+    "src/components/BrowserPicker.tsx"
   ],
   "Every shared profile stays on this computer as a personal one. The team keeps its own copies. To come back you need the invite code.": [
     "src/components/TeamSection.tsx"
@@ -1626,6 +1633,9 @@
   "Fix →": [
     "src/components/ProfileEditor.tsx",
     "src/components/ProfileInspector.tsx"
+  ],
+  "Fixed after the first launch: one browser cannot read the other's cookies.": [
+    "src/components/BrowserPicker.tsx"
   ],
   "Folder": [
     "src/components/ExtensionsView.tsx"
@@ -2823,6 +2833,9 @@
   "Only does something with a proxy set. Needs build 152 r22 or newer.": [
     "src/lib/fields.ts"
   ],
+  "Only starts with a key we enabled": [
+    "src/components/BrowserPicker.tsx"
+  ],
   "Only the name. Off is the narrow half of “Use real GPU”. Needs 150 r12 or newer.": [
     "src/lib/fields.ts"
   ],
@@ -2892,6 +2905,9 @@
   ],
   "Opening": [
     "src/components/TaskBoard.tsx"
+  ],
+  "Opens in the Firefox-based browser": [
+    "src/components/ProfileCard.tsx"
   ],
   "Or start from an example": [
     "src/components/TasksView.tsx"
@@ -3027,6 +3043,9 @@
   "Preview": [
     "src/components/BulkCreateDialog.tsx",
     "src/lib/launchTarget.ts"
+  ],
+  "Private test": [
+    "src/components/BrowserPicker.tsx"
   ],
   "Profile": [
     "src/components/RunTaskDialog.tsx"
@@ -3875,6 +3894,9 @@
     "src/components/RunTaskDialog.tsx",
     "src/components/TasksView.tsx",
     "src/lib/fields.ts"
+  ],
+  "Start page, group, tags and notes": [
+    "src/components/ProfileEditor.tsx"
   ],
   "Starting in the cloud…": [
     "src/components/ProfileCard.tsx",
@@ -4991,6 +5013,9 @@
   ],
   "Windows on Arm": [
     "src/lib/helperRelease.ts"
+  ],
+  "Windows only for now": [
+    "src/components/BrowserPicker.tsx"
   ],
   "Windows will warn on first run — choose More info → Run anyway.": [
     "src/components/UpdateBanner.tsx"

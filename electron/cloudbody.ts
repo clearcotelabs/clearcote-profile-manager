@@ -34,6 +34,7 @@ export interface CloudOptions {
 
 /** The profile fields the mapping reads. A structural type, so both Profile types satisfy it. */
 export interface CloudInput {
+  browser?: "chrome" | "firefox";
   id: string;
   name?: string;
   fingerprint: string;
@@ -224,6 +225,7 @@ function noteFor(name: string): string {
  */
 export function cloudSessionPlan(p: CloudInput): CloudPlan {
   const fail = (error: string, field?: string): CloudPlan => ({ ok: false, error, field });
+  if (p.browser === "firefox") return fail("Firefox profiles run on this computer only. The cloud runs the Chromium browser.", "browser");
   const c = p.cloud ?? {};
   const body: Record<string, unknown> = { identity: cloudIdentity(p) };
 

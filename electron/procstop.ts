@@ -18,6 +18,8 @@ export interface StopOptions {
   timeoutMs?: number;
   /** Ask the process to close. Injected by tests; defaults to the platform's polite request. */
   requestClose?: (pid: number) => Promise<void> | void;
+  /** End the process for good. Default: kill it. Firefox ends with everything it started. */
+  forceClose?: (pid: number) => Promise<unknown>;
   platform?: NodeJS.Platform;
 }
 
@@ -65,7 +67,8 @@ export async function stopGracefully(child: ChildProcess, opts: StopOptions = {}
   try {
     // Windows has no signals: kill() is TerminateProcess. Elsewhere SIGKILL, since SIGTERM was
     // already the polite request and it was not enough.
-    if (platform === "win32") child.kill();
+    if (opts.forceClose) await opts.forceClose(child.pid);
+    else if (platform === "win32") child.kill();
     else child.kill("SIGKILL");
   } catch {
     /* raced with its exit */

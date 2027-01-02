@@ -20,6 +20,8 @@ export interface Profile {
    *  Pin a revision for reproducible runs: "latest" and a bare major both follow the current PRO
    *  pin, which moves under you when a rebuild ships. */
   browserVersion?: string;
+  /** "firefox": the Firefox-based browser (electron/firefox.ts). */
+  browser?: "chrome" | "firefox";
   platform?: string;
   platformVersion?: string;
   brand?: string;
